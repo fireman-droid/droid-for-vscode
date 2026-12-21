@@ -769,7 +769,7 @@ useHomeMotion(root);
           <p>Factory Droid CLI 的社区非官方扩展，与 Factory 无隶属关系。</p>
           <p>
             页面设计参考
-            <a href="https://factory.com/">Factory</a>；风车标识归原权利人所有。
+            <a href="https://factory.com/">Factory</a>；Factory 名称归原权利人所有。
           </p>
         </div>
       </div>
