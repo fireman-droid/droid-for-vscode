@@ -3,6 +3,7 @@ import {
   type LoadSessionRequestParams,
 } from '@factory/droid-sdk/node';
 import type { BtwAnalysisTools } from './btwAnalysisTools';
+import { BTW_ANALYSIS_TOOL_NAMES } from './btwToolNames';
 
 // Tool categories are not a permission boundary: MCP writes, image generation
 // and settings changes can all be advertised as "read" by the CLI.
@@ -31,15 +32,20 @@ export async function restrictBtwTools(
   await client.updateSessionSettings({ autonomyLevel: AutonomyLevel.Off });
   const { tools } = ListToolsResultSchema.parse((await client.listTools()).result);
   const isReadable = (tool: typeof tools[number]): boolean =>
-    allowReading && (READ_TOOLS.get(tool.id) === tool.llmId || analysis?.toolIds.has(tool.llmId) === true);
+    allowReading && (READ_TOOLS.get(tool.id) === tool.llmId
+      || (analysis !== undefined && analysis.ownedToolName(tool.llmId) !== null));
   policy.disabledToolIds = [...new Set([
     ...EDIT_TOOLS, ...tools.filter(tool => !isReadable(tool) || !tool.currentlyAllowed).map(tool => tool.llmId),
   ])];
   await client.loadSession({ sessionId, ...policy });
   const restricted = ListToolsResultSchema.parse((await client.listTools()).result);
-  if (allowReading && analysis && [...analysis.toolIds].some(id =>
-    !restricted.tools.some(tool => tool.llmId === id && tool.currentlyAllowed))) {
-    throw new Error('Droid could not load the isolated BTW analysis tools.');
+  if (allowReading && analysis) {
+    const allowedOwnedTools = new Set(restricted.tools
+      .filter(tool => tool.currentlyAllowed)
+      .map(tool => analysis.ownedToolName(tool.llmId)));
+    if (BTW_ANALYSIS_TOOL_NAMES.some(toolName => !allowedOwnedTools.has(toolName))) {
+      throw new Error('Droid could not load the isolated BTW analysis tools.');
+    }
   }
   // ToolSearch remains enabled in Droid even when disabled; it discovers
   // schemas, but cannot execute the disabled tools it describes.

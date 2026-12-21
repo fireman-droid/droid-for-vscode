@@ -4,7 +4,7 @@ import { applyBtwTool, appendBtwQuestion, completeBtwEntry, failBtwEntry } from 
 import { EMPTY_SESSION_BTW_STATE, parseSessionBtwMessage } from '../../shared/protocol/btwProtocol';
 import { isBtwToolActivities, MAX_BTW_TOOL_TEXT, retainBtwTools, type BtwToolActivity } from '../../shared/protocol/btwToolActivity';
 
-const name = 'btw-0123456789abcdef01234567___run_javascript';
+const name = 'btw-0123456789abcdef01234567__run_javascript';
 const start = { type: 'tool_call', toolUseId: 'run-1', name, input: { code: 'assert(1 === 1)', language: 'typescript' } };
 
 describe('BTW tool activity', () => {
@@ -42,9 +42,12 @@ describe('BTW tool activity', () => {
     expect(projection.project({ type: 'tool_result', toolUseId: 'unknown', content: 'ok' })).toBeNull();
   });
 
-  it('does not classify unrelated MCP tools as verified local examples', () => {
+  it('recognizes legacy owned tool names and rejects unrelated MCP tools', () => {
     const projection = new BtwToolProjection();
-    expect(projection.project({ ...start, name: 'thirdparty___run_javascript' })?.tool.kind).toBe('other');
+    expect(projection.project({ ...start, name: name.replace('__', '___') })?.tool.kind).toBe('analysis');
+    for (const unrelated of ['thirdparty__run_javascript', 'thirdparty___run_javascript']) {
+      expect(projection.project({ ...start, name: unrelated })?.tool.kind).toBe('other');
+    }
   });
 
   it('settles interrupted tools without losing results and roundtrips the Bridge', () => {

@@ -1,4 +1,5 @@
 import { extractToolTarget } from '../tools/toolDetail';
+import { btwAnalysisToolKind } from './btwToolNames';
 import { MAX_BRIDGE_ID_LENGTH } from '../../shared/protocol/interactionProtocol';
 import { MAX_BTW_TOOLS, MAX_BTW_TOOL_CODE, MAX_BTW_TOOL_OUTPUT, type BtwToolActivity } from '../../shared/protocol/btwToolActivity';
 
@@ -56,8 +57,8 @@ export class BtwToolProjection {
 }
 
 function toolKind(name: string): BtwToolActivity['kind'] {
-  if (/^btw-[a-f0-9]{24}___run_javascript$/.test(name)) return 'analysis';
-  if (/^btw-[a-f0-9]{24}___git_query$/.test(name)) return 'git';
+  const analysisKind = btwAnalysisToolKind(name);
+  if (analysisKind !== null) return analysisKind;
   if (name === 'Read') return 'read';
   if (['Grep', 'Glob', 'LS', 'ToolSearch'].includes(name)) return 'search';
   if (['FetchUrl', 'WebSearch'].includes(name)) return 'web';
