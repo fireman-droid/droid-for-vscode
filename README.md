@@ -62,6 +62,7 @@ flowchart LR
 
 ## Recent Highlights
 
+- **v0.8.25**: English-first README with `v0.8.24` preview screenshots, original MIT-licensed community D-prism icon across the extension, docs site, and gallery, and `<type>/<task>` branch conventions.
 - **v0.8.24**: Cross-session workspace lock visibility, moved-code matching in split/unified diffs, streaming fenced-code stability, safer daemon rewind reconnection, and anchored upward reading when content expands above.
 - **v0.8.21**: Upgraded to `@factory/droid-sdk` `0.10.0` with cursor-paginated history, inline Task subagent viewer, local Automations, inline Review Q&A annotations, and atomic per-workspace recovery files.
 
