@@ -25,6 +25,7 @@ dist/**
 *.vsix
 coverage/**
 AGENTS.md
+README.zh-CN.md
 esbuild.mjs
 pnpm-lock.yaml
 tsconfig*.json

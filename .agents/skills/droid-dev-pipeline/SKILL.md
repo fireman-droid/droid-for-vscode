@@ -16,7 +16,7 @@ description: "编排 Droid 扩展从工作区核对、界面整改或跨层实�
 根据当前任务授权的范围勾选推进（未获授权的后置阶段不自动越界执行）：
 
 ```text
-- [ ] 1. 工作区与分支基线 → `git-branch-release`（步骤 1）：核对 git status / worktree / origin/main 差异，保护未跟踪文件（如 .vscode/）与无关草稿，在 codex/<task> 分支工作
+- [ ] 1. 工作区与分支基线 → `git-branch-release`（步骤 1）：核对 git status / worktree / origin/main 差异，保护未跟踪文件（如 .vscode/）与无关草稿，在 <type>/<task> 分支工作
 - [ ] 2. 任务路由与实现：
       - 2a. 界面布局、信息层级、选择器、工具栏、弹层或共享组件整改 → `practical-ui-refinement`
       - 2b. 跨层业务、恢复、协议或编辑器交互实现 → 按「共享契约 → Host → Runtime → Webview」顺序接通
@@ -28,7 +28,7 @@ description: "编排 Droid 扩展从工作区核对、界面整改或跨层实�
 
 ## 核心铁律
 
-1. **工作区与在途工作保护**：开始前先查 `git status --short --branch` 与 `git worktree list`。保留 `.vscode/`、其他任务分支及 `codex/wip-*` worktree，禁止自动 `stash`、`reset --hard`、`clean` 或在脏工作区使用 `git add -A`。
+1. **工作区与在途工作保护**：开始前先查 `git status --short --branch` 与 `git worktree list`。保留 `.vscode/`、其他任务分支及 `wip/*`（含历史 `codex/wip-*`）worktree，禁止自动 `stash`、`reset --hard`、`clean` 或在脏工作区使用 `git add -A`。
 2. **公共 UI 与分层职责边界**：所有生产 Webview（Chat、Models、Mission、Viewer、Review）统一使用 `packages/chat-ui/src/ui/` 与 `ai-elements/`，禁止业务层直接写原生 `select`、`button`、可见 `input/textarea`、`details/summary` 或用左侧装饰竖线代替信息层级。`packages/chat-ui` 不得反向引用 Runtime、Host、Bridge 或 VS Code API；所有界面提示、占位与状态文案须带 `data-ui-notice=""` 排除出复制结果。
 3. **短交付与“我来验证”即停**：小改只做一次必要检查。用户说“我来验证”“停止验收”或“安装完我优先体验”后，不再启动单元、集成、回归或浏览器验收；仅完成尚未完成且获准的一次打包、校验、安装。静态检查由打包覆盖，安装成功立即交付，不为补覆盖、反复读日志或核对文档延长等待；明确停止提交时跳过提交。
 4. **CI 环境对齐与单次串行构建**：Windows / PowerShell 下每次 `Execute` 都是独立进程，必须在同一条命令内切入与 CI 一致的 Node 24 与 `pnpm@10.2.0`、进入仓库根目录并串行执行。`package:vsix` 已包含 `typecheck → lint:budgets → build:chat-ui → build`，禁止手动先跑整套构建再重复打包，也禁止并行写入 `dist/`。
@@ -43,7 +43,7 @@ description: "编排 Droid 扩展从工作区核对、界面整改或跨层实�
 flowchart TD
   Start[收到任务] --> QRead{只读查询/解释/审查?}
   QRead -->|是| ReadOnly[直接查证代码或状态并回答]
-  QRead -->|否| Step1[1. git-branch-release: 核对工作区与 codex/分支]
+  QRead -->|否| Step1[1. git-branch-release: 核对工作区与任务分支]
   Step1 --> QType{修改类型?}
   QType -->|界面布局/层级/控件优化| UI[2a. practical-ui-refinement]
   QType -->|跨层业务/恢复/协议/纯逻辑| Dev[2b. 契约 -> Host -> Runtime -> UI]
@@ -65,7 +65,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | **界面与样式整改** | `practical-ui-refinement` | [SKILL.md](../practical-ui-refinement/SKILL.md) · [模型选择器案例](../practical-ui-refinement/references/droid-model-picker.md) | 从真实页面问题出发收紧布局与信息层级，复用 `packages/chat-ui` 组件，保护已有值变更与键盘/IME 语义 |
 | **VSIX 构建、校验与本地安装** | `vsix-packaging` | [SKILL.md](../vsix-packaging/SKILL.md) · [故障处理参考](../vsix-packaging/references/troubleshooting.md) | 对齐 Node 24 / pnpm 10.2.0 环境，使用排除 `.vscode/**` 的临时 ignore 文件一次串行打包并通过 `verify:vsix`，区分 VS Code 与 Cursor CLI 安装 |
-| **分支管理、原子提交、PR 合并与正式发版** | `git-branch-release` | [SKILL.md](../git-branch-release/SKILL.md) · [发版与分支清理清单](../git-branch-release/references/release-checklist.md) | 维护 `codex/<task>` 分支与 worktree 卫生，执行精准暂存与原子提交，推进 PR CI、squash 合并、版本标签构建、GitHub Release / Open VSX 单产物发布及无用分支清理 |
+| **分支管理、原子提交、PR 合并与正式发版** | `git-branch-release` | [SKILL.md](../git-branch-release/SKILL.md) · [发版与分支清理清单](../git-branch-release/references/release-checklist.md) | 维护 `<type>/<task>` 分支与 worktree 卫生，执行精准暂存与原子提交，推进 PR CI、squash 合并、版本标签构建、GitHub Release / Open VSX 单产物发布及无用分支清理 |
 
 ## 跨层代码定位速查
 

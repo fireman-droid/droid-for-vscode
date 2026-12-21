@@ -23,7 +23,7 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/droid-for-vscode/droid.svg' }],
   ],
   themeConfig: {
-    logo: { src: '/droid.svg', alt: 'Droid 风车标识' },
+    logo: { src: '/droid.svg', alt: 'Droid 图标' },
     siteTitle: 'Droid 文档',
     nav: [
       { text: '项目首页', link: '/' },
@@ -91,7 +91,7 @@ export default defineConfig({
     sidebarMenuLabel: '导航', returnToTopLabel: '回到顶部', skipToContentLabel: '跳到正文',
     footer: {
       message: `社区维护的非官方 Factory Droid CLI 扩展 · <a href="${repository}/blob/main/LICENSE">MIT 许可</a>`,
-      copyright: 'Factory 名称与风车标识归各自权利人所有。',
+      copyright: 'Factory 名称归各自权利人所有。',
     },
   },
   markdown: {

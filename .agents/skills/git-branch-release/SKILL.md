@@ -12,9 +12,9 @@ description: "管理 Droid 项目的 Git 分支基线、精准暂存与原子提
 1. **开始前必查**：运行 `git status --short --branch`、`git worktree list` 与 `git log -n 3 --oneline origin/main`，明确当前所在目录、签出分支、未跟踪文件（如 `.vscode/`）以及与 `origin/main` 的关系。
 2. **轻量 GitHub Flow**：
    - `main` 是受保护的可构建、可发布主线。
-   - 每个独立任务基于同步后的 `origin/main` 创建或复用 `codex/<简短任务名>` 分支；同一任务的后续微调、验收修复和跨轮续接继续使用原分支，不反复新开分支。
+   - 每个独立任务基于同步后的 `origin/main` 创建或复用 `<type>/<简短任务名>` 分支（如 `feat/`、`fix/`、`docs/`、`chore/`、`perf/`、`wip/`）；同一任务的后续微调、验收修复和跨轮续接继续使用原分支，不反复新开分支。
 3. **保留用户与在途工作**：
-   - 未跟踪目录（如 `.vscode/`）、其他未完成任务分支（如打开中的 PR 分支、`codex/wip-*` 分支及对应 worktree）视为有效工作，禁止未经授权执行 `git clean`、`git reset --hard` 或自动 `stash`。
+   - 未跟踪目录（如 `.vscode/`）、其他未完成任务分支（如打开中的 PR 分支、`wip/*` 及历史 `codex/wip-*` 分支与对应 worktree）视为有效工作，禁止未经授权执行 `git clean`、`git reset --hard` 或自动 `stash`。
 
 ## 2. 精准暂存与原子提交
 
@@ -37,7 +37,7 @@ description: "管理 Droid 项目的 Git 分支基线、精准暂存与原子提
    - 列出远端 PR 状态：`gh pr list --state all --limit 30 --json number,title,headRefName,state,mergedAt`。
    - 对未直接作为 `origin/main` 祖先的分支，核对其提交是否已通过 squash merge 合入 `origin/main`。
 2. **分类准则**：
-   - **有用分支（保留）**：`main`（同步至 `origin/main`）、当前 `OPEN` PR 的分支、尚有真实未合入代码差异的独立功能分支、以及 `codex/wip-*` 半成品存档分支。
+   - **有用分支（保留）**：`main`（同步至 `origin/main`）、当前 `OPEN` PR 的分支、尚有真实未合入代码差异的独立功能分支、以及 `wip/*`（含历史 `codex/wip-*`）半成品存档分支。
    - **无用分支（可清理）**：对应 PR 已 `MERGED` 或其代码改动已 100% 随历史版本合入 `origin/main` 的分支。
 3. **安全清理步骤**：
    - 若待删无用分支正被某个旧 worktree 签出，先执行 `git -C <worktree> status --short --untracked-files=all` 确认无任何未提交或未跟踪改动。
@@ -47,7 +47,7 @@ description: "管理 Droid 项目的 Git 分支基线、精准暂存与原子提
 ## 4. 任务分支推送与 PR 检查
 
 1. **推送与创建/更新 PR**：
-   - `git push -u origin codex/<task>`
+   - `git push -u origin <type>/<task>`
    - PR 标题遵循 Conventional Commits，正文写明：具体问题、最终行为、已运行的验证命令与结果、未验证项（界面改动附预览或截图说明）。
    - 尚有阻塞检查或未完成实现时保持草稿（`gh pr create --draft`）；准备合入时标为就绪（`gh pr ready <pr>`）。
 2. **等待必需 CI 检查**：

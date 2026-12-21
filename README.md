@@ -1,80 +1,110 @@
-# Droid
+# Droid for VS Code
 
-**面向 VS Code 与 Cursor 的开源 AI 编码助手。**
+English | [简体中文](README.zh-CN.md)
 
-用 Droid 规划功能、编写代码、修复问题并审阅改动。在熟悉的编辑器中引用项目文件、跟进任务执行，选择适合自己的模型与服务渠道。
+**Open-source VS Code and Cursor client for Factory Droid CLI.**
 
-Droid 基于 Factory Droid CLI，支持 BYOK 模型、Mission 任务、独立侧问答与代码补全。项目由社区独立维护，是 Factory Droid CLI 的非官方扩展。
+Plan changes, run tool-assisted coding workflows, review split diffs with inline Q&A, manage BYOK models, and track multi-agent Missions directly inside VS Code and Cursor. Built on top of the official [Factory Droid CLI](https://docs.factory.ai/droid-cli/quickstart.md) and `@factory/droid-sdk` (`0.10.0`).
 
-[项目官网](https://fireman-droid.github.io/droid-for-vscode/) · [使用文档](https://fireman-droid.github.io/droid-for-vscode/GUIDE.html) · [安装扩展 · Open VSX](https://open-vsx.org/extension/droidvisx/droidvisx) · [下载 VSIX](https://github.com/fireman-droid/droid-for-vscode/releases/latest) · [版本记录](CHANGELOG.md)
+> Community-maintained, unofficial integration. Not published, maintained, or endorsed by Factory.
 
-![Droid 功能示例：任务计划、对话与多文件代码审阅](https://raw.githubusercontent.com/fireman-droid/droid-for-vscode/main/docs/images/v0.8.10/final/01-overview.webp)
+[Docs Site (ZH)](https://fireman-droid.github.io/droid-for-vscode/) · [Open VSX](https://open-vsx.org/extension/droidvisx/droidvisx) · [Download VSIX](https://github.com/fireman-droid/droid-for-vscode/releases/latest) · [Changelog](CHANGELOG.md) · [License (MIT)](LICENSE)
 
-*图示由 v0.8.10 生产界面与演示数据截取，主聊天和 Review 为两个独立场景。当前版本的布局与交互已有进一步优化。*
+![Droid for VS Code v0.8.24 overview showing chat workflow, split diff review, and BYOK models](docs/images/v0.8.24/overview.webp)
 
-## 安装与开始使用
+*Rendered from v0.8.24 production components using the offline UI preview (`pnpm run dev:preview`) and simulated data — no live model or workspace connected.*
 
-需要支持 **VS Code API 1.108.0+** 的编辑器，以及已安装、认证并可正常使用的 [Factory Droid CLI](https://docs.factory.ai/droid-cli/quickstart.md)。安装扩展无需克隆源码或安装 Node.js。
+## Quickstart
 
-| 编辑器 | 安装方式 |
+**Prerequisites:** An editor supporting **VS Code API 1.108.0+** (VS Code or Cursor) and an installed, authenticated [Factory Droid CLI](https://docs.factory.ai/droid-cli/quickstart.md). Installing the extension does not require Node.js or cloning this repository.
+
+| Editor | Installation |
 | --- | --- |
-| Cursor / Open VSX 兼容编辑器 | 在扩展面板搜索 `droidvisx.droidvisx`，核对名称 **Droid - AI Coding Agent** 与发布者 **droidvisx**；也可从 [Open VSX](https://open-vsx.org/extension/droidvisx/droidvisx) 获取 |
-| Microsoft VS Code / 手动安装 | 从 [GitHub Releases](https://github.com/fireman-droid/droid-for-vscode/releases/latest) 下载 `droid-版本号.vsix`，在扩展面板选择 **Install from VSIX…** |
+| Cursor / Open VSX editors | Search `droidvisx.droidvisx` (**Droid - AI Coding Agent**, publisher `droidvisx`) or install from [Open VSX](https://open-vsx.org/extension/droidvisx/droidvisx) |
+| Microsoft VS Code / manual | Download `droid-<version>.vsix` from [GitHub Releases](https://github.com/fireman-droid/droid-for-vscode/releases/latest) and choose **Install from VSIX…** in the Extensions view |
 
-1. 在编辑器终端运行 `droid --version`，再运行 `droid`，确认 CLI 和所选模型可用。
-2. 安装扩展后执行 **Developer: Reload Window**，打开项目文件夹，运行 **Droid: Open Chat**。
-3. 选择模型并描述任务。需要权限或补充信息时，在对应卡片中确认；文件修改后进入 **Review Changes** 查看结果。
+1. Confirm the CLI works in your editor terminal: run `droid --version`, then `droid`.
+2. Reload the window (**Developer: Reload Window**), open a workspace folder, and run **Droid: Open Chat**.
+3. Pick a model and send a task. Approve tool permissions or answer structured questions inline, then inspect edits in **Review Changes**.
 
-扩展不附带模型订阅、API Key 或免费额度。聊天与代码补全分别配置、分别计费。完整步骤见 [安装指南](docs/GETTING_STARTED.md)，自定义服务见 [模型与渠道](docs/MODELS.md)。
+The extension ships with no model subscription, API keys, or free credits. Chat and inline code completion are configured and billed separately.
 
-## 核心功能
+## How It Integrates with Factory Droid
 
-### 对话与任务执行
+```mermaid
+flowchart LR
+    UI["@droidvisx/chat-ui (React 19)"] --> Webview["Webview adapters (src/webview-v2)"]
+    Webview <-->|Typed bridge| Host["VS Code Extension Host"]
+    Host <-->|Runtime adapter| SDK["@factory/droid-sdk 0.10.0 / Droid CLI"]
+    Host --> FIM["Independent FIM completion service"]
+```
 
-在同一对话中查看计划、工具调用、权限请求和执行结果，支持 Markdown、代码高亮、公式与图表。历史会话可搜索、继续和导出；BTW 侧问答用于解释选中内容，独立选择模型与推理强度，保留主任务上下文。
+- **Runtime authority**: Droid CLI/SDK (`@factory/droid-sdk` `0.10.0`) owns sessions, planning, tool execution, daemon background turns, cursor-paginated history, rewind, and Mission orchestration.
+- **Standalone UI package**: [`packages/chat-ui`](packages/chat-ui/README.md) extracts reusable React 19 chat, Markdown, virtualized transcript, and diff primitives with zero VS Code API or Factory SDK coupling.
+- **Dual-editor packaging**: Chat, Review, Mission Control, Models, and inline completion share a single VSIX (`droidvisx.droidvisx`).
 
-主聊天、BTW 与代码问答支持紧凑的文件和行号引用，可与问题文字混排。主聊天和 BTW 中点击引用可定位编辑器文件；Review 中点击引用可回到对应代码并短暂高亮。
+## Key Features
 
-### 代码审阅与行内问答
+- **Structured Chat & BTW Side Chat**: Task plans, tool execution rows, permission cards, AskUser questionnaires, Markdown/KaTeX/Mermaid rendering, cursor-paginated history, and workspace-isolated recovery. Use **BTW** to ask side questions about selected code with an independent model and reasoning effort without interrupting the main turn.
+- **Diff Review & Inline Code Q&A**: Compare per-edit diffs, full agent turns, or Git status in split or unified views with file filtering, read tracking, and hunk expansion. Select code lines in a diff to attach compact file/line references and open inline Q&A annotations without triggering file edits.
+- **Models, BYOK & Local Automations**: Manage official and BYOK providers, model aliases, reasoning-effort tiers, discovery, and enable/disable state in one place. Manage session defaults, Skills, MCP servers, plugins, and local **Automations** (paused by default).
+- **Subagents & Missions**: Inspect read-only Task subagent conversations inline inside chat, track Mission features and workers, and keep interactive Mission worker chats separate from the parent thread.
+- **Independent Classic FIM Completion**: Opt-in inline ghost-text completions (disabled by default) using Native FIM, SiliconFlow FIM, or local Ollama `/api/generate`. Respects `.gitignore`, `.droidignore`, and exclusion globs; stores API keys in VS Code `SecretStorage` and never reads chat history.
+- **Multilingual & Themed**: Simplified Chinese, Traditional Chinese, and English UI with Light, Dark, and Auto themes.
 
-Review 支持逐次编辑、整轮任务和 Git 比较，提供分栏／合并视图、文件筛选、上下文展开与已读标记。选中 Diff 代码即可带入引用并提问，回答在代码旁展开；问答用于解释，不执行文件修改。文件撤销与消息回退各有明确范围和条件。
+![Droid for VS Code v0.8.24 split diff review view](docs/images/v0.8.24/review-split.webp)
 
-![Review 行内问答功能示例：在分栏 Diff 中解释选中的代码](https://raw.githubusercontent.com/fireman-droid/droid-for-vscode/main/docs/images/v0.8.10/final/09-review-question.webp)
+*Split diff review rendered from v0.8.24 production components using offline preview fixtures.*
 
-*v0.8.10 界面示例，使用演示数据。完整操作与范围说明见 [审阅指南](docs/REVIEW.md)。*
+![Droid for VS Code v0.8.24 model and BYOK connection management](docs/images/v0.8.24/models-byok.webp)
 
-### 模型、工具与工作区设置
+*BYOK model management rendered from v0.8.24 production components using offline preview fixtures.*
 
-集中管理 BYOK 渠道、模型别名及启停状态。模型选择支持搜索；支持推理强度的模型可单独设置档位。计划模型可跟随主模型或独立配置，选择模型不会切换聊天模式。
+## Recent Highlights
 
-管理页提供会话默认设置、Skills、MCP 与插件入口。Mission 将目标拆分为 Feature 与 Worker，展示任务进度和验证结果。界面支持简体中文、繁体中文、英语，以及浅色、深色和自动主题。
+- **v0.8.24**: Cross-session workspace lock visibility, moved-code matching in split/unified diffs, streaming fenced-code stability, safer daemon rewind reconnection, and anchored upward reading when content expands above.
+- **v0.8.21**: Upgraded to `@factory/droid-sdk` `0.10.0` with cursor-paginated history, inline Task subagent viewer, local Automations, inline Review Q&A annotations, and atomic per-workspace recovery files.
 
-### 代码补全
+See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 
-灰字补全在光标处提供续写，默认关闭，使用独立的模型服务，不读取聊天历史。支持的协议、上下文范围和启用步骤见 [补全指南](docs/AUTOCOMPLETE.md)。
+## Scope & Data Boundaries
 
-## 使用范围与数据
+- **Platforms**: Primarily developed and verified on Windows. macOS, Linux, WSL, Remote SSH, and containers have not undergone equivalent verification.
+- **Background turns**: In the default daemon mode, closing the panel or reloading the window does not stop an active task; cancellation waits for daemon confirmation.
+- **Edits & rewind**: Full diff comparison and undo depend on recorded snapshots and SDK evidence. See [Capabilities](docs/CAPABILITIES.md) (ZH).
+- **Data handling**: Chat messages, attachments, and tool payloads are sent to Droid and your configured model provider. Local recovery state, staged attachments, and logs stay on disk; completion keys are stored in `SecretStorage`. Diagnostic bundles are exported only when requested.
 
-- **运行环境**：主要在 Windows 上开发和验证；macOS、Linux、WSL、Remote SSH 与容器环境尚未完成同等验收。
-- **后台任务**：默认 daemon 模式下，关闭面板或重载窗口不会自动停止任务。中断操作以后台确认的状态为准。
-- **历史与恢复**：完整文件比较及撤销依赖已保存的版本和修改证据。具体限制见 [能力说明](docs/CAPABILITIES.md)。
-- **数据处理**：聊天、附件与工具内容按操作发送到 Droid、所选模型及相关服务。本机保存会话恢复数据、暂存附件和诊断日志；补全密钥存入编辑器 SecretStorage。
-- **诊断与反馈**：诊断包由用户主动导出，不会自动上传。反馈前请移除密钥、私人路径和对话内容。见 [排障指南](docs/TROUBLESHOOTING.md)。
+## Development
 
-市场安装按编辑器设置更新，VSIX 安装需手动获取新版。GitHub 与市场可能存在同步延迟；各渠道沿用同一扩展 ID `droidvisx.droidvisx`。
+Requires Node.js (`v24` recommended) and `pnpm`.
 
-## 文档与贡献
+```bash
+pnpm install --frozen-lockfile
+pnpm run dev:preview        # Offline UI preview (simulated data, no Droid CLI required)
+pnpm run typecheck          # Type-check chat-ui, extension, and webviews
+pnpm run lint:budgets       # Enforce source line-budget checks
+pnpm run test               # Run Vitest unit suites
+pnpm run package:vsix       # Build and package dist/droidvisx.vsix
+pnpm run verify:vsix        # Validate VSIX entries, externals, and icon safety
+```
 
-| 主题 | 入口 |
-| --- | --- |
-| 日常使用 | [聊天与 BTW](docs/CHAT.md) · [模型管理](docs/MODELS.md) · [代码审阅](docs/REVIEW.md) |
-| 任务与补全 | [子代理与 Mission](docs/MISSIONS.md) · [代码补全](docs/AUTOCOMPLETE.md) |
-| 开发与接入 | [开发指南](docs/DEVELOPMENT.md) · [架构说明](docs/ARCHITECTURE.md) · [React UI 包](packages/chat-ui/README.md) |
+Note: `packages/chat-ui` can also be built and packed independently via `pnpm run package:chat-ui`.
 
-通过 [Issues](https://github.com/fireman-droid/droid-for-vscode/issues) 提交问题与建议，或通过 Pull Request 参与开发。请提供复现步骤、环境信息与验证结果；贡献前阅读 [项目规则](AGENTS.md)。
+## Documentation
 
-## 许可与致谢
+Most in-depth guides and the VitePress docs site are currently written in Chinese (`ZH`):
 
-原创代码采用 [MIT](LICENSE) 许可证。补全实现参考并适配 [Kilo Code](https://github.com/Kilo-Org/kilocode) 与 [Continue](https://github.com/continuedev/continue)，第三方代码和依赖保留各自许可，分发包附带相应条款。界面与交互参考了 Cursor、Claude for VS Code、Codex 和 Kilo。
+- [Documentation Index (ZH)](docs/README.md) · [Getting Started (ZH)](docs/GETTING_STARTED.md) · [Architecture (ZH)](docs/ARCHITECTURE.md)
+- [Chat & BTW (ZH)](docs/CHAT.md) · [Models & BYOK (ZH)](docs/MODELS.md) · [Review (ZH)](docs/REVIEW.md)
+- [Missions & Subagents (ZH)](docs/MISSIONS.md) · [Autocomplete (ZH)](docs/AUTOCOMPLETE.md) · [Troubleshooting (ZH)](docs/TROUBLESHOOTING.md)
+- [Contributing & Project Rules (ZH)](AGENTS.md) · [Development Guide (ZH)](docs/DEVELOPMENT.md) · [`@droidvisx/chat-ui`](packages/chat-ui/README.md)
 
-本项目不由 Factory 官方发布、维护或背书。Factory 名称和风车标识归各自权利人所有，不随本项目 MIT 许可证重新授权。[标识来源](docs/DESIGN.md#分发标识)
+## Contributing
+
+Bug reports, reproducible steps, and pull requests are welcome via [GitHub Issues](https://github.com/fireman-droid/droid-for-vscode/issues) and PRs. Please review [AGENTS.md](AGENTS.md) before opening a pull request, and remove API keys, private paths, and sensitive transcripts from any shared diagnostic logs.
+
+## License & Credits
+
+Original code and the community D-prism icon are licensed under the [MIT License](LICENSE). Completion context logic adapts ideas and components from [Kilo Code](https://github.com/Kilo-Org/kilocode) and [Continue](https://github.com/continuedev/continue); third-party dependencies retain their own licenses. UI patterns draw inspiration from Cursor, Claude for VS Code, Codex, and Kilo.
+
+This project is independent and is **not** affiliated with, maintained by, or endorsed by Factory. The Factory name belongs to its respective owner.
