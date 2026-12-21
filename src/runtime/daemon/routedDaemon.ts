@@ -92,7 +92,15 @@ export function createRoutedDaemon(pool: WindowDaemonPool): DaemonApi {
       updateSettings: (...args) => sessionResources.updateSettings(...args),
       getContextBreakdown: (...args) => sessionResources.getContextBreakdown(...args),
       getRewindInfo: (...args) => sessionResources.getRewindInfo(...args),
-      fork: (...args) => sessionResources.fork(...args),
+      async fork(mainSessionId, options) {
+        const entry = await pool.forSession(mainSessionId);
+        const response = await entry.connection.droid.sessions.fork(mainSessionId, options);
+        if (options?.tags?.some(tag => tag.name === 'btw-fork')) {
+          const forkSessionId = readForkSessionId(response);
+          if (forkSessionId !== null) await pool.remember(forkSessionId, entry);
+        }
+        return response;
+      },
       killWorker: (...args) => sessionResources.killWorker(...args),
       async listOpenedForSession(id, options) {
         return (await choose(id)).sessions.listOpened(options);
@@ -210,4 +218,12 @@ export function createRoutedDaemon(pool: WindowDaemonPool): DaemonApi {
       recoveries.clear();
     },
   };
+}
+
+function readForkSessionId(response: unknown): string | null {
+  if (typeof response !== 'object' || response === null || !('newSessionId' in response)) {
+    return null;
+  }
+  const id = (response as { newSessionId: unknown }).newSessionId;
+  return typeof id === 'string' && id.length > 0 ? id : null;
 }

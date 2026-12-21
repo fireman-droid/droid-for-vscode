@@ -334,6 +334,30 @@ describe('BtwSideChat', () => {
     }]);
   });
 
+  it('fails after the preparation timeout and disposes a late sidecar', async () => {
+    let release: (sidecar: BtwSideChatSidecar) => void = () => undefined;
+    const card = new BtwSideChat(
+      () => new Promise((resolve) => {
+        release = resolve;
+      }),
+      (sessionId, btw) => {
+        emitted.push({ sessionId, btw });
+      },
+    );
+
+    const prepare = card.handlePrepare('/repo', 'main-1');
+    await vi.advanceTimersByTimeAsync(90_000);
+    await prepare;
+
+    expect(emitted.at(-1)?.btw.status).toBe('error');
+    expect(emitted.at(-1)?.btw.message).toContain('side chat could not start');
+
+    const late = new FakeSidecar();
+    release(late);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(late.disposed).toBe(true);
+  });
+
   it('dismiss discards the fork and every entry', async () => {
     sidecar.respondWith([{ kind: 'done' }]);
     const card = createCard();
