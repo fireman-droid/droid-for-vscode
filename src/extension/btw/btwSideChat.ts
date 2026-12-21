@@ -47,6 +47,7 @@ const BTW_START_FAILED_MESSAGE =
   'The side chat could not start. Retry, or ask in the main chat.';
 const BTW_ANSWER_FAILED_MESSAGE = 'Droid could not answer this side question.';
 const BTW_STOP_FAILED_MESSAGE = 'Stopping the side answer could not be confirmed. Try Stop again.';
+const BTW_PREPARE_TIMEOUT_MS = 90_000;
 /**
  * Delta coalescing cadence: the card is a whole-state projection, so
  * per-token emits would resend the growing answer on every delta.
@@ -300,7 +301,7 @@ export class BtwSideChat {
     const preparation = (async (): Promise<BtwSideChatSidecar | null> => {
       let sidecar: BtwSideChatSidecar;
       try {
-        sidecar = await this.createSidecar(cwd, mainSessionId);
+        sidecar = await this.createSidecarBeforeTimeout(cwd, mainSessionId);
       } catch {
         if (this.generation === generation) {
           this.setState(
@@ -329,6 +330,32 @@ export class BtwSideChat {
       if (this.sidecarPreparation === preparation) {
         this.sidecarPreparation = null;
       }
+    }
+  }
+
+  private async createSidecarBeforeTimeout(
+    cwd: string,
+    mainSessionId: string,
+  ): Promise<BtwSideChatSidecar> {
+    const pending = this.createSidecar(cwd, mainSessionId);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), BTW_PREPARE_TIMEOUT_MS);
+    });
+    try {
+      const sidecar = await Promise.race([pending, timeout]);
+      if (sidecar === null) {
+        // A fork that finishes after the host gave up still owns a daemon
+        // session and local analysis server, so release it on arrival.
+        void pending.then(
+          (late) => late.dispose().catch(() => undefined),
+          () => undefined,
+        );
+        throw new Error('Side chat preparation timed out.');
+      }
+      return sidecar;
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
     }
   }
 

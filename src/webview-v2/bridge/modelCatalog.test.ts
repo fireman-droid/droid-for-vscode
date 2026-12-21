@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { MAX_SESSION_MODEL_CATALOG_ITEMS } from '../../shared/protocol/bounds';
 import { readHostMessage } from './validateHostMessage';
 
 const model = {
@@ -25,5 +26,21 @@ describe('model catalog bridge capabilities', () => {
     { ...model, defaultReasoningEffort: 'low' },
   ])('rejects inconsistent capability rows %#', (invalid) => {
     expect(readHostMessage(message(invalid))).toBeUndefined();
+  });
+  it('accepts large catalogs and rejects catalogs beyond the session bound', () => {
+    const rows = Array.from({ length: 111 }, (_, index) => ({
+      ...model, id: `model-${index}`, displayName: `Model ${index}`,
+    }));
+    expect(readHostMessage({
+      type: 'session.model-catalog', sessionId: 'session-1', sequence: 1,
+      modelCatalog: { status: 'ready', items: rows },
+    })).toBeDefined();
+    const oversized = Array.from({ length: MAX_SESSION_MODEL_CATALOG_ITEMS + 1 }, (_, index) => ({
+      ...model, id: `model-${index}`, displayName: `Model ${index}`,
+    }));
+    expect(readHostMessage({
+      type: 'session.model-catalog', sessionId: 'session-1', sequence: 1,
+      modelCatalog: { status: 'ready', items: oversized },
+    })).toBeUndefined();
   });
 });

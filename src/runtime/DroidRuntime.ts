@@ -1,4 +1,5 @@
 import type { RuntimeAvailability, RuntimeEvent } from './runtimeEvents';
+import { MAX_SESSION_MODEL_CATALOG_ITEMS } from '../shared/protocol/bounds';
 import type { RewindDetailFields } from '../shared/protocol/rewindDetails';
 import type { RewindFileResult } from '../shared/protocol/rewindResult';
 import type { RuntimeTurnOutcome } from './turnOutcome';
@@ -25,7 +26,7 @@ export type RuntimeReasoningEffort = (typeof RUNTIME_REASONING_EFFORTS)[number];
 
 export const MAX_RUNTIME_MODEL_ID_LENGTH = 256;
 export const MAX_RUNTIME_MODEL_DISPLAY_NAME_LENGTH = 128;
-export const MAX_RUNTIME_MODEL_CATALOG_ITEMS = 100;
+export const MAX_RUNTIME_MODEL_CATALOG_ITEMS = MAX_SESSION_MODEL_CATALOG_ITEMS;
 
 export interface RuntimeSessionSettings {
   readonly interactionMode: RuntimeInteractionMode;

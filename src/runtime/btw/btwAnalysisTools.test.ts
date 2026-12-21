@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { ToolConfirmationOutcome, type RequestPermissionRequestParams } from '@factory/droid-sdk/node';
 import { canRunBtwAnalysisTool, type BtwAnalysisTools } from './btwAnalysisTools';
 import { queryBtwGit, readBtwSnapshots } from './btwAnalysisIO';
+import { matchBtwAnalysisToolName } from './btwToolNames';
 
 let temp: string;
 let cwd: string;
@@ -49,17 +50,24 @@ describe('BTW analysis host boundary', () => {
     await expect(readFile(path.join(cwd, 'should-not-exist'))).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
-  it('approves only exact owned tool requests; mixed requests and inherited tools stay denied', () => {
-    const tools: BtwAnalysisTools = { mcpServers: [], toolIds: new Set(['owned___run_javascript']), cancel() {}, async close() {} };
+  it('approves only exact owned tool requests across CLI naming separators; mixed requests and inherited tools stay denied', () => {
+    const tools: BtwAnalysisTools = {
+      mcpServers: [],
+      ownedToolName: name => matchBtwAnalysisToolName(name, 'owned'),
+      cancel() {}, async close() {},
+    };
     const request = (names: string[], allow = true) => ({
       toolUses: names.map(name => ({ toolUse: { name } })),
       options: allow ? [{ value: ToolConfirmationOutcome.ProceedOnce }] : [],
     }) as RequestPermissionRequestParams;
-    expect(canRunBtwAnalysisTool(request(['owned___run_javascript']), tools)).toBe(true);
-    for (const names of [[], ['Execute'], ['other___run_javascript'], ['owned___run_javascript', 'Edit']]) {
+    for (const owned of ['owned__run_javascript', 'owned___run_javascript']) {
+      expect(canRunBtwAnalysisTool(request([owned]), tools)).toBe(true);
+      expect(canRunBtwAnalysisTool(request([owned], false), tools)).toBe(false);
+    }
+    for (const names of [[], ['Execute'], ['other__run_javascript'], ['other___run_javascript'],
+      ['owned__run_javascript', 'Edit'], ['owned___run_javascript', 'Execute']]) {
       expect(canRunBtwAnalysisTool(request(names), tools)).toBe(false);
     }
-    expect(canRunBtwAnalysisTool(request(['owned___run_javascript'], false), tools)).toBe(false);
-    expect(canRunBtwAnalysisTool(request(['owned___run_javascript']))).toBe(false);
+    expect(canRunBtwAnalysisTool(request(['owned__run_javascript']))).toBe(false);
   });
 });

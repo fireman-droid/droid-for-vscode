@@ -1,6 +1,6 @@
 import { type HostToWebviewMessage } from '../../../shared/bridgeMessages';
 import {
-  MAX_MODEL_CATALOG_ITEMS,
+  MAX_SESSION_MODEL_CATALOG_ITEMS,
   SESSION_REASONING_EFFORTS,
 } from '../../../shared/protocol/bounds';
 import {
@@ -268,7 +268,7 @@ export function parseModelCatalog(value: unknown): ModelCatalogState | undefined
   if (status === 'ready') {
     if (
       !hasExactKeys(value, ['status', 'items']) ||
-      !isExactArray(value.items, 0, MAX_MODEL_CATALOG_ITEMS)
+      !isExactArray(value.items, 0, MAX_SESSION_MODEL_CATALOG_ITEMS)
     ) {
       return undefined;
     }

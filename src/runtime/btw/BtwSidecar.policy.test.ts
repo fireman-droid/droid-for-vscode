@@ -4,6 +4,7 @@ import { createDaemonBtwSidecar } from './DaemonBtwSidecar';
 import { createBtwSidecar, type BtwSidecarClient } from './BtwSidecar';
 import { prepareBtwToolPolicy } from './btwToolPolicy';
 import { createBtwAnalysisTools } from './btwAnalysisTools';
+import { matchBtwAnalysisToolName } from './btwToolNames';
 
 vi.mock('./btwToolPolicy', async importOriginal => ({
   ...await importOriginal<typeof import('./btwToolPolicy')>(),
@@ -11,7 +12,8 @@ vi.mock('./btwToolPolicy', async importOriginal => ({
 }));
 vi.mock('./btwAnalysisTools', async importOriginal => ({
   ...await importOriginal<typeof import('./btwAnalysisTools')>(),
-  createBtwAnalysisTools: vi.fn(async () => ({ mcpServers: [], toolIds: new Set(['owned___run_javascript']),
+  createBtwAnalysisTools: vi.fn(async () => ({ mcpServers: [],
+    ownedToolName: (name: string) => matchBtwAnalysisToolName(name, 'owned'),
     cancel: vi.fn(), close: vi.fn(async () => undefined) })),
 }));
 
@@ -33,7 +35,9 @@ describe('BTW adapter policy admission', () => {
     vi.mocked(prepareBtwToolPolicy).mockResolvedValueOnce(policy);
     const { droid, stream, getDroid } = daemonFixture();
     const sidecar = await createDaemonBtwSidecar({ cwd: 'C:/workspace', mainSessionId: 'main-1', getDroid });
-    expect(prepareBtwToolPolicy).toHaveBeenLastCalledWith('C:/workspace', 'fork-1', expect.objectContaining({ toolIds: new Set(['owned___run_javascript']) }));
+    expect(prepareBtwToolPolicy).toHaveBeenLastCalledWith('C:/workspace', 'fork-1', expect.objectContaining({
+      ownedToolName: expect.any(Function),
+    }));
     expect(droid.sessions.resume).toHaveBeenCalledWith('fork-1', expect.objectContaining(policy));
     for await (const _event of sidecar.ask('explain', { modelId: 'other-model' })) { /* drain */ }
     for await (const _event of sidecar.ask('continue')) { /* drain */ }

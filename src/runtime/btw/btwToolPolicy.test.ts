@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AutonomyLevel } from '@factory/droid-sdk';
 import { restrictBtwTools } from './btwToolPolicy';
 import type { BtwAnalysisTools } from './btwAnalysisTools';
+import { matchBtwAnalysisToolName } from './btwToolNames';
 
 function fixture(ignoreRestriction = false) {
   const tools = [
@@ -74,15 +75,23 @@ describe('BTW tool restrictions', () => {
     expect(client.loadSession).toHaveBeenCalledTimes(1);
   });
 
-  it('retains owned analysis tools while rejecting other MCP tools', async () => {
+  it.each(['__', '___'])('retains owned analysis tools with %s separator while rejecting other MCP tools', async separator => {
     const { api, client, tools } = fixture();
-    tools.push({ id: 'mcp-owned', llmId: 'owned___run_javascript', category: 'read', displayName: 'analysis', description: '', defaultAllowed: true, currentlyAllowed: true });
-    const analysis: BtwAnalysisTools = { mcpServers: [], toolIds: new Set(['owned___run_javascript']), cancel() {}, async close() {} };
+    const ids = [`owned${separator}run_javascript`, `owned${separator}git_query`];
+    for (const [index, llmId] of ids.entries()) {
+      tools.push({ id: `mcp-owned-${index}`, llmId, category: 'read', displayName: 'analysis', description: '', defaultAllowed: true, currentlyAllowed: true });
+    }
+    const analysis: BtwAnalysisTools = {
+      mcpServers: [],
+      ownedToolName: name => matchBtwAnalysisToolName(name, 'owned'),
+      cancel() {}, async close() {},
+    };
     const policy = await restrictBtwTools(api, 'fork-1', true, analysis);
     expect(policy.autoRejectPermissionRequests).toBe(false);
-    expect((await client.listTools()).result.tools.find(tool => tool.llmId === 'owned___run_javascript')?.currentlyAllowed).toBe(true);
+    const after = (await client.listTools()).result.tools;
+    for (const id of ids) expect(after.find(tool => tool.llmId === id)?.currentlyAllowed).toBe(true);
     expect(policy.disabledToolIds).toContain('files___update');
-    tools.pop();
+    tools.splice(-2);
     await expect(restrictBtwTools(api, 'fork-1', true, analysis)).rejects.toThrow('could not load');
   });
 });

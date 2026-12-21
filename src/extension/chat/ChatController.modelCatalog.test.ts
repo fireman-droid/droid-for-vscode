@@ -20,6 +20,28 @@ async function fixture(model: RuntimeModelCatalogItem = blocked) {
   return { ...result, runtime };
 }
 
+describe('model catalog hosting', () => {
+  it('publishes a ready catalog with more than 100 built-in and custom models', async () => {
+    const runtime = createMockRuntime();
+    const items: RuntimeModelCatalogItem[] = Array.from({ length: 111 }, (_, index) => ({
+      ...blocked, id: index === 88 ? `custom:model-${index}` : `model-${index}`,
+      displayName: `Model ${index}`, isCustom: index === 88,
+      disabled: false, disabledReason: undefined,
+    }));
+    runtime.readModelCatalog.mockResolvedValue({ status: 'available', items });
+    const { controller, messages } = createController(() => runtime);
+    try {
+      ready(controller);
+      await waitForConnected(messages);
+      await vi.waitFor(() => {
+        const message = lastMessage(messages, 'session.model-catalog');
+        expect(message).toMatchObject({ modelCatalog: { status: 'ready' } });
+        expect(message?.modelCatalog.items).toHaveLength(111);
+      });
+    } finally { await controller.dispose(); }
+  });
+});
+
 describe('model availability enforcement', () => {
   it('refreshes shared model availability in both chats and keeps the parent subscribed after the child closes', async () => {
     const model: RuntimeModelCatalogItem = {

@@ -3,17 +3,18 @@ import { createSdkMcpServer, tool, ToolConfirmationOutcome, type LoadSessionRequ
 import { z } from 'zod';
 import { BtwAnalysisRunner } from './btwAnalysisRunner';
 import { queryBtwGit, readBtwSnapshots } from './btwAnalysisIO';
+import { matchBtwAnalysisToolName, type BtwAnalysisToolName } from './btwToolNames';
 
 export interface BtwAnalysisTools {
   readonly mcpServers: NonNullable<LoadSessionRequestParams['mcpServers']>;
-  readonly toolIds: ReadonlySet<string>;
+  ownedToolName(candidate: string): BtwAnalysisToolName | null;
   cancel(): void;
   close(): Promise<void>;
 }
 
 export function canRunBtwAnalysisTool(params: RequestPermissionRequestParams, tools?: BtwAnalysisTools): boolean {
   return !!tools && params.toolUses.length > 0
-    && params.toolUses.every(use => tools.toolIds.has(use.toolUse.name))
+    && params.toolUses.every(use => tools.ownedToolName(use.toolUse.name) !== null)
     && params.options.some(option => option.value === ToolConfirmationOutcome.ProceedOnce);
 }
 
@@ -58,7 +59,7 @@ export async function createBtwAnalysisTools(cwd: string): Promise<BtwAnalysisTo
     const cancel = () => { controller.abort(); controller = new AbortController(); runner.cancel(); };
     return {
       mcpServers: [config],
-      toolIds: new Set(['run_javascript', 'git_query'].map(toolName => `${name}___${toolName}`)),
+      ownedToolName: candidate => matchBtwAnalysisToolName(candidate, name),
       cancel,
       async close() { closed = true; cancel(); await server.close(); },
     };

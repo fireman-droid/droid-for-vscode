@@ -3,6 +3,7 @@ import { ToolConfirmationOutcome } from '@factory/droid-sdk/node';
 import { createBtwSidecar } from './BtwSidecar';
 import { restrictBtwTools } from './btwToolPolicy';
 import { createBtwAnalysisTools } from './btwAnalysisTools';
+import { matchBtwAnalysisToolName } from './btwToolNames';
 
 const fake = vi.hoisted(() => ({
   loadSession: vi.fn(async () => ({})), forkSession: vi.fn(async () => ({ result: { newSessionId: 'fork' } })),
@@ -19,7 +20,8 @@ vi.mock('@factory/droid-sdk/node', async importOriginal => ({
 vi.mock('./btwToolPolicy', () => ({ restrictBtwTools: vi.fn() }));
 vi.mock('./btwAnalysisTools', async importOriginal => ({
   ...await importOriginal<typeof import('./btwAnalysisTools')>(),
-  createBtwAnalysisTools: vi.fn(async () => ({ mcpServers: [], toolIds: new Set(['owned___run_javascript']),
+  createBtwAnalysisTools: vi.fn(async () => ({ mcpServers: [],
+    ownedToolName: (name: string) => matchBtwAnalysisToolName(name, 'owned'),
     cancel: vi.fn(), close: vi.fn(async () => undefined) })),
 }));
 beforeEach(() => {
@@ -33,7 +35,7 @@ describe('BTW process adapter', () => {
     const analysis = await vi.mocked(createBtwAnalysisTools).mock.results[0]!.value;
     expect(restrictBtwTools).toHaveBeenCalledWith(fake, 'fork', true, analysis);
     const permission = fake.setPermissionHandler.mock.calls[0]![0];
-    const params = { toolUses: [{ toolUse: { name: 'owned___run_javascript' } }], options: [{ value: ToolConfirmationOutcome.ProceedOnce }] };
+    const params = { toolUses: [{ toolUse: { name: 'owned__run_javascript' } }], options: [{ value: ToolConfirmationOutcome.ProceedOnce }] };
     expect(permission({ params })).toBe(ToolConfirmationOutcome.ProceedOnce);
     expect(permission({ params: { ...params, toolUses: [{ toolUse: { name: 'Execute' } }] } })).toBe(ToolConfirmationOutcome.Cancel);
     fake.addUserMessage.mockImplementationOnce(async () => {

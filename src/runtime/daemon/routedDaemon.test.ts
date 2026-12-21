@@ -33,3 +33,35 @@ describe('persisted history routing', () => {
     api.disconnect();
   });
 });
+
+describe('btw fork routing', () => {
+  it('keeps the fork on the main session daemon', async () => {
+    const fork = vi.fn(async () => ({ newSessionId: 'fork-1' }));
+    const entry = { connection: { droid: { sessions: { fork } } } };
+    const forSession = vi.fn(async () => entry);
+    const remember = vi.fn(async () => undefined);
+    const pool = { forSession, remember, onConnection: vi.fn(() => () => {}) };
+    const api = createRoutedDaemon(pool as unknown as WindowDaemonPool);
+    await api.sessions.fork('main-1', {
+      title: 'By the Way', tags: [{ name: 'btw-fork' }],
+    });
+    expect(forSession).toHaveBeenCalledWith('main-1');
+    expect(remember).toHaveBeenCalledWith('fork-1', entry);
+    api.disconnect();
+  });
+
+  it('does not claim other forks or invalid fork responses', async () => {
+    const fork = vi.fn(async () => ({ newSessionId: '' }));
+    const entry = { connection: { droid: { sessions: { fork } } } };
+    const pool = {
+      forSession: vi.fn(async () => entry),
+      remember: vi.fn(async () => undefined),
+      onConnection: vi.fn(() => () => {}),
+    };
+    const api = createRoutedDaemon(pool as unknown as WindowDaemonPool);
+    await api.sessions.fork('main-1', { title: 'Branch' });
+    await api.sessions.fork('main-1', { title: 'By the Way', tags: [{ name: 'btw-fork' }] });
+    expect(pool.remember).not.toHaveBeenCalled();
+    api.disconnect();
+  });
+});
