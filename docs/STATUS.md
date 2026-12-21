@@ -1,12 +1,12 @@
 # 当前状态
 
-核对日期：2026-11-20。本文区分当前源码、实际验证与安装状态，不再追加逐次施工日志。
+核对日期：2026-12-21。本文区分当前源码、实际验证与安装状态，不再追加逐次施工日志。
 功能边界见 [CAPABILITIES](CAPABILITIES.md)，待办见 [PLAN](PLAN.md)，交互约定见 [DESIGN](DESIGN.md)。
 旧构建哈希、调查和性能数字从 Git 历史查阅，不能充当当前版本验收。
 
 ## 版本与交付
 
-- 当前源码版本为 `0.8.24`，整合聊天界面、连接故障反馈与经典行内补全；含 Next Edit 的旧试用版本保留在 `codex/archive-next-edit-0.8.23`。
+- 当前源码版本为 `0.8.25`，在 `0.8.24` 基线上更新为英文优先 README、`v0.8.24` 预览截图与原创 MIT 许可的社区 D-prism 图标；含 Next Edit 的旧试用版本保留在 `codex/archive-next-edit-0.8.23`。
 - [GitHub Releases](https://github.com/fireman-droid/droid-for-vscode/releases) 与 [Open VSX](https://open-vsx.org/extension/droidvisx/droidvisx) 展示各渠道实际发布的版本。正式包来自 `main` 的版本标签；本地 `0.8.23` 试用包不作为正式发布产物。
 - 恢复文件等 composer 回执、附件／引用提示及临时诊断继续保留在消息列表底部状态区域；「Droid 正在工作／回答」、停止中（`Stopping…`）、压缩与等待子代理等运行状态统一移入底部 Composer 输入框的「继续提问」占位位置，未输入草稿时旋转显示、输入时隐藏、结束后恢复占位文字。
 - Microsoft Marketplace 的 `MARKETPLACE_AUTO_PUBLISH` 保持 `false`；本次公开条目读取返回 404，不启用新渠道或修改发布凭据。VS Code 仍可安装与 Open VSX 相同的正式 VSIX。

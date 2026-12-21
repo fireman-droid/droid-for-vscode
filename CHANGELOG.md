@@ -2,6 +2,18 @@
 
 按版本记录功能、体验改进与修复。安装方式与使用范围见 [README](README.md)。
 
+## 0.8.25
+
+### Highlights
+
+- 根目录 `README.md` 改为英文优先，保留简体中文版 [README.zh-CN.md](README.zh-CN.md)，并补充 `v0.8.24` 预览截图。
+- 将扩展图标、文档站图标、共享 `PinwheelIcon` 与图集页眉图标统一替换为原创 MIT 许可的社区几何 D-prism（`D>`）标识。
+
+### Changed
+
+- 分支命名约定调整为 `<type>/<task>`，并将 `README.zh-CN.md` 加入 `.vscodeignore`，避免进入 VSIX。
+- 移除 `docs/images/v0.8.10/index.html` 中遗留的 Factory 内联 SVG 标识。
+
 ## 0.8.24
 
 ### Highlights
