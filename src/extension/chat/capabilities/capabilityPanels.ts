@@ -11,11 +11,11 @@ import {
 } from '../../../shared/protocol/settings';
 import { type SessionContextStats } from '../../../shared/bridgeMessages';
 import {
-  MAX_MODEL_CATALOG_ITEMS,
   MAX_PLUGIN_ID_LENGTH,
   MAX_PLUGIN_ITEMS,
   MAX_PLUGIN_MARKETPLACE_COUNT,
   MAX_PLUGIN_VERSION_LENGTH,
+  MAX_SESSION_MODEL_CATALOG_ITEMS,
   PLUGIN_SCOPES,
   SESSION_REASONING_EFFORTS,
 } from '../../../shared/protocol/bounds';
@@ -572,7 +572,7 @@ export function projectModelCatalog(catalog: RuntimeModelCatalog): ModelCatalogS
   if (
     catalog.status !== 'available' ||
     !Array.isArray(catalog.items) ||
-    catalog.items.length > MAX_MODEL_CATALOG_ITEMS
+    catalog.items.length > MAX_SESSION_MODEL_CATALOG_ITEMS
   ) {
     throw new Error('Invalid runtime model catalog.');
   }

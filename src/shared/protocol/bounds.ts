@@ -27,6 +27,9 @@ export const MAX_MODEL_DISPLAY_NAME_LENGTH = 128;
 
 export const MAX_MODEL_CATALOG_ITEMS = 100;
 
+/** Built-in plus custom models reported by Droid for a session. */
+export const MAX_SESSION_MODEL_CATALOG_ITEMS = 500;
+
 export const MAX_SKILL_ITEMS = 200;
 
 export const MAX_SKILL_NAME_LENGTH = 128;
