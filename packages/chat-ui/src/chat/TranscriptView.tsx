@@ -422,7 +422,7 @@ export function TranscriptView({ messages, conversationId, sessionKey, sendSigna
       </div>
       {pinned === null ? null : (
         <div ref={setPinnedOverlay} className="v2-chat-rail pointer-events-none absolute inset-x-0 z-10" style={{ top: PINNED_QUESTION_GAP, bottom: 'var(--chat-content-inset, 0px)', visibility: pinEntered ? 'visible' : 'hidden' }} inert={!pinEntered || undefined} aria-hidden={!pinEntered || undefined}>
-          <div ref={pin} data-pinned-question={pinned.id} data-selection-turn={candidate?.index} className="pointer-events-auto max-h-full overflow-y-auto rounded-[12px]">
+          <div ref={pin} data-pinned-question={pinned.id} data-selection-turn={candidate?.index} className="pointer-events-auto -m-1 max-h-[calc(100%+8px)] overflow-y-auto rounded-[16px] p-1">
             <TranscriptMessageContent id={pinned.id} renderMessage={renderMessage} placeholder={false} placeholderHeight={0} />
           </div>
         </div>

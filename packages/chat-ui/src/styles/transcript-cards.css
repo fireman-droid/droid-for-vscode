@@ -623,29 +623,28 @@
     flex-direction: column;
     gap: 8px;
     padding: 10px 12px;
-    border: 0;
+    border: 1px solid var(--panel-edge-strong, var(--panel-edge));
     border-radius: 15px;
     background: var(--glass-sheen, none), var(--field-surface);
     box-shadow:
-      0 0 0 1px var(--panel-edge-strong, var(--panel-edge)),
       inset 0 1px 0 light-dark(rgb(255 255 255 / 94%), rgb(255 255 255 / 11%)),
       inset 0 0 0 1px light-dark(rgb(255 255 255 / 45%), rgb(255 255 255 / 3%)),
       var(--card-shadow);
-    transition: box-shadow 280ms cubic-bezier(.22, 1, .36, 1), background-color 280ms cubic-bezier(.22, 1, .36, 1);
+    transition: border-color 280ms cubic-bezier(.22, 1, .36, 1), box-shadow 280ms cubic-bezier(.22, 1, .36, 1), background-color 280ms cubic-bezier(.22, 1, .36, 1);
   }
   .v2-user-edit-card:hover {
+    border-color: var(--control-border-hover);
     box-shadow:
-      0 0 0 1px var(--control-border-hover),
       inset 0 1px 0 light-dark(rgb(255 255 255 / 96%), rgb(255 255 255 / 14%)),
       inset 0 0 0 1px light-dark(rgb(255 255 255 / 55%), rgb(255 255 255 / 5%)),
       var(--card-shadow);
   }
   .v2-user-edit-card:focus-within {
+    border-color: var(--control-border-focus);
     box-shadow:
-      0 0 0 1px var(--control-border-focus),
       inset 0 1px 0 light-dark(rgb(255 255 255 / 98%), rgb(255 255 255 / 16%)),
       inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--focus)) 15%, transparent),
-      0 0 0 3px color-mix(in srgb, var(--accent, var(--focus)) 7%, transparent),
+      0 0 0 2.5px color-mix(in srgb, var(--accent, var(--focus)) 9%, transparent),
       0 10px 26px -10px color-mix(in srgb, var(--accent, var(--focus)) 24%, transparent),
       var(--card-shadow);
   }
