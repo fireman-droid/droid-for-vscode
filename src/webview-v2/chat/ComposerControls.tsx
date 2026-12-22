@@ -100,8 +100,8 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
       <PopoverContent side="top"
         align={kind === 'model' ? 'end' : 'start'}
         sideOffset={editorOwner ? 12 : 16}
-        className={`v2-composer-panel overflow-y-auto rounded-[16px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))] ${
-          kind === 'model' ? 'w-[min(372px,calc(100vw-24px))]' : 'w-[min(324px,calc(100vw-24px))]'
+        className={`v2-composer-panel overflow-y-auto p-0 max-h-[min(520px,var(--radix-popover-content-available-height))] ${
+          kind === 'model' ? 'rounded-[14px] w-[min(296px,calc(100vw-24px))]' : 'rounded-[16px] w-[min(324px,calc(100vw-24px))]'
         }`}
         data-editor-popup-owner={editorOwner}>
         {kind === 'settings' ? <SettingsPopover id={`${id}-settings`} view={view} settings={effectiveSettings} skills={state.skills} mcp={state.mcp} plugins={state.plugins}

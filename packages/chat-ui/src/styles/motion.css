@@ -24,9 +24,10 @@
     animation: v2-fade-in var(--motion-fast) var(--motion-ease);
   }
   .v2-dialog:not([data-motion='anchored'])[data-state='open'] {
-    background: var(--glass-sheen, none), var(--modal-surface, var(--overlay-surface));
-    backdrop-filter: blur(22px) saturate(190%);
+    background-color: var(--modal-surface, var(--overlay-surface));
+    background-image: var(--glass-sheen, none);
     -webkit-backdrop-filter: blur(22px) saturate(190%);
+    backdrop-filter: blur(22px) saturate(190%);
     animation: dvx-dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   @keyframes dvx-dialog-in {

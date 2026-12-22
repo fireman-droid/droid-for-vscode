@@ -52,9 +52,10 @@
   }
   .dvx-tab { border-radius: var(--control-radius) var(--control-radius) 0 0; }
   .dvx-overlay-surface {
-    background: var(--glass-sheen, none), var(--overlay-surface);
-    backdrop-filter: var(--glass-blur, blur(30px) saturate(190%));
-    -webkit-backdrop-filter: var(--glass-blur, blur(30px) saturate(190%));
+    background-color: var(--overlay-surface);
+    background-image: var(--glass-sheen, none);
+    -webkit-backdrop-filter: var(--glass-blur, blur(24px) saturate(190%));
+    backdrop-filter: var(--glass-blur, blur(24px) saturate(190%));
     border: 0;
     box-shadow: var(--shadow-popover, var(--overlay-shadow));
   }
@@ -65,9 +66,10 @@
     gap: 2px;
     border-radius: 9px;
     padding: 5px 9px;
-    background: var(--glass-sheen, none), light-dark(rgb(244 247 254 / 78%), rgb(20 26 38 / 82%));
-    backdrop-filter: blur(20px) saturate(190%);
+    background-color: light-dark(rgb(244 247 254 / 82%), rgb(20 26 38 / 86%));
+    background-image: var(--glass-sheen, none);
     -webkit-backdrop-filter: blur(20px) saturate(190%);
+    backdrop-filter: blur(20px) saturate(190%);
     color: var(--strong-ink);
     box-shadow: var(--shadow-tooltip, var(--overlay-shadow));
     pointer-events: none;

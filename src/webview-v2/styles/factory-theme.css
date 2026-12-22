@@ -17,8 +17,8 @@
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) .v2-btw-composer {
     background: var(--composer-surface);
-    backdrop-filter: var(--composer-filter);
     -webkit-backdrop-filter: var(--composer-filter);
+    backdrop-filter: var(--composer-filter);
     box-shadow: var(--shadow-composer);
     border-color: transparent;
   }

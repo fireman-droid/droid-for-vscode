@@ -48,8 +48,8 @@
     --code-header: color-mix(in oklab, var(--ink) 6%, var(--surface));
     --field-surface: color-mix(in oklab, light-dark(#ffffff, #ffffff) 6%, var(--surface));
     --fig-paper: var(--card-surface);
-    --overlay-surface: color-mix(in srgb, var(--vscode-menu-background, var(--card-surface)) 78%, transparent);
-    --modal-surface: color-mix(in srgb, var(--vscode-menu-background, var(--card-surface)) 82%, transparent);
+    --overlay-surface: color-mix(in srgb, var(--card-surface) 84%, transparent);
+    --modal-surface: color-mix(in srgb, var(--card-surface) 88%, transparent);
     --modal-backdrop: light-dark(rgb(18 26 42 / 18%), rgb(3 7 16 / 48%));
     --glass-surface: var(--overlay-surface);
     --glass-sheen: linear-gradient(160deg, light-dark(rgb(255 255 255 / 22%), rgb(255 255 255 / 12%)) 0%, light-dark(rgb(255 255 255 / 4%), rgb(255 255 255 / 2%)) 42%, transparent 100%);

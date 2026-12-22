@@ -19,9 +19,10 @@
   .v2-media-preview > header, .v2-media-actions { border-color: var(--panel-edge); }
   .v2-media-toolbar {
     border: 0;
-    background: var(--glass-sheen, none), var(--overlay-surface);
-    backdrop-filter: var(--glass-blur, blur(30px) saturate(190%));
-    -webkit-backdrop-filter: var(--glass-blur, blur(30px) saturate(190%));
+    background-color: var(--overlay-surface);
+    background-image: var(--glass-sheen, none);
+    -webkit-backdrop-filter: var(--glass-blur, blur(24px) saturate(190%));
+    backdrop-filter: var(--glass-blur, blur(24px) saturate(190%));
     box-shadow: var(--shadow-popover, var(--overlay-shadow));
   }
   .v2-media-trigger {
@@ -78,8 +79,8 @@
     padding: 2px;
     border-radius: 8px;
     background: rgb(22 25 34 / 68%);
-    backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     color: #fff;
     box-shadow: 0 2px 10px rgb(0 0 0 / 24%), inset 0 0 0 1px rgb(255 255 255 / 14%);
     transition: opacity var(--motion-fast) var(--motion-ease);
@@ -161,8 +162,8 @@
     padding: 1px 6px;
     border-radius: 999px;
     background: rgb(16 19 26 / 68%);
-    backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
     color: #fff;
     font-size: 10px;

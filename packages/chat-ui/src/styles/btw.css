@@ -225,9 +225,10 @@
       border-left: 0;
       border-radius: 14px 14px 0 0;
       overflow: hidden;
-      background: var(--glass-sheen, none), var(--modal-surface, color-mix(in srgb, var(--fig-paper, var(--card-surface)) 76%, transparent));
-      backdrop-filter: blur(22px) saturate(190%);
+      background-color: var(--modal-surface, color-mix(in srgb, var(--fig-paper, var(--card-surface)) 76%, transparent));
+      background-image: var(--glass-sheen, none);
       -webkit-backdrop-filter: blur(22px) saturate(190%);
+      backdrop-filter: blur(22px) saturate(190%);
       box-shadow:
         0 -14px 38px -10px light-dark(rgb(20 30 52 / 22%), rgb(0 0 0 / 64%)),
         inset 0 1px 0 light-dark(rgb(255 255 255 / 78%), rgb(255 255 255 / 14%)),

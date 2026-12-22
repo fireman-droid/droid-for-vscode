@@ -63,9 +63,10 @@
     min-height: 0; max-height: min(240px, 30vh); overflow-y: auto; overscroll-behavior-y: contain;
     margin-inline: 12px; padding: 4px 4px 5px;
     border: 0; border-radius: 13px 13px 0 0;
-    background: var(--glass-sheen, none), var(--glass-surface, var(--overlay-surface));
-    backdrop-filter: var(--glass-filter, blur(22px) saturate(190%));
+    background-color: var(--glass-surface, var(--overlay-surface));
+    background-image: var(--glass-sheen, none);
     -webkit-backdrop-filter: var(--glass-filter, blur(22px) saturate(190%));
+    backdrop-filter: var(--glass-filter, blur(22px) saturate(190%));
     box-shadow:
       inset 0 1px 0 light-dark(rgb(255 255 255 / 72%), rgb(255 255 255 / 10%)),
       0 0 0 1px var(--glass-edge, var(--chat-edge));
@@ -168,9 +169,10 @@
     min-width: 0;
     border: 0;
     border-radius: 16px;
-    background: var(--glass-sheen, none), var(--chat-composer-surface, var(--composer-surface));
-    backdrop-filter: var(--composer-filter, blur(26px) saturate(185%));
+    background-color: var(--chat-composer-surface, var(--composer-surface));
+    background-image: var(--glass-sheen, none);
     -webkit-backdrop-filter: var(--composer-filter, blur(26px) saturate(185%));
+    backdrop-filter: var(--composer-filter, blur(26px) saturate(185%));
     box-shadow: var(--composer-shadow);
     transition: box-shadow 280ms cubic-bezier(.22, 1, .36, 1), background-color 280ms cubic-bezier(.22, 1, .36, 1);
   }
