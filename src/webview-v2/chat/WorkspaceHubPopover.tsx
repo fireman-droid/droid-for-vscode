@@ -2,7 +2,6 @@ import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useMemo, useState } from 'react';
 import {
   AlertCircle,
-  ArrowUpRight,
   Check,
   Cpu,
   FileDiff,
@@ -30,7 +29,6 @@ interface HubSubagentItem {
   readonly taskTarget?: { readonly turnId: string; readonly toolUseId: string };
   readonly isActive: boolean;
   readonly onInspect: () => void;
-  readonly onOpenTab?: () => void;
   readonly stopPending?: boolean;
   readonly onStop?: () => void;
 }
@@ -131,10 +129,6 @@ export function WorkspaceHubPopover({
           setOpen(false);
           if (!isInspected) subagents.inspectSubagent(item.turnId, item.toolUseId);
         },
-        onOpenTab: state.sessionId ? () => {
-          setOpen(false);
-          subagents.openSubagent(item.turnId, item.toolUseId);
-        } : undefined,
         ...(nav && parentSessionId && (nav.canStop || nav.stopPending) ? {
           stopPending: nav.stopPending === true,
           onStop: () => port.postMessage({
@@ -287,27 +281,29 @@ export function WorkspaceHubPopover({
                 const subMeta = [entry.role, statusText].filter(Boolean).join(' · ');
                 return (
                   <div key={entry.key} className="dvx-hub-agent-item" data-current={entry.isActive || undefined}>
-                    <Button
-                      variant="plain"
-                      size="none"
-                      className="dvx-hub-agent-btn"
-                      aria-current={entry.isActive ? 'page' : undefined}
-                      onClick={entry.onInspect}
-                    >
-                      <span aria-hidden="true" className="dvx-hub-agent-status">
-                        {isRunning ? (
-                          <Loader2 className="size-3.5 animate-spin text-[var(--accent)] motion-reduce:animate-none" />
-                        ) : entry.status === 'failed' ? (
-                          <AlertCircle className="size-3.5 text-[var(--error-ink)]" />
-                        ) : (
-                          <Check className="size-3.5 text-[var(--ok-ink)]" />
-                        )}
-                      </span>
-                      <span className="dvx-hub-agent-copy">
-                        <strong title={entry.title}>{entry.title}</strong>
-                        {subMeta ? <span>{subMeta}</span> : null}
-                      </span>
-                    </Button>
+                    <Tooltip content={entry.title} detail={subMeta || undefined} side="left">
+                      <Button
+                        variant="plain"
+                        size="none"
+                        className="dvx-hub-row dvx-hub-agent-btn"
+                        aria-current={entry.isActive ? 'page' : undefined}
+                        onClick={entry.onInspect}
+                      >
+                        <span aria-hidden="true" className="dvx-hub-agent-status">
+                          {isRunning ? (
+                            <Loader2 className="size-3.5 animate-spin text-[var(--accent)] motion-reduce:animate-none" />
+                          ) : entry.status === 'failed' ? (
+                            <AlertCircle className="size-3.5 text-[var(--error-ink)]" />
+                          ) : (
+                            <Check className="size-3.5 text-[var(--ok-ink)]" />
+                          )}
+                        </span>
+                        <span className="dvx-hub-row-title">{entry.title}</span>
+                        {!entry.onStop && entry.role ? (
+                          <span data-ui-notice="" className="dvx-hub-row-meta">{entry.role}</span>
+                        ) : null}
+                      </Button>
+                    </Tooltip>
                     {entry.onStop ? (
                       <Button
                         variant="plain"
@@ -319,19 +315,6 @@ export function WorkspaceHubPopover({
                       >
                         {entry.stopPending ? t('Stopping…') : t('Stop')}
                       </Button>
-                    ) : null}
-                    {entry.onOpenTab ? (
-                      <Tooltip content={t('Open in tab')}>
-                        <Button
-                          variant="plain"
-                          size="icon-sm"
-                          className="size-6 shrink-0 rounded-[6px] text-muted-foreground hover:text-foreground"
-                          aria-label={t('Open {p0} in tab', { p0: entry.title })}
-                          onClick={entry.onOpenTab}
-                        >
-                          <ArrowUpRight className="size-3.5" />
-                        </Button>
-                      </Tooltip>
                     ) : null}
                   </div>
                 );

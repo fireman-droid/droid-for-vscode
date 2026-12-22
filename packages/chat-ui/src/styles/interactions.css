@@ -7,10 +7,10 @@
     overflow: hidden;
     border: 0;
     border-radius: 16px;
-    background: var(--glass-sheen, none), color-mix(in srgb, var(--fig-paper, var(--card-surface)) 88%, transparent);
-    backdrop-filter: blur(18px) saturate(190%);
-    -webkit-backdrop-filter: blur(18px) saturate(190%);
-    box-shadow: var(--shadow-composer);
+    background: var(--glass-sheen, none), var(--glass-surface, var(--overlay-surface));
+    backdrop-filter: var(--glass-filter, blur(24px) saturate(195%));
+    -webkit-backdrop-filter: var(--glass-filter, blur(24px) saturate(195%));
+    box-shadow: var(--shadow-popover);
     animation: dvx-dock-rise 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .dvx-dock-queued {
@@ -371,9 +371,10 @@
     gap: 4px;
     padding: 2px;
     border-radius: 9px;
-    background: color-mix(in srgb, var(--surface) 76%, transparent);
-    backdrop-filter: blur(10px);
-    box-shadow: inset 0 0 0 1px var(--hairline);
+    background: var(--glass-surface, var(--fill-1));
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline));
   }
   .dvx-plan-review-scroll {
     min-height: 0;
@@ -517,45 +518,16 @@
     align-items: center;
     gap: 2px;
     border-radius: 8px;
-    padding-right: 3px;
   }
+  .dvx-hub-agent-item:has(> :nth-child(2)) { padding-right: 3px; }
   .dvx-hub-agent-item[data-current='true'] { background: var(--sel-bg); box-shadow: var(--sel-shadow); }
   .dvx-hub-agent-item:hover:not([data-current='true']) { background: var(--control-surface-hover); }
   .dvx-hub-agent-btn {
-    display: flex;
-    min-width: 0;
     flex: 1 1 0;
-    min-height: 30px;
-    align-items: center;
-    gap: 7px;
-    border-radius: 8px;
-    padding: 4px 6px 4px 8px;
-    text-align: left;
-    font-size: 12.5px;
-    color: var(--ink);
+    width: auto;
   }
   .dvx-hub-agent-btn:hover { background: transparent !important; }
   .dvx-hub-agent-status { width: 14px; height: 14px; display: grid; place-items: center; flex: none; }
-  .dvx-hub-agent-copy { display: grid; min-width: 0; flex: 1 1 0; gap: 1px; }
-  .dvx-hub-agent-copy strong {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 12.5px;
-    font-weight: 500;
-    line-height: 16px;
-    color: var(--strong-ink);
-  }
-  .dvx-hub-agent-copy span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 10.5px;
-    line-height: 14px;
-    color: var(--muted-ink);
-  }
   .dvx-hub-empty { padding: 6px 8px; font-size: 11.5px; line-height: 16px; color: var(--muted-ink); }
   .dvx-subagent-pane { display: grid; min-height: 0; min-width: 0; grid-template-rows: auto minmax(0, 1fr); }
   .dvx-subagent-pane-banner {

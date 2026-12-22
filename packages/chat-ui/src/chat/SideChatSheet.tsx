@@ -57,18 +57,6 @@ export function SideChatSheet({ state, draft, quote, quotes, notice, width, onDr
     input.current?.focus({ preventScroll: true });
     return () => { if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus({ preventScroll: true }); };
   }, []);
-  useEffect(() => {
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
-      const insidePanel = event.target instanceof Node && panel.current?.contains(event.target);
-      if (insidePanel && event.target instanceof Element && event.target.closest('[data-radix-popper-content-wrapper]')) return;
-      if (!insidePanel && event.target !== document.body && event.target !== document.documentElement) return;
-      event.preventDefault();
-      onDismiss();
-    };
-    window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
-  }, [onDismiss]);
   const clampWidth = (next: number) => Math.min(520, Math.max(220, next), Math.max(220, window.innerWidth - 160));
   const stopResize = (event: PointerEvent<HTMLDivElement>) => {
     if (resize.current?.id !== event.pointerId) return;
@@ -84,7 +72,6 @@ export function SideChatSheet({ state, draft, quote, quotes, notice, width, onDr
   return <aside ref={panel} aria-label={t("By the Way side chat")} data-webview-overlay=""
     className="v2-btw-panel v2-chat-surface"
     style={{ '--btw-width': `${width}px` } as CSSProperties}>
-    <div aria-hidden="true" className="v2-btw-grabber"><span /></div>
     <div role="separator" aria-label={t("Resize By the Way panel")} aria-orientation="vertical" aria-valuemin={220} aria-valuemax={520} aria-valuenow={width} tabIndex={0}
       className="v2-btw-resizer"
       onPointerDown={(event) => { resize.current = { id: event.pointerId, x: event.clientX, width: panel.current!.getBoundingClientRect().width }; event.currentTarget.setPointerCapture(event.pointerId); }}

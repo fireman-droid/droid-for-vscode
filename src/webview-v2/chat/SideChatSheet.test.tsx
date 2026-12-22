@@ -63,11 +63,11 @@ it('keeps drafting available while a follow-up is queued and preserves stop and 
   expect(document.activeElement).toBe(input);
   fireEvent.keyDown(screen.getByRole('separator'), { key: 'ArrowLeft' });
   expect(onWidthChange).toHaveBeenCalledWith(336);
-  await user.keyboard('{Escape}');
+  await user.click(screen.getByRole('button', { name: 'Close By the Way' }));
   expect(onDismiss).toHaveBeenCalledOnce();
 });
 
-it('does not dismiss BTW when Escape belongs to the main chat or an IME composition', async () => {
+it('closes BTW only from the close button without dismissing on Escape', async () => {
   const user = userEvent.setup();
   const onDismiss = vi.fn();
   render(<textarea aria-label="Main chat draft" />);
@@ -82,6 +82,8 @@ it('does not dismiss BTW when Escape belongs to the main chat or an IME composit
   expect(onDismiss).not.toHaveBeenCalled();
   input.focus();
   await user.keyboard('{Escape}');
+  expect(onDismiss).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Close By the Way' }));
   expect(onDismiss).toHaveBeenCalledOnce();
   view.unmount();
   expect(document.activeElement).toBe(mainInput);
