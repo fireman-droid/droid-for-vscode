@@ -1,14 +1,8 @@
 import type { PendingInteraction } from '../../state/store';
 
-/** AskUser and ExitSpecMode own the Composer-adjacent interaction slot. */
+/** All pending interactions (permissions, plan review, ask-user) dock over the composer like Tern omp.dock.dialog. */
 export function isFooterInteraction(
   interaction: PendingInteraction | undefined,
 ): boolean {
-  return (
-    interaction !== undefined &&
-    (interaction.request.kind === 'ask-user' ||
-      interaction.request.tools.some(
-        ({ confirmationKind }) => confirmationKind === 'exit_spec_mode',
-      ))
-  );
+  return interaction !== undefined;
 }

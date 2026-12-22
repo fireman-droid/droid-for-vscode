@@ -253,6 +253,7 @@ export function SettingsPopover({
             <strong>{t("Mode")}</strong>
           </span>
           <RadioGroup
+            animatedIndicator
             className={`dvx-seg-group ${modeOptions.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
             aria-label={t("Mode")}
             value={currentMode}
@@ -288,6 +289,7 @@ export function SettingsPopover({
             </span>
           </div>
           <RadioGroup
+            animatedIndicator
             className="dvx-seg-group grid-cols-4"
             aria-label={t("Autonomy")}
             value={confirmed.autonomyLevel}
@@ -319,6 +321,7 @@ export function SettingsPopover({
             <strong>{t("Theme")}</strong>
           </span>
           <RadioGroup
+            animatedIndicator
             className="dvx-seg-group grid-cols-3"
             aria-label={t("Theme")}
             value={theme.preference}

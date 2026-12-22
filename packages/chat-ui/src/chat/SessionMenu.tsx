@@ -10,6 +10,7 @@ import { Switch } from '../ui/controls';
 import { Input } from '../ui/input';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger, Popover, PopoverContent, PopoverTrigger, Tooltip } from '../ui/overlays';
 import { ScrollArea } from '../ui/scroll-area';
+import { SelectionIndicator } from '../ui/selection-indicator';
 
 type SessionFilter = 'all' | 'favorites' | 'running' | 'worktree';
 
@@ -130,7 +131,8 @@ export function SessionMenu({ state, actions, disabled, open, openSignal, onOpen
                 <div className="grid gap-2.5">
                   <div className="dvx-session-opts-row">
                     <span className="dvx-session-opts-label">{t("Group By")}</span>
-                    <div className="dvx-session-opts-pills" role="group" aria-label={t("Group By")}>
+                    <div className="dvx-session-opts-pills" role="group" aria-label={t("Group By")} data-animated-indicator="" data-indicator-variant="surface">
+                      <SelectionIndicator activeSelector="[data-active='true']" variant="surface" />
                       {GROUP_OPTIONS.map((option) => (
                         <Button key={option.value} variant="plain" size="none" type="button" className="dvx-session-opt-pill"
                           data-active={groupBy === option.value || undefined} aria-pressed={groupBy === option.value}
@@ -142,7 +144,8 @@ export function SessionMenu({ state, actions, disabled, open, openSignal, onOpen
                   </div>
                   <div className="dvx-session-opts-row">
                     <span className="dvx-session-opts-label">{t("Sort By")}</span>
-                    <div className="dvx-session-opts-pills" role="group" aria-label={t("Sort By")}>
+                    <div className="dvx-session-opts-pills" role="group" aria-label={t("Sort By")} data-animated-indicator="" data-indicator-variant="surface">
+                      <SelectionIndicator activeSelector="[data-active='true']" variant="surface" />
                       {SORT_OPTIONS.map((option) => (
                         <Button key={option.value} variant="plain" size="none" type="button" className="dvx-session-opt-pill"
                           data-active={sortBy === option.value || undefined} aria-pressed={sortBy === option.value}
@@ -184,7 +187,8 @@ export function SessionMenu({ state, actions, disabled, open, openSignal, onOpen
           </div>
         ) : state.sessions.items.length > 0 ? (
           <div className="dvx-session-filters">
-            <div className="dvx-session-filter-pills" role="group" aria-label={t("Sessions")}>
+            <div className="dvx-session-filter-pills" role="group" aria-label={t("Sessions")} data-animated-indicator="" data-indicator-variant="surface">
+              <SelectionIndicator activeSelector="[data-active='true']" variant="surface" />
               <Button variant="plain" size="none" type="button" className="dvx-session-filter-pill"
                 data-active={activeFilter === 'all' || undefined} aria-pressed={activeFilter === 'all'}
                 onClick={() => setFilter('all')}>

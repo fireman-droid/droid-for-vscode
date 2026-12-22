@@ -10,7 +10,6 @@ import { ManagementChoice } from './ManagementFields';
 import type { ManagementState } from './useManagement';
 import { DefaultsSettings } from './DefaultsSettings';
 import { MissionListLoading } from './ManagementListLoading';
-import { ScrollArea } from '@droidvisx/chat-ui/ui/scroll-area';
 import { ListToolbar } from '@droidvisx/chat-ui/ui/list-toolbar';
 import { Pagination } from '@droidvisx/chat-ui/ui/pagination';
 
@@ -57,29 +56,39 @@ export function MissionManagement({ state, active }: { state: ManagementState; a
     </ListToolbar>
     {error && <p role="alert" className="management-caption text-destructive">{t(error)}</p>}
     {pending && <p role="status" className="sr-only">{t("正在读取任务…")}</p>}
-    {(!loaded || pageRows.length > 0) && <div className="management-list-card">
-    <ScrollArea className="management-mission-scroll" orientation="horizontal" nonce={document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce} role="region" aria-label={t("任务列表")}>
-      <table className="management-mission-table" aria-busy={pending}>
-        <colgroup><col className="management-mission-title-col" /><col className="management-mission-repository-col" /><col className="management-mission-computer-col" /><col className="management-mission-progress-col" /><col className="management-mission-created-col" /></colgroup>
-        <thead><tr><th scope="col">{t("标题")}</th><th scope="col">{t("仓库")}</th><th scope="col">{t("电脑")}</th><th scope="col">{t("进度")}</th><th scope="col">{t("创建时间")}</th></tr></thead>
-        <tbody>{!loaded && <MissionListLoading />}{pageRows.map(row => <tr key={row.catalogId}>
-          <td><Button variant="plain" size="none" className="management-mission-title" title={row.title} disabled={state.busy}
-            onClick={() => void state.run({ kind: 'missions.open', id: row.catalogId })}>{row.title}</Button>
-            <div className="mt-1"><span data-ui-notice="" className="management-status-pill" data-tone={toneMap[lifecycleTone(row.lifecycle)]}>{t(formatLifecycle(row.lifecycle))}</span></div></td>
-          <td><span className="management-mission-label" title={row.workspaceLabel}>{row.workspaceLabel}</span></td>
-          <td><span className="management-mission-label" title={row.computerLabel}>{row.computerLabel}</span></td>
-          <td>{row.progress ? <div className="management-mission-progress">
-            <Progress value={row.progress.completed} max={Math.max(1, row.progress.total)}
-              data-complete={row.progress.total > 0 && row.progress.completed >= row.progress.total ? 'true' : undefined}
-              aria-label={t("{p0}的进度", { p0: row.title })}
-              aria-valuetext={row.progress.total === 0 ? '尚未生成任务计划' : `已完成 ${row.progress.completed} 项，共 ${row.progress.total} 项`} />
-            <span>{row.progress.completed}/{row.progress.total}</span>
-          </div> : <span className="management-mission-unknown" aria-label={t("暂无进度")}>—</span>}</td>
-          <td>{row.createdAt ? <time dateTime={row.createdAt} title={createdTime.format(new Date(row.createdAt))}>{createdTime.format(new Date(row.createdAt))}</time>
-            : <span className="management-mission-unknown" aria-label={t("创建时间未知")}>—</span>}</td>
-        </tr>)}</tbody>
-      </table>
-    </ScrollArea>
+    {(!loaded || pageRows.length > 0) && <div className="management-list-card" role="region" aria-label={t("任务列表")} aria-busy={pending}>
+      {!loaded && <MissionListLoading />}
+      {pageRows.map(row => {
+        const tone = toneMap[lifecycleTone(row.lifecycle)];
+        return <div className="management-rich-row" key={row.catalogId}>
+          <span className="management-row-tile" data-tone={tone} aria-hidden="true"><Flag /></span>
+          <div className="management-rich-main">
+            <div className="management-rich-top">
+              <Button variant="plain" size="none" className="management-item-title" title={row.title} disabled={state.busy}
+                onClick={() => void state.run({ kind: 'missions.open', id: row.catalogId })}>{row.title}</Button>
+              <span data-ui-notice="" className="management-status-pill" data-tone={tone}>{t(formatLifecycle(row.lifecycle))}</span>
+            </div>
+            <div className="management-rich-meta" data-ui-notice="">
+              <span title={row.workspaceLabel}>{row.workspaceLabel}</span>
+              <span aria-hidden="true">·</span>
+              <span title={row.computerLabel}>{row.computerLabel}</span>
+              {row.createdAt ? <>
+                <span aria-hidden="true">·</span>
+                <time dateTime={row.createdAt} title={createdTime.format(new Date(row.createdAt))}>{createdTime.format(new Date(row.createdAt))}</time>
+              </> : null}
+            </div>
+          </div>
+          <div className="management-rich-aside">
+            {row.progress ? <div className="management-mission-progress">
+              <Progress value={row.progress.completed} max={Math.max(1, row.progress.total)}
+                data-complete={row.progress.total > 0 && row.progress.completed >= row.progress.total ? 'true' : undefined}
+                aria-label={t("{p0}的进度", { p0: row.title })}
+                aria-valuetext={row.progress.total === 0 ? '尚未生成任务计划' : `已完成 ${row.progress.completed} 项，共 ${row.progress.total} 项`} />
+              <span>{row.progress.completed}/{row.progress.total}</span>
+            </div> : <span data-ui-notice="" className="management-badge-pill">{t("No plan yet")}</span>}
+          </div>
+        </div>;
+      })}
     </div>}
     {!pending && !error && visible.length === 0 && <div data-ui-notice="" className="management-list-card management-empty-state">
       <span className="management-empty-icon" aria-hidden="true">{hasFilter ? <Search /> : <Flag />}</span>

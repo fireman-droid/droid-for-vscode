@@ -13,6 +13,7 @@ export function ModelList({ models, snapshot, disabled, onAction, onEdit }: {
   readonly onEdit: (model: ManagedModel) => void;
 }) {
   const { t } = useI18n();
+  if (models.length === 0) return null;
   return <div className="models-list" aria-label={t("已配置的模型")}>
     {models.map((model) => {
       const current = model.runtimeId !== null && snapshot.activeModelId === model.runtimeId;
@@ -42,8 +43,8 @@ export function ModelList({ models, snapshot, disabled, onAction, onEdit }: {
           </p> : null}
         </div>
         <div className="models-model-status">
-          {current ? <span data-ui-notice="" className="models-state"><Check aria-hidden />{t("当前使用")}</span> : null}
-          {!enabled ? <span data-ui-notice="" className="models-state">{t("已禁用")}</span> : null}
+          {current ? <span data-ui-notice="" className="management-status-pill" data-tone="active"><Check className="size-3" aria-hidden />{t("当前使用")}</span> : null}
+          {!enabled ? <span data-ui-notice="" className="management-badge-pill">{t("已禁用")}</span> : null}
         </div>
         <div className="models-row-actions">
           {!current && <Button variant="ghost" size="sm" className="models-use-button" disabled={disabled || !enabled || !loaded || !snapshot.canApply} aria-label={t("使用此模型")}

@@ -43,11 +43,10 @@
   .review-workbench .diff-number { font-size: 11px; }
   .review-diff .diff-add :is(.diff-sign, .diff-number) { background: var(--diff-add-gutter); color: var(--diff-add-ink); opacity: 1; }
   .review-diff .diff-remove :is(.diff-sign, .diff-number) { background: var(--diff-remove-gutter); color: var(--diff-remove-ink); opacity: 1; }
-  .review-diff-gap { display: flex; align-items: center; height: var(--diff-line-height); padding: 0 12px 0 calc(7.2ch + 10px); background: var(--fill-1); color: var(--muted-ink); font: 11.5px/var(--diff-line-height) var(--font-mono); font-variant-numeric: tabular-nums; user-select: none; overflow: hidden; white-space: nowrap; }
+  .review-diff-gap { display: flex; align-items: center; gap: 10px; min-height: 22px; padding: 0 12px 0 calc(7.2ch + 10px); background: var(--fill-1); box-shadow: inset 0 1px 0 var(--hairline), inset 0 -1px 0 var(--hairline); color: var(--muted-ink); font: 11.5px/22px var(--font-sans); font-variant-numeric: tabular-nums; user-select: none; overflow: hidden; white-space: nowrap; }
   .review-diff[data-layout='unified'] .review-diff-gap { padding-left: calc(12.5ch + 10px); }
-  .review-hunk { display: flex; align-items: center; gap: 10px; min-height: 22px; padding: 0 12px; color: var(--muted-ink); background: var(--diff-hunk-bg); box-shadow: inset 0 1px 0 var(--hairline), inset 0 -1px 0 var(--hairline); font: 11.5px/22px var(--font-mono); white-space: nowrap; overflow: hidden; user-select: none; }
-  .review-hunk-range { flex: none; color: var(--accent-ink); font-weight: 500; }
-  .review-hunk-context { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--secondary-ink); }
+  .review-diff-gap-count { flex: none; color: var(--muted-ink); }
+  .review-hunk-context { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--secondary-ink); font-family: var(--font-mono); font-size: 11px; }
   .review-unified-row { display: grid; grid-template-columns: 5ch 5ch 2.5ch minmax(0, 1fr); width: 100%; height: var(--diff-line-height); }
   .review-unified-row code, .review-diff-cell code { display: block; white-space: pre; padding: 0 16px 0 10px; border: 0; border-radius: 0; color: inherit; background: transparent; font: inherit; }
   .diff-number { color: var(--muted-ink); opacity: .72; text-align: right; user-select: none; font-size: 11px; padding-right: 7px; }

@@ -70,10 +70,6 @@
       inset 0 1px 0 light-dark(rgb(255 255 255 / 72%), rgb(255 255 255 / 10%)),
       0 0 0 1px var(--glass-edge, var(--chat-edge));
   }
-  .v2-composer-panels:has(> .dvx-subagent-sheet) {
-    display: flex; flex-direction: column; max-height: min(560px, 68vh); overflow: hidden;
-    box-shadow: light-dark(0 -6px 20px -4px rgb(0 0 0 / 8%), 0 -8px 24px -4px rgb(0 0 0 / 32%));
-  }
   .v2-composer-panels:empty { display: none; }
   .v2-composer-panels > :is(.v2-composer-queue, .v2-composer-changes) + :is(.v2-composer-queue, .v2-composer-changes) { border-top: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); }
   .v2-composer-panels :is(.v2-queue-list, .v2-composer-changes-list) { max-height: none; overflow-y: visible; }

@@ -15,8 +15,8 @@ export function clusterActivity(items: readonly SessionTranscriptItem[]): readon
   let boundary = 'start';
   for (const item of items) {
     if (item.kind === 'assistant' && item.text.trim().length === 0) continue;
-    // Delegations and user-input prompts outlive or interrupt exploration and must remain visible outside folded activity.
-    const grouped = item.kind === 'thinking' || (item.kind === 'tool' && item.subagent === undefined && toolPresentation(item.toolName)?.action !== 'Ask for input');
+    // Delegations, task checklists, and user-input prompts remain visible outside folded exploration activity.
+    const grouped = item.kind === 'thinking' || (item.kind === 'tool' && item.subagent === undefined && item.detailKind !== 'plan' && toolPresentation(item.toolName)?.action !== 'Ask for input');
     const prior = groups.at(-1);
     if (grouped && prior?.grouped) prior.items.push(item);
     else groups.push({ id: grouped ? `process:${boundary}` : item.id, items: [item], grouped });

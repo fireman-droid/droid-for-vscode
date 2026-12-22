@@ -3,7 +3,6 @@ import { Clock } from 'lucide-react';
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { Button } from '@droidvisx/chat-ui/ui/button';
 import { Pagination } from '@droidvisx/chat-ui/ui/pagination';
-import { ScrollArea } from '@droidvisx/chat-ui/ui/scroll-area';
 import { SettingsRow, SettingsSection } from '@droidvisx/chat-ui/ui/settings';
 import { AUTOMATION_HISTORY_PAGE_SIZE, type AutomationHistory as History,
   type ManagedAutomation } from '../../shared/protocol/automationProtocol';
@@ -44,23 +43,36 @@ export function AutomationHistory({ row, state, active = true }: {
   return <section aria-label={t('Run history')} className="flex flex-col gap-3">
     {loading && <p role="status" data-ui-notice="" className="sr-only">{t('Loading run history…')}</p>}
     {error && <p role="alert" data-ui-notice="" className="management-caption text-destructive">{t(error)}</p>}
-    {visibleRuns.length > 0 && <div className="management-list-card">
-    <ScrollArea orientation="horizontal" nonce={document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce}>
-      <table className="management-mission-table" aria-busy={loading}>
-        <colgroup><col className="management-history-started-col" /><col className="management-history-type-col" /><col className="management-history-status-col" /><col className="management-history-delivery-col" /><col className="management-history-session-col" /></colgroup>
-        <thead data-ui-notice=""><tr><th scope="col">{t('Started')}</th><th scope="col">{t('Type')}</th><th scope="col">{t('Status')}</th><th scope="col">{t('Delivery')}</th><th scope="col">{t('Session')}</th></tr></thead>
-        <tbody>{visibleRuns.map(run => <tr key={run.id}>
-          <td><Button variant="plain" size="none" className="management-mission-title" disabled={disabled} aria-expanded={selected === run.id}
-            onClick={() => setSelected(selected === run.id ? null : run.id)}>{automationTime(run.startedAt, locale)}</Button></td>
-          <td data-ui-notice="">{t(run.type === 'create' ? 'Initialization' : run.type === 'run' ? 'Execution' : 'Unknown')}</td>
-          <td data-ui-notice="">{t(run.status)}</td>
-          <td data-ui-notice="">{run.delivery ? t(run.delivery.status === 'pending' ? 'Pending delivery' : run.delivery.status === 'delivered' ? 'Delivered'
-            : run.delivery.status === 'failed' ? 'Delivery failed' : 'Unknown delivery status') : '—'}</td>
-          <td>{run.sessionId ? <Button variant="plain" size="none" className="management-table-link" disabled={disabled} onClick={() => open(run.id, false)}>
-            {t(run.delivery ? 'View target session' : 'View run session')}</Button> : <span data-ui-notice="" className="text-muted-foreground">{t('No linked session')}</span>}</td>
-        </tr>)}</tbody>
-      </table>
-    </ScrollArea>
+    {visibleRuns.length > 0 && <div className="management-list-card" aria-busy={loading}>
+      {visibleRuns.map(run => {
+        const tone = run.status === 'success' || run.status === 'completed' ? 'active'
+          : run.status === 'running' ? 'running'
+          : run.status === 'failed' || run.status === 'error' ? 'failed' : 'idle';
+        return <div className="management-rich-row" key={run.id} data-active={selected === run.id || undefined}>
+          <span className="management-row-tile" data-tone={tone} aria-hidden="true"><Clock /></span>
+          <div className="management-rich-main">
+            <div className="management-rich-top">
+              <Button variant="plain" size="none" className="management-item-title tabular-nums" disabled={disabled} aria-expanded={selected === run.id}
+                onClick={() => setSelected(selected === run.id ? null : run.id)}>{automationTime(run.startedAt, locale)}</Button>
+              <span data-ui-notice="" className="management-status-pill" data-tone={tone}>{t(run.status)}</span>
+              <span data-ui-notice="" className="management-badge-pill">{t(run.type === 'create' ? 'Initialization' : run.type === 'run' ? 'Execution' : 'Unknown')}</span>
+            </div>
+            <div className="management-rich-meta" data-ui-notice="">
+              {run.delivery ? <span>{t(run.delivery.status === 'pending' ? 'Pending delivery' : run.delivery.status === 'delivered' ? 'Delivered'
+                : run.delivery.status === 'failed' ? 'Delivery failed' : 'Unknown delivery status')}</span> : null}
+              {run.durationMs !== null ? <>
+                {run.delivery ? <span aria-hidden="true">·</span> : null}
+                <span className="tabular-nums">{(run.durationMs / 1000).toFixed(1)}s</span>
+              </> : null}
+            </div>
+          </div>
+          <div className="shrink-0">
+            {run.sessionId ? <Button variant="outline" size="sm" disabled={disabled} onClick={() => open(run.id, false)}>
+              {t(run.delivery ? 'View target session' : 'View run session')}
+            </Button> : <span data-ui-notice="" className="management-badge-pill">{t('No linked session')}</span>}
+          </div>
+        </div>;
+      })}
     </div>}
     {detail && <SettingsSection title={t('Run details')}>
       <SettingsRow

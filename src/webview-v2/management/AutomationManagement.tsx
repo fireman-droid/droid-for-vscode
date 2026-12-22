@@ -4,7 +4,6 @@ import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { Button } from '@droidvisx/chat-ui/ui/button';
 import { ListToolbar } from '@droidvisx/chat-ui/ui/list-toolbar';
 import { Pagination } from '@droidvisx/chat-ui/ui/pagination';
-import { ScrollArea } from '@droidvisx/chat-ui/ui/scroll-area';
 import type { AutomationAction, ManagedAutomation } from '../../shared/protocol/automationProtocol';
 import type { ManagementState } from './useManagement';
 import { ManagementChoice } from './ManagementFields';
@@ -94,24 +93,38 @@ export function AutomationManagement({ state, active }: { state: ManagementState
             options={[['all', t('All')], ['active', t('Enabled')], ['paused', t('Paused')]]} />
         </ListToolbar>
         {loading && <p role="status" data-ui-notice="" className="sr-only">{t('Loading automations…')}</p>}
-        {((!loaded && loading) || visible.length > 0) && <div className="management-list-card">
-        <ScrollArea orientation="horizontal" nonce={document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce}>
-          <table className="management-mission-table management-automation-table" aria-busy={loading}>
-            <colgroup><col className="management-automation-name-col" /><col className="management-automation-status-col" /><col className="management-automation-schedule-col" /><col className="management-automation-next-col" /><col className="management-automation-actions-col" /></colgroup>
-            <thead data-ui-notice=""><tr><th scope="col">{t('Name')}</th><th scope="col">{t('Status')}</th><th scope="col">{t('Schedule')}</th><th scope="col">{t('Next run')}</th><th scope="col">{t('Actions')}</th></tr></thead>
-            <tbody>{!loaded && loading && <AutomationListLoading />}{visible.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(row => <tr key={row.id}>
-              <td><Button variant="plain" size="none" className="management-mission-title" disabled={disabled} onClick={() => open(row.id)}>{row.name}</Button>
-                <small data-ui-notice="">{t(row.targetSessionId ? 'Deliver to a fixed session' : 'New session for each run')}</small></td>
-              <td data-ui-notice=""><span className="management-status-pill" data-tone={statusTone(row)}>{t(row.valid ? row.status : 'Invalid configuration')}</span>
-                {row.blockedReason ? <small>{t('Configuration needs review')}</small> : row.lastRunStatus && <small>{t('Latest run')}: {t(row.lastRunStatus)}</small>}
-                {!row.editable && <small>{t('Managed elsewhere')}</small>}</td>
-              <td><AutomationScheduleSummary schedule={row.schedule} /></td>
-              <td data-ui-notice="">{row.status === 'paused' ? '—' : row.nextRunAt ? automationTime(row.nextRunAt, locale) : t('Unknown')}</td>
-              <td><AutomationActions row={row} disabled={disabled} onAction={action => void act(action)}
-                onEdit={() => setEditor({ row })} onHistory={() => open(row.id, 'history')} /></td>
-            </tr>)}</tbody>
-          </table>
-        </ScrollArea>
+        {((!loaded && loading) || visible.length > 0) && <div className="management-list-card" aria-busy={loading}>
+          {!loaded && loading && <AutomationListLoading />}
+          {visible.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(row => {
+            const tone = statusTone(row);
+            return <div className="management-rich-row" key={row.id}>
+              <span className="management-row-tile" data-tone={tone} aria-hidden="true"><Clock /></span>
+              <div className="management-rich-main">
+                <div className="management-rich-top">
+                  <Button variant="plain" size="none" className="management-item-title" disabled={disabled} onClick={() => open(row.id)}>{row.name}</Button>
+                  <span data-ui-notice="" className="management-status-pill" data-tone={tone}>{t(row.valid ? row.status : 'Invalid configuration')}</span>
+                  {row.blockedReason ? <span data-ui-notice="" className="management-badge-pill">{t('Configuration needs review')}</span> : null}
+                  {!row.editable ? <span data-ui-notice="" className="management-badge-pill">{t('Managed elsewhere')}</span> : null}
+                </div>
+                {row.description ? <p className="management-rich-desc" title={row.description}>{row.description}</p> : null}
+                <div className="management-rich-meta" data-ui-notice="">
+                  <AutomationScheduleSummary schedule={row.schedule} />
+                  <span aria-hidden="true">·</span>
+                  <span>{row.status === 'paused' ? t('Schedule paused') : `${t('Next run')}: ${row.nextRunAt ? automationTime(row.nextRunAt, locale) : t('Unknown')}`}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{t(row.targetSessionId ? 'Deliver to a fixed session' : 'New session for each run')}</span>
+                  {row.lastRunStatus ? <>
+                    <span aria-hidden="true">·</span>
+                    <span>{t('Latest run')}: {t(row.lastRunStatus)}</span>
+                  </> : null}
+                </div>
+              </div>
+              <div className="shrink-0">
+                <AutomationActions row={row} disabled={disabled} onAction={action => void act(action)}
+                  onEdit={() => setEditor({ row })} onHistory={() => open(row.id, 'history')} />
+              </div>
+            </div>;
+          })}
         </div>}
         {loaded && !visible.length && !error && <div data-ui-notice="" className="management-list-card management-empty-state">
           <span className="management-empty-icon" aria-hidden="true">{hasFilter ? <Search /> : <Clock />}</span>

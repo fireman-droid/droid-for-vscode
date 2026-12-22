@@ -47,11 +47,16 @@ export function useBtwPanel(vscode: MessagePort, sessionId: string | null, {
     : undefined;
   const pendingRef = useRef<PendingDraft | null>(null);
   pendingRef.current = local.sessionId === sessionId ? local.pending : null;
+  const draftRef = useRef(local.draft);
+  draftRef.current = local.sessionId === sessionId ? local.draft : '';
 
   const update = useCallback((change: (current: typeof local) => typeof local) => {
     setLocal((current) => current.sessionId === sessionId ? change(current) : current);
   }, [sessionId]);
-  const setDraft = useCallback((draft: string) => update((current) => ({ ...current, draft })), [update]);
+  const setDraft = useCallback((draft: string) => {
+    draftRef.current = draft;
+    update((current) => ({ ...current, draft }));
+  }, [update]);
   const setChosenModel = useCallback((chosenModel: string) => update((current) => ({
     ...current, chosenModel, chosenReasoning: current.chosenModel === chosenModel ? current.chosenReasoning : null,
   })), [update]);
@@ -103,7 +108,7 @@ export function useBtwPanel(vscode: MessagePort, sessionId: string | null, {
       ...(selectedReasoningEffort === undefined ? {} : { reasoningEffort: selectedReasoningEffort }),
       ...(images.images.length ? { images: images.images } : {}),
     };
-    const pending: PendingDraft = { text, draft: local.draft, quotes: local.quotes, options,
+    const pending: PendingDraft = { text, draft: draftRef.current, quotes: local.quotes, options,
       entryIds: new Set(state.entries.map((entry) => entry.id)) };
     pendingRef.current = pending;
     update((current) => ({ ...current, pending, notice: null }));
@@ -148,7 +153,7 @@ export function useBtwPanel(vscode: MessagePort, sessionId: string | null, {
     if (accepted) images.sent((pending.options.images ?? []).map((image) => image.id));
     update((current) => current.pending !== pending ? current : {
       ...current, pending: null,
-      draft: accepted && current.draft === pending.draft ? '' : current.draft,
+      draft: accepted && (current.draft === pending.draft || current.draft.trim() === pending.draft.trim()) ? '' : current.draft,
       quotes: accepted && current.quotes === pending.quotes ? [] : current.quotes,
       notice: accepted ? null : UNCONFIRMED_NOTICE,
     });

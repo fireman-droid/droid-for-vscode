@@ -228,7 +228,8 @@ describe('ChatApp transcript delivery recovery', () => {
     }]);
   });
 
-  it('omits the composer Agent drawer for task subagents and docks inline inspection in the queued panel slot until closed', async () => {
+  it('routes subagent inspection from transcript or header hub into full-pane view and independent tabs without an above-composer dock', async () => {
+    const user = userEvent.setup();
     const port = mountChat();
     const taskRow: ToolTranscriptItem = {
       kind: 'tool', id: 'task-row', turnId, toolUseId: 'subagent-1', toolName: 'Task',
@@ -249,6 +250,15 @@ describe('ChatApp transcript delivery recovery', () => {
     expect(port.postMessage).toHaveBeenCalledWith({
       type: 'subagent.panel', sessionId, open: true,
     });
+    port.postMessage.mockClear();
+
+    await user.click(screen.getByRole('button', { name: 'Workspace overview' }));
+    const openInTab = await screen.findByRole('button', { name: 'Open Inventory current chat surfaces in tab' });
+    await user.click(openInTab);
+    expect(port.postMessage).toHaveBeenCalledWith({
+      type: 'subagent.open', sessionId, turnId, toolUseId: 'subagent-1',
+    });
+
     port.postMessage.mockClear();
     fireEvent.click(openTask);
     await screen.findByRole('dialog');

@@ -52,9 +52,11 @@ export function AutomationEditor({ row, state, onClose, onSaved }: {
       <DialogDescription data-ui-notice="" className="management-caption">
         {t(row ? 'Changes apply to future runs.' : 'New automations are private and paused. Enable the schedule separately.')}
       </DialogDescription>
-      {!row && <ol aria-label={t('Creation steps')} data-ui-notice="" className="flex flex-wrap gap-3 management-caption">
+      {!row && <ol aria-label={t('Creation steps')} data-ui-notice="" className="management-wizard-steps">
         {['Name and schedule', 'Execution and session', 'Instructions and confirmation'].map((label, i) =>
-          <li key={label} aria-current={step === i ? 'step' : undefined} className={step === i ? 'text-foreground' : undefined}>{i + 1}. {t(label)}</li>)}
+          <li key={label} aria-current={step === i ? 'step' : undefined} data-complete={step > i || undefined}>
+            <span>{i + 1}. {t(label)}</span>
+          </li>)}
       </ol>}
       <form className="flex flex-col gap-4" onSubmit={event => {
         event.preventDefault();
@@ -78,7 +80,7 @@ export function AutomationEditor({ row, state, onClose, onSaved }: {
             <Textarea value={draft.prompt} rows={7} maxLength={AUTOMATION_PROMPT_LIMIT} disabled={disabled}
               onChange={e => set('prompt', e.target.value)} required />
           </label>
-          {!row && <div className="flex flex-col gap-1">
+          {!row && <div className="management-wizard-summary flex flex-col gap-1">
             <p data-ui-notice="">{draft.name} · <code>{draft.schedule}</code> UTC</p>
             <p data-ui-notice="">{t(bound ? 'Deliver to a fixed session' : 'New session for each run')}</p>
             {bound ? <p className="break-all">{targetTitle} · {draft.targetSessionId}</p>

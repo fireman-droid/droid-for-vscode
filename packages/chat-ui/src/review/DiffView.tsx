@@ -178,15 +178,21 @@ export const DiffView = memo(function DiffView({ patch, path, split = false, lim
     </div> : null}
     <div className="review-diff-content" key={`${path}:${split}`}>
       {blocks.map((block) => 'header' in block
-        ? <Fragment key={block.index}>
-          {block.gap ? <div data-ui-notice="" className="review-diff-gap" aria-hidden="true">{t(block.gap === 1 ? "… {count} line" : "… {count} lines", { count: block.gap })}</div> : null}
-          <div data-ui-notice="" className="review-hunk" title={formatDiffHunkHeader(block.header, t)}>
-            {block.parsed ? <>
-              <span className="review-hunk-range">{block.parsed.range}</span>
-              {block.parsed.context ? <span className="review-hunk-context">{block.parsed.context}</span> : null}
-            </> : formatDiffHunkHeader(block.header, t)}
-          </div>
-        </Fragment>
+        ? (() => {
+            if (block.parsed) {
+              const hasGap = block.gap > 0;
+              const atFileTop = block.parsed.beforeStart <= 1 && block.parsed.afterStart <= 1;
+              const context = hasGap || !atFileTop ? block.parsed.context : '';
+              if (!hasGap && !context) return null;
+              return <div key={block.index} data-ui-notice="" className="review-diff-gap" title={formatDiffHunkHeader(block.header, t)}>
+                {hasGap ? <span className="review-diff-gap-count">{t(block.gap === 1 ? "⋯ {count} unmodified line" : "⋯ {count} unmodified lines", { count: block.gap })}</span> : null}
+                {context ? <span className="review-hunk-context">{context}</span> : null}
+              </div>;
+            }
+            return <div key={block.index} data-ui-notice="" className="review-diff-gap">
+              <span className="review-hunk-context">{formatDiffHunkHeader(block.header, t)}</span>
+            </div>;
+          })()
         : <DeferredDiffChunk key={block.index} count={block.rows.length} changes={block.changes} defer={defer} observe={observe}
           pinned={!!question && ((question.inlineRow != null && question.inlineRow >= block.index && question.inlineRow < block.index + block.rows.length) || (question.endRow >= block.index && question.endRow < block.index + block.rows.length)) || !!reference && block.rows.some(row => {
             const side = reference.side ?? 'after';

@@ -1,4 +1,5 @@
 import type { HostToWebviewMessage, HostSnapshotMessage } from '../../../shared/bridgeMessages';
+import type { BtwEntry, SessionBtwState } from '../../../shared/protocol/btwProtocol';
 import { parseWebviewMessage } from '../../../shared/validateMessage';
 import { MAX_QUEUED_MESSAGES } from '../../../shared/protocol/queueProtocol';
 import { TURN_SEND_REJECTED_CODE } from '../../../shared/protocol/turns';
@@ -21,6 +22,8 @@ export function createReplyPlayback(
   let state = initialAssistantWebviewState;
   let generation = 0;
   let inspection: (SubagentInspectMessage & { toolUseId: string }) | null = null;
+  let btwEntries: BtwEntry[] = [];
+  let btwCounter = 0;
   const timers = new Set<number>();
   const activities = new Map<string, Extract<HostToWebviewMessage, { type: 'subagent.activity' }>>();
   function emit(event: PlaybackMessage) {
@@ -45,6 +48,8 @@ export function createReplyPlayback(
     cancel();
     activities.clear();
     inspection = null;
+    btwEntries = [];
+    btwCounter = 0;
     state = initialAssistantWebviewState;
     for (const message of fixtures) {
       if (message.type === 'ui.theme') deliver(message);
@@ -155,6 +160,68 @@ export function createReplyPlayback(
       case 'subagent.inspect':
         inspection = request.toolUseId === null ? null : { ...request, toolUseId: request.toolUseId };
         publishInspection();
+        return true;
+      case 'btw.prepare': {
+        const btw: SessionBtwState = { status: 'ready', entries: btwEntries, message: null, pendingQuestion: null };
+        emit({ type: 'session.btw', sessionId: request.sessionId, btw });
+        return true;
+      }
+      case 'btw.ask': {
+        const id = `btw-preview-${++btwCounter}`;
+        const entryBase: BtwEntry = {
+          id,
+          question: request.text,
+          ...(request.modelId === undefined ? {} : { modelId: request.modelId }),
+          ...(request.reasoningEffort === undefined ? {} : { reasoningEffort: request.reasoningEffort }),
+          ...(request.images === undefined ? {} : {
+            images: request.images.map(({ id: imgId, name, mediaType }) => ({ id: imgId, name, mediaType })),
+          }),
+          answer: '',
+          state: 'streaming',
+          progress: 'thinking',
+          message: null,
+        };
+        btwEntries = [...btwEntries, entryBase];
+        const emitBtw = () => emit({
+          type: 'session.btw',
+          sessionId: request.sessionId,
+          btw: { status: 'ready', entries: btwEntries, message: null, pendingQuestion: null },
+        });
+        emitBtw();
+        const epoch = generation;
+        const t1 = window.setTimeout(() => {
+          timers.delete(t1);
+          if (epoch !== generation) return;
+          btwEntries = btwEntries.map((entry) => entry.id === id
+            ? {
+                ...entry,
+                progress: 'answering',
+                answer: 'Here is a simulated side answer referencing the current conversation without altering the main thread.\n\n- Resize below **760px** to test the bottom drawer\n- Resize above **760px** for the right slide-out sheet',
+              }
+            : entry);
+          emitBtw();
+        }, 260);
+        const t2 = window.setTimeout(() => {
+          timers.delete(t2);
+          if (epoch !== generation) return;
+          btwEntries = btwEntries.map((entry) => entry.id === id
+            ? { ...entry, state: 'done', progress: undefined }
+            : entry);
+          emitBtw();
+        }, 560);
+        timers.add(t1);
+        timers.add(t2);
+        return true;
+      }
+      case 'btw.stop':
+        btwEntries = btwEntries.map((entry) => entry.state === 'streaming'
+          ? { ...entry, state: 'done', stopped: true, progress: undefined }
+          : entry);
+        emit({ type: 'session.btw', sessionId: request.sessionId, btw: { status: 'ready', entries: btwEntries, message: null, pendingQuestion: null } });
+        return true;
+      case 'btw.dismiss':
+        btwEntries = [];
+        emit({ type: 'session.btw', sessionId: request.sessionId, btw: { status: 'idle', entries: [], message: null, pendingQuestion: null } });
         return true;
       default:
         return false;

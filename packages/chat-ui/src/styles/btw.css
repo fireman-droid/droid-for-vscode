@@ -1,15 +1,27 @@
 @layer components {
+  .v2-btw-backdrop,
+  .v2-btw-grabber { display: none; }
   .v2-btw-panel {
     position: relative;
     display: grid;
+    width: min(var(--btw-width, 360px), calc(100% - 300px));
     height: 100%;
     min-width: 0;
     min-height: 0;
     max-width: 100%;
     flex-shrink: 0;
     grid-template-rows: 36px minmax(0, 1fr) auto;
-    border-left: 1px solid var(--panel-edge);
-    background: var(--surface);
+    border-left: 1px solid var(--hairline);
+    background: color-mix(in srgb, var(--chrome-surface, var(--surface)) 78%, var(--fig-paper, var(--surface)));
+    animation: dvx-btw-slide-right 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes dvx-btw-slide-right {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes dvx-btw-drawer-up {
+    from { opacity: 0; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
   }
   .v2-btw-resizer {
     position: absolute;
@@ -203,7 +215,57 @@
   .v2-btw-send:active:not(:disabled) { background: color-mix(in srgb, var(--ink) 75%, var(--surface)); }
   .v2-btw-send:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
   .v2-btw-send:disabled { background: var(--soft-surface); color: var(--muted-ink); opacity: 1; }
+  @container mission-layout (max-width: 759px) {
+    .v2-btw-backdrop {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 34;
+      background: light-dark(rgb(18 26 42 / 22%), rgb(3 7 16 / 52%));
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      animation: v2-fade-in 180ms var(--motion-ease);
+    }
+    .v2-btw-panel {
+      position: absolute;
+      inset: auto 0 0 0;
+      z-index: 35;
+      width: 100%;
+      max-width: 100%;
+      height: min(76%, 560px);
+      grid-template-rows: auto 36px minmax(0, 1fr) auto;
+      border-left: 0;
+      border-radius: 18px 18px 0 0;
+      overflow: hidden;
+      background: var(--glass-sheen, none), var(--modal-surface, color-mix(in srgb, var(--fig-paper, var(--card-surface)) 76%, transparent));
+      backdrop-filter: blur(22px) saturate(190%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%);
+      box-shadow:
+        0 -14px 38px -10px light-dark(rgb(20 30 52 / 22%), rgb(0 0 0 / 64%)),
+        inset 0 1px 0 light-dark(rgb(255 255 255 / 78%), rgb(255 255 255 / 14%)),
+        0 0 0 1px var(--glass-inner-edge, var(--hairline));
+      animation: dvx-btw-drawer-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .v2-btw-resizer { display: none; }
+    .v2-btw-grabber {
+      display: grid;
+      place-items: center;
+      padding: 8px 0 2px;
+      flex: none;
+    }
+    .v2-btw-grabber > span {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--edge-strong);
+    }
+    .v2-btw-header {
+      background: transparent;
+      border-bottom-color: var(--glass-inner-edge, var(--hairline));
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
+    .v2-btw-panel, .v2-btw-backdrop { animation: none; }
     .v2-btw-composer, .v2-btw-send, .v2-btw-resizer::after, .v2-btw-tool-toggle, .v2-btw-tool-chevron { transition: none; }
   }
 }

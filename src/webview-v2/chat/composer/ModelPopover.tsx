@@ -4,6 +4,7 @@ import { Layers, LayoutGrid, Link2, RefreshCw, Search } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { ScrollArea } from '@droidvisx/chat-ui/ui/scroll-area';
+import { SelectionIndicator } from '@droidvisx/chat-ui/ui/selection-indicator';
 
 import {
   type ConfirmedSessionSettings,
@@ -181,7 +182,8 @@ export function ModelPopover({
                 onChange={(event) => setQuery(event.currentTarget.value)}
               />
               {settings !== undefined ? (
-                <div className="dvx-model-scope-tabs" role="group" aria-label={t("Model scope")}>
+                <div className="dvx-model-scope-tabs" role="group" aria-label={t("Model scope")} data-animated-indicator="" data-indicator-variant="surface">
+                  <SelectionIndicator activeSelector="[data-active='true']" variant="surface" />
                   <Button variant="plain" size="none" type="button"
                     className="dvx-model-scope-tab"
                     data-active={!isSpecView || undefined}
@@ -223,7 +225,8 @@ export function ModelPopover({
             ) : null}
             <div className={availableProviders.length >= 2 ? 'dvx-model-shell' : undefined}>
               {availableProviders.length >= 2 ? (
-                <div className="dvx-model-rail" role="toolbar" aria-label={t('Filter by provider')}>
+                <div className="dvx-model-rail" role="toolbar" aria-label={t('Filter by provider')} data-animated-indicator="" data-indicator-variant="surface">
+                  <SelectionIndicator activeSelector="[data-active='true']" variant="surface" />
                   <Button variant="plain" size="none" type="button" className="dvx-model-rail-btn"
                     aria-label={t('All providers')} title={t('All providers')} aria-pressed={activeProvider === 'all'}
                     data-active={activeProvider === 'all' || undefined} onClick={() => setProviderFilter('all')}>

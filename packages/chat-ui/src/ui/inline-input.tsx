@@ -30,10 +30,11 @@ export interface InlineInputProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 }
 
 /** Shared editing primitive for text interspersed with non-editable, keyboard-addressable atoms. */
-export function InlineInput({ ref, value, tokens, renderToken, onChange, onPaste, onCopy, onKeyDown, onInput, onCompositionStart, onCompositionEnd,
+export function InlineInput({ ref, value, tokens, renderToken, onChange, onPaste, onCopy, onKeyDown, onKeyUp, onBeforeInput, onInput, onCompositionStart, onCompositionEnd,
   placeholder, disabled, maxLength = Infinity, measureText, consumeCursor, onContentLayout, className, ...props }: InlineInputProps) {
   const root = useRef<HTMLDivElement>(null);
   const composing = useRef(false);
+  const suppressEnter = useRef(false);
   const revealAfterEdit = useRef(false);
   const rendered = useRef<string | null>(null);
   const [slots, setSlots] = useState<Array<{ token: string; element: HTMLElement }>>([]);
@@ -112,6 +113,11 @@ export function InlineInput({ ref, value, tokens, renderToken, onChange, onPaste
   const change = () => {
     if (composing.current) return;
     const next = inlineText(root.current!);
+    if (suppressEnter.current && next.replace(/\r?\n$/, '') === value) {
+      suppressEnter.current = false;
+      setRevision(count => count + 1);
+      return;
+    }
     const caret = handle.current!.selectionStart;
     const limited = limitInlineEdit(value, next, caret, maxLength, measureText);
     revealAfterEdit.current = true;
@@ -136,7 +142,20 @@ export function InlineInput({ ref, value, tokens, renderToken, onChange, onPaste
     className={cn('dvx-inline-input', className)}
     onCompositionStart={event => { composing.current = true; setRevision(count => count + 1); onCompositionStart?.(event); }}
     onCompositionEnd={event => { composing.current = false; change(); setRevision(count => count + 1); onCompositionEnd?.(event); }}
+    onBeforeInput={event => {
+      const native = event.nativeEvent as InputEvent;
+      if (suppressEnter.current && (native.inputType === 'insertParagraph' || native.inputType === 'insertLineBreak' || native.data === '\n' || native.data === '\r')) {
+        event.preventDefault();
+        suppressEnter.current = false;
+        return;
+      }
+      onBeforeInput?.(event);
+    }}
     onInput={event => { change(); onInput?.(event); }}
+    onKeyUp={event => {
+      if (event.key === 'Enter') suppressEnter.current = false;
+      onKeyUp?.(event);
+    }}
     onPaste={event => {
       onPaste?.(event, handle.current!);
       if (event.defaultPrevented) return;
@@ -155,6 +174,10 @@ export function InlineInput({ ref, value, tokens, renderToken, onChange, onPaste
         event.stopPropagation(); return;
       }
       onKeyDown?.(event);
+      if (event.defaultPrevented && event.key === 'Enter' && !event.shiftKey) {
+        suppressEnter.current = true;
+        queueMicrotask(() => { suppressEnter.current = false; });
+      }
       if (event.defaultPrevented) return;
       if (tokens.length && ['ArrowLeft', 'ArrowRight', 'Backspace', 'Delete'].includes(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
         const input = handle.current!, text = input.value;

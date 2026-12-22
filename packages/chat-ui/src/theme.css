@@ -17,6 +17,7 @@
 @import './styles/scroll-area.css';
 @import './styles/list-controls.css';
 @import './styles/model-picker.css';
+@import './styles/interactions.css';
 @source './**/*.{ts,tsx}';
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -150,13 +151,13 @@
     --code-header: #edf1f7;
     --field-surface: #ffffff;
     --fig-paper: #f8f9fc;
-    --overlay-surface: rgb(238 243 252 / 54%);
+    --overlay-surface: rgb(242 246 254 / 42%);
+    --modal-surface: rgb(244 247 253 / 74%);
+    --modal-backdrop: rgb(18 26 42 / 18%);
     --glass-well: rgb(226 233 245 / 46%);
     --glass-inner-edge: rgb(46 52 64 / 8%);
-    --sel-bg: #ffffff;
-    --sel-shadow:
-      0 1px 2px rgb(30 40 64 / 8%),
-      0 0 0 1px rgb(30 40 64 / 7%);
+    --sel-bg: rgb(30 40 64 / 9.5%);
+    --sel-shadow: inset 0 0 0 1px rgb(30 40 64 / 8%);
     --card-shadow:
       0 1px 2px rgb(30 38 56 / 5%),
       0 4px 14px -6px rgb(30 38 56 / 7%);
@@ -184,9 +185,9 @@
     --hover-surface: var(--control-surface-hover);
     --control-border-hover: rgb(46 52 64 / 19%);
     --control-border-focus: rgb(59 111 212 / 44%);
-    --glass-surface: rgb(238 243 252 / 54%);
-    --glass-sheen: linear-gradient(160deg, rgb(255 255 255 / 34%) 0%, rgb(255 255 255 / 8%) 42%, rgb(224 232 248 / 6%) 100%);
-    --glass-blur: blur(24px) saturate(195%);
+    --glass-surface: rgb(242 246 254 / 42%);
+    --glass-sheen: linear-gradient(160deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 4%) 42%, transparent 100%);
+    --glass-blur: blur(14px) saturate(195%);
     --glass-filter: var(--glass-blur);
     --glass-edge: rgb(46 52 64 / 8%);
     --shadow-popover:
@@ -240,14 +241,13 @@
     --code-header: #171c26;
     --field-surface: #1e2432;
     --fig-paper: #191f2a;
-    --overlay-surface: rgb(22 28 40 / 56%);
+    --overlay-surface: rgb(20 26 38 / 44%);
+    --modal-surface: rgb(24 29 40 / 76%);
+    --modal-backdrop: rgb(3 7 16 / 48%);
     --glass-well: rgb(11 15 23 / 40%);
     --glass-inner-edge: rgb(220 234 255 / 10%);
-    --sel-bg: rgb(218 232 255 / 11%);
-    --sel-shadow:
-      0 1px 3px rgb(0 0 0 / 35%),
-      0 0 0 1px rgb(214 228 255 / 12%),
-      inset 0 1px 0 rgb(255 255 255 / 8%);
+    --sel-bg: rgb(210 226 255 / 11%);
+    --sel-shadow: inset 0 0 0 1px rgb(214 228 255 / 10%);
     --card-shadow:
       0 1px 2px rgb(0 0 0 / 28%),
       0 6px 18px -8px rgb(0 0 0 / 36%);
@@ -275,9 +275,9 @@
     --hover-surface: var(--control-surface-hover);
     --control-border-hover: rgb(210 224 250 / 21%);
     --control-border-focus: rgb(72 184 255 / 44%);
-    --glass-surface: rgb(22 28 40 / 56%);
-    --glass-sheen: linear-gradient(155deg, rgb(255 255 255 / 15%) 0%, rgb(255 255 255 / 3%) 36%, transparent 100%);
-    --glass-blur: blur(24px) saturate(195%) brightness(1.06);
+    --glass-surface: rgb(20 26 38 / 44%);
+    --glass-sheen: linear-gradient(160deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 2%) 42%, transparent 100%);
+    --glass-blur: blur(14px) saturate(200%) brightness(1.08);
     --glass-filter: var(--glass-blur);
     --glass-edge: rgb(210 226 255 / 12%);
     --shadow-popover:

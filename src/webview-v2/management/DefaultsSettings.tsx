@@ -16,7 +16,7 @@ export function DefaultsSettings({ state, scope, active }: { state: ManagementSt
   const { t } = useI18n();
   const form = useDefaultSettings(state, scope, active);
   return <section className="management-defaults" aria-label={scope === 'sessions' ? t("会话默认设置") : t("Mission 默认设置")}>
-    <div className="management-defaults-intro"><p>{t("应用于新建")}{scope === 'sessions' ? t("会话") : t("任务")}{t("，不切换当前聊天。")}</p>
+    <div className="management-defaults-intro"><p>{scope === 'sessions' ? t('Applies to new sessions, without switching the current chat.') : t('Applies to new Missions, without switching the current chat.')}</p>
       <Button variant="plain" size="icon-sm" aria-label={t("刷新默认设置")} disabled={state.busy || form.dirty} onClick={() => void form.read()}><RefreshCw /></Button>
     </div>
     {form.snapshot ? <form onSubmit={e => { e.preventDefault(); void form.save(); }}>

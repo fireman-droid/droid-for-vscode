@@ -19,11 +19,21 @@
   :is(.v2-popover, .v2-dialog, [data-slot='dropdown-menu-content'], [data-slot='select-content']) {
     box-shadow: var(--overlay-shadow);
   }
-  :is(.v2-popover, .v2-dialog, [data-slot='dropdown-menu-content'], [data-slot='select-content'])[data-state='open'],
-  [data-slot='tooltip-content']:is([data-state='delayed-open'], [data-state='instant-open']) {
+  :is(.v2-popover, [data-slot='dropdown-menu-content'], [data-slot='select-content']):not([data-motion='anchored'])[data-state='open'],
+  [data-slot='tooltip-content']:not([data-motion='anchored']):is([data-state='delayed-open'], [data-state='instant-open']) {
     animation: v2-fade-in var(--motion-fast) var(--motion-ease);
   }
-  :is(.v2-popover, .v2-dialog, [data-slot='dropdown-menu-content'], [data-slot='select-content'], [data-slot='tooltip-content'])[data-state='closed'] {
+  .v2-dialog:not([data-motion='anchored'])[data-state='open'] {
+    background: var(--glass-sheen, none), var(--modal-surface, var(--overlay-surface));
+    backdrop-filter: blur(22px) saturate(190%);
+    -webkit-backdrop-filter: blur(22px) saturate(190%);
+    animation: dvx-dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes dvx-dialog-in {
+    from { opacity: 1; transform: translateY(4px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  :is(.v2-popover, .v2-dialog, [data-slot='dropdown-menu-content'], [data-slot='select-content'], [data-slot='tooltip-content']):not([data-motion='anchored'])[data-state='closed'] {
     animation: v2-fade-in var(--motion-exit) ease-in reverse;
   }
   .v2-dialog-overlay[data-state='open'] { animation: v2-fade-in var(--motion-normal) var(--motion-ease); }
@@ -39,18 +49,19 @@
   .dvx-overlay-surface[data-motion='anchored'][data-side='left'] { --overlay-enter-x: 4px; }
   .dvx-overlay-surface[data-motion='anchored'][data-side='right'] { --overlay-enter-x: -4px; }
   .dvx-overlay-surface[data-motion='anchored']:is([data-state='open'], [data-state='delayed-open'], [data-state='instant-open']) {
-    animation: dvx-anchored-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: dvx-anchored-in 165ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .dvx-tooltip[data-motion='anchored']:is([data-state='delayed-open'], [data-state='instant-open']) {
-    animation: dvx-anchored-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: dvx-anchored-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .dvx-overlay-surface[data-motion='anchored'][data-state='closed'] {
     animation: dvx-anchored-out var(--motion-exit) ease-in both;
     /* Radix keeps an inline pointer-events:auto while Presence finishes the exit. */
     pointer-events: none !important;
   }
+  /* Keep surface opacity at 1 so Chromium engages backdrop-filter on frame 1. */
   @keyframes dvx-anchored-in {
-    from { opacity: 0; transform: translate(var(--overlay-enter-x), var(--overlay-enter-y)) scale(.98); }
+    from { opacity: 1; transform: translate(var(--overlay-enter-x), var(--overlay-enter-y)) scale(.982); }
     to { opacity: 1; transform: translate(0, 0) scale(1); }
   }
   @keyframes dvx-anchored-out {

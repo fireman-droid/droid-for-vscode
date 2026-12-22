@@ -108,10 +108,14 @@
 }
 
 @layer utilities {
-  [data-animated-indicator] { position: relative; }
+  [data-animated-indicator] { position: relative; isolation: isolate; }
   .dvx-tabs-list[data-animated-indicator] .dvx-tab { border-bottom-color: transparent; }
-  .dvx-selection-indicator { position: absolute; top: 0; left: 0; pointer-events: none; background: var(--selection-indicator-color, var(--focus)); transition: transform 220ms var(--motion-ease), width 220ms var(--motion-ease), height 220ms var(--motion-ease); }
-  .dvx-selection-indicator[data-variant='surface'] { border-radius: var(--selection-indicator-radius, var(--control-radius)); background: var(--selection-indicator-color, var(--control-surface-active)); }
+  .dvx-selection-indicator { position: absolute; top: 0; left: 0; pointer-events: none; background: var(--selection-indicator-color, var(--focus)); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .dvx-selection-indicator[data-variant='surface'] { z-index: -1; border-radius: var(--selection-indicator-radius, 6px); background: var(--selection-indicator-color, var(--sel-bg)); box-shadow: var(--sel-shadow); }
+  [data-animated-indicator][data-indicator-variant='surface']:has(> .dvx-selection-indicator:not([hidden])) :is([aria-checked='true'], [aria-selected='true'], [aria-pressed='true'], [data-state='on'], [data-state='active'], [data-active='true']) {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
   .dvx-selection-indicator[hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) {
     .dvx-selection-indicator { transition: none; }

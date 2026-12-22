@@ -35,7 +35,8 @@ import { MAX_TURN_TEXT_LENGTH } from '../../shared/protocol/bounds';
 import { appendSelectionQuote } from '@droidvisx/chat-ui/chat/selectionQuote';
 import { useBtwPanel } from './btw/useBtwPanel';
 import { SideChatSheet } from './SideChatSheet';
-import { InlineSubagentOverlay, WorkingSubagents } from './WorkingSubagents';
+import { SubagentPaneBody, SubagentPaneHeader } from './WorkingSubagents';
+import { WorkspaceHubPopover } from './WorkspaceHubPopover';
 import { getStatusMessage } from '../shell/statusMessage';
 import { selectVisibleNotice } from '../host/transientDiagnostic';
 import { TransientNotice } from './TransientNotice';
@@ -204,13 +205,33 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
     (!turnBusy || state.turn?.status === 'submitting')
     ? state.sessions.items.find(item => item.running && item.id !== state.sessionId && item.worktree?.path === activeSession.worktree?.path)
     : undefined;
+  const workspaceHub = capabilities.navigateSessions || !childChat ? (
+    <WorkspaceHubPopover
+      state={state}
+      port={port}
+      subagents={subagents}
+      agentNavigation={agentNavigation?.parentSessionId === state.sessionId ? agentNavigation : null}
+      onOpenMission={capabilities.openMission ? openMission : undefined}
+      onOpenBtw={state.btwAvailable ? openBtw : undefined}
+      disabled={operationsBlocked}
+    />
+  ) : null;
   return (
     <ModelSourceProvider postMessage={postModelSource}>
     <ContentProvider value={content}>
     <div className="v2-chat-layout flex h-full min-w-0" data-mission-open={capabilities.openMission && host.missionWorkspaceRoute !== null || undefined} data-mission-chat={childChat || host.missionChat || undefined}>
     <ChatLayout data-transition-phase={transition.phase} aria-busy={transition.blocking}
       starfield={theme.resolved === 'dark' ? theme.starfield : 'off'}
-      header={<>
+      hideNavigation={subagents.inspection !== null}
+      header={subagents.inspection ? (
+        <SubagentPaneHeader
+          inspection={subagents.inspection}
+          transcript={state.transcript}
+          onClose={subagents.closeInspection}
+          onOpenExternal={subagents.openSubagent}
+          hub={workspaceHub}
+        />
+      ) : <>
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           {!childChat ? <AppInfo /> : null}
           {!childChat && capabilities.navigateSessions ? <SessionMenu
@@ -243,15 +264,16 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
                 state.turn?.status === 'stopping' || state.interactions.length > 0 || state.mission !== null} />
           {capabilities.navigateSessions ? <div className="chat-header-actions flex shrink-0 items-center gap-1">
               {host.missionWorkspaceRoute !== null ? <Button variant="outline" size="sm" className="v2-mission-chat-toggle" onClick={() => host.setMissionChat(false)}>{t("Mission")}</Button> : null}
+              {workspaceHub}
               <Tooltip content={t("New session")}><Button variant="plain" size="icon-sm" className="chat-header-control text-muted-foreground" aria-label={t("New session")} disabled={sessionActionsDisabled} onClick={sessions.handleNewSession}><Plus /></Button></Tooltip>
               <Tooltip content={t("管理")}><Button variant="plain" size="icon-sm" className="chat-header-control text-muted-foreground" aria-label={t("打开 Droid 管理")} onClick={() => port.postMessage({ type: 'management.open', page: 'general' })}><Settings2 /></Button></Tooltip>
           </div> : null}
         </div>
       </>}
-      footer={<>
+      footer={subagents.inspection ? null : <>
         {footerInteraction ? interaction : null}
         <div className="v2-composer-dock">
-        {!subagents.inspection ? <QueueBar key={`queue:${state.conversationId ?? 'none'}`} queue={state.queue} flow={composer} /> : null}
+        <QueueBar key={`queue:${state.conversationId ?? 'none'}`} queue={state.queue} flow={composer} />
         <ComposerHud state={state} running={running} turnBusy={turnBusy} />
         <div className="v2-composer-panels">
         {runningPeer ? <div role="status" data-ui-notice="" className="flex min-w-0 items-baseline gap-1.5 text-xs text-muted-foreground select-none">
@@ -260,11 +282,6 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
             {runningPeer.title.trim() || runningPeer.id}
           </Button>
         </div> : null}
-        {subagents.inspection ? (
-          <InlineSubagentOverlay inspection={subagents.inspection} transcript={state.transcript} onClose={subagents.closeInspection} onOpenExternal={subagents.openSubagent} />
-        ) : (
-          !childChat && !transition.blocking && state.connection.status !== 'connecting' ? <WorkingSubagents key={state.sessionId ?? 'none'} transcript={state.transcript} flow={subagents} navigation={agentNavigation?.parentSessionId === state.sessionId ? agentNavigation : null} port={port} /> : null
-        )}
         </div>
         <Composer key={`composer:${state.conversationId ?? 'none'}`} state={state} port={port} flow={composer} blocked={operationsBlocked} quoteNotice={quoteNotice}
           onNoticeChange={reportComposerNotice}
@@ -283,16 +300,24 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
           <InlineDiffContext.Provider value={inlineDiff}>
             <SubagentActivityStoreContext.Provider value={subagents.activityStore}>
               <SelectSessionContext.Provider value={capabilities.navigateSessions ? sessions.handleSelectSession : null}>
-              <LiveTranscript ref={transcript} store={store} port={port} blocked={operationsBlocked} sendSignal={composer.sendSignal} onFork={capabilities.navigateSessions ? sessions.handleForkCurrentSession : undefined}
-                statusNotice={statusNotice}
-                historyEditable={capabilities.editHistory}
-                onEditBegin={composer.queueEditingId === null ? undefined : composer.handleQueueEditCancel}
-                onDraftSuggestion={!operationsBlocked && !composer.draft.trim() && composer.queueEditingId === null && !running && state.interactions.length === 0
-                  ? composer.appendCanvasDraft : undefined}
-                onQuote={quoteIntoChat}
-                onBtwQuote={state.btwAvailable ? btw.openWithQuote : undefined}
-                interaction={footerInteraction ? null : interaction}
-                renderEditorSettings={renderEditorSettings} />
+              <div
+                aria-hidden={subagents.inspection !== null || undefined}
+                className={subagents.inspection ? 'pointer-events-none invisible col-start-1 row-start-1 grid min-h-0 min-w-0 overflow-hidden' : 'col-start-1 row-start-1 grid min-h-0 min-w-0'}
+              >
+                <LiveTranscript ref={transcript} store={store} port={port} blocked={operationsBlocked} sendSignal={composer.sendSignal} onFork={capabilities.navigateSessions ? sessions.handleForkCurrentSession : undefined}
+                  statusNotice={statusNotice}
+                  historyEditable={capabilities.editHistory}
+                  onEditBegin={composer.queueEditingId === null ? undefined : composer.handleQueueEditCancel}
+                  onDraftSuggestion={!operationsBlocked && !composer.draft.trim() && composer.queueEditingId === null && !running && state.interactions.length === 0
+                    ? composer.appendCanvasDraft : undefined}
+                  onQuote={quoteIntoChat}
+                  onBtwQuote={state.btwAvailable ? btw.openWithQuote : undefined}
+                  interaction={footerInteraction ? null : interaction}
+                  renderEditorSettings={renderEditorSettings} />
+              </div>
+              {subagents.inspection ? (
+                <SubagentPaneBody inspection={subagents.inspection} transcript={state.transcript} onClose={subagents.closeInspection} />
+              ) : null}
               </SelectSessionContext.Provider>
             </SubagentActivityStoreContext.Provider>
           </InlineDiffContext.Provider>
@@ -300,12 +325,15 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
     </ChatLayout>
     {capabilities.openMission && host.missionWorkspaceRoute !== null ? <MissionWorkspace key={state.conversationId} route={host.missionWorkspaceRoute} setup={host.missionSetup} mission={state.missionSnapshot} result={state.missionControlResult} vscode={port}
       inputNeeded={state.mission?.role === 'orchestrator' && state.interactions.length > 0} onShowChat={() => host.setMissionChat(true)} onCatalog={() => missionControl({ type: 'mission.panel.open', target: 'catalog' })} onClose={() => missionControl({ type: 'mission.dismissSetup' })} /> : null}
-    {host.missionWorkspaceRoute === null && btw.open && state.btwAvailable && state.sessionId !== null ? <SideChatSheet key={state.sessionId} state={state.btw} draft={btw.draft} quote={btw.quote} quotes={btw.quotes} notice={btw.notice} width={btw.width}
-      modelCatalog={state.modelCatalog} connectionStatus={state.connection.status} images={btw.images} selectedModel={btw.selectedModel}
-      reasoning={{ value: btw.selectedReasoningEffort, onChange: btw.setReasoningEffort }}
-      onOpenModels={() => { void port.postMessage({ type: 'models.open' }); }}
-      onModelChange={btw.setChosenModel} sending={btw.sending}
-      onDraftChange={btw.setDraft} onQuoteClear={btw.clearQuote} onQuoteRemove={btw.removeQuote} onWidthChange={btw.setWidth} onAsk={btw.sendDraft} onStop={btw.stop} onDismiss={btw.dismiss} /> : null}
+    {host.missionWorkspaceRoute === null && btw.open && state.btwAvailable && state.sessionId !== null ? <>
+      <div aria-hidden="true" className="v2-btw-backdrop" onClick={btw.dismiss} />
+      <SideChatSheet key={state.sessionId} state={state.btw} draft={btw.draft} quote={btw.quote} quotes={btw.quotes} notice={btw.notice} width={btw.width}
+        modelCatalog={state.modelCatalog} connectionStatus={state.connection.status} images={btw.images} selectedModel={btw.selectedModel}
+        reasoning={{ value: btw.selectedReasoningEffort, onChange: btw.setReasoningEffort }}
+        onOpenModels={() => { void port.postMessage({ type: 'models.open' }); }}
+        onModelChange={btw.setChosenModel} sending={btw.sending}
+        onDraftChange={btw.setDraft} onQuoteClear={btw.clearQuote} onQuoteRemove={btw.removeQuote} onWidthChange={btw.setWidth} onAsk={btw.sendDraft} onStop={btw.stop} onDismiss={btw.dismiss} />
+    </> : null}
     </div>
     </ContentProvider>
     </ModelSourceProvider>

@@ -65,13 +65,16 @@ export function BtwPreview({ port, readOnly = false }: { readonly port: ChatPort
       <span>BTW preview · 示例问答，不调用真实 Droid</span>
       <Button size="sm" variant="ghost" onClick={() => { setState(sample); btw.openPanel(); }}>Reset preview</Button>
     </div>
-    <div className="flex min-h-0 flex-1">
+    <div className="v2-chat-layout flex min-h-0 flex-1">
       <div className="min-w-0 flex-1"><ChatApp port={port} /></div>
-      {btw.open ? <SideChatSheet state={state} draft={btw.draft} quotes={btw.quotes} width={btw.width}
-        images={btw.images} selectedModel={btw.selectedModel} onModelChange={btw.setChosenModel}
-        sending={btw.sending} notice={blocked ? 'Preview only: no question or stop request was sent.' : btw.notice} onDraftChange={btw.setDraft} onQuoteClear={btw.clearQuote}
-        onQuoteRemove={btw.removeQuote} onWidthChange={btw.setWidth} onDismiss={btw.dismiss}
-        onStop={readOnly ? () => setBlocked(true) : btw.stop} onAsk={readOnly ? () => setBlocked(true) : btw.sendDraft} /> : null}
+      {btw.open ? <>
+        <div aria-hidden="true" className="v2-btw-backdrop" onClick={btw.dismiss} />
+        <SideChatSheet state={state} draft={btw.draft} quotes={btw.quotes} width={btw.width}
+          images={btw.images} selectedModel={btw.selectedModel} onModelChange={btw.setChosenModel}
+          sending={btw.sending} notice={blocked ? 'Preview only: no question or stop request was sent.' : btw.notice} onDraftChange={btw.setDraft} onQuoteClear={btw.clearQuote}
+          onQuoteRemove={btw.removeQuote} onWidthChange={btw.setWidth} onDismiss={btw.dismiss}
+          onStop={readOnly ? () => setBlocked(true) : btw.stop} onAsk={readOnly ? () => setBlocked(true) : btw.sendDraft} />
+      </> : null}
     </div>
   </div>;
 }

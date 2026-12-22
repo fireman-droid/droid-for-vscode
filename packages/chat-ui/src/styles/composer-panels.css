@@ -90,7 +90,7 @@
   .v2-composer-panel .dvx-model-spec-link { @apply inline-flex h-6 shrink-0 items-center gap-1 rounded-[6px] px-2 text-[11px] font-medium transition-colors disabled:opacity-50; background: var(--sel-bg); box-shadow: var(--sel-shadow); color: var(--ink); }
   .v2-composer-panel .dvx-model-panel { @apply flex min-h-0 flex-col; }
   .v2-composer-panel .dvx-model-shell { @apply flex min-h-0; }
-  .v2-composer-panel .dvx-model-rail { @apply flex max-h-[268px] w-[42px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r py-2 px-1; border-color: var(--glass-inner-edge, var(--hairline)); scrollbar-width: none; }
+  .v2-composer-panel .dvx-model-rail { @apply flex max-h-[268px] w-[42px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r py-2 px-1; border-color: var(--glass-inner-edge, var(--hairline)); --selection-indicator-radius: 8px; scrollbar-width: none; }
   .v2-composer-panel .dvx-model-rail::-webkit-scrollbar { display: none; }
   .v2-composer-panel .dvx-model-rail-btn { @apply grid size-8 shrink-0 place-items-center rounded-[8px] text-muted-foreground transition-colors; }
   .v2-composer-panel .dvx-model-rail-btn:hover:not(:disabled) { background: var(--fill-2); color: var(--ink); transition-duration: 0ms; }
@@ -299,7 +299,7 @@
   .v2-composer-panel .dvx-mcp-add-form { @apply mb-2 flex flex-col gap-1.5 border-b border-[var(--panel-edge)] px-1 pb-2.5 pt-1; }
   .v2-composer-panel .dvx-mcp-add-input { @apply rounded-md border border-[var(--panel-edge)] bg-input-background px-2 py-[5px] text-xs outline-none; }
   .v2-composer-panel .dvx-mcp-add-input:focus { border-color: var(--control-border-focus); }
-  .v2-composer-panel .dvx-mcp-add-types { @apply flex gap-1; }
+  .v2-composer-panel .dvx-mcp-add-types { @apply flex gap-1; --selection-indicator-radius: 999px; }
   .v2-composer-panel .dvx-mcp-add-type { @apply inline-flex items-center justify-center rounded-full border border-[var(--panel-edge)] px-2.5 py-[3px] text-[11px] text-muted-foreground; }
   .v2-composer-panel .dvx-mcp-add-type:hover:not(:disabled) { background: var(--control-surface-hover); }
   .v2-composer-panel .dvx-mcp-add-type[data-state='checked'] { @apply font-semibold text-foreground; border-color: var(--control-border-hover); background: var(--control-surface-active); }

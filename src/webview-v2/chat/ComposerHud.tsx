@@ -1,10 +1,10 @@
 import { useI18n, type UiLocale } from '@droidvisx/chat-ui/i18n';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronUp } from 'lucide-react';
 import type { AssistantWebviewState } from '../state/types';
 import { Button } from '../ui/button';
 import { DroidActivity } from '../ui/droid-motion';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/overlays';
+import { PlanProgressRing, PlanSteps } from './PlanLine';
 import { createPlanAnchorSelector, isPlanLive, latestPlanFromAnchors } from './transcript/planAnchor';
 
 function formatElapsed(tenths: number, locale: UiLocale): string {
@@ -112,12 +112,14 @@ export function ComposerHud({ state, running, turnBusy }: {
               aria-label={t('Task plan, {p0}', { p0: `${latestPlan.completedCount} of ${latestPlan.totalCount} steps completed` })}
               title={planSummary}
             >
-              <span aria-hidden="true" className="dvx-hud-plan-marker">
-                {latestPlan.allCompleted ? <Check /> : null}
-              </span>
+              <PlanProgressRing
+                completed={latestPlan.completedCount}
+                total={latestPlan.totalCount}
+                allCompleted={latestPlan.allCompleted}
+                live={planLive}
+              />
               <span className="dvx-hud-plan-label">{planSummary}</span>
               <span className="dvx-hud-plan-ratio">{ratio}</span>
-              <ChevronUp aria-hidden="true" className="dvx-hud-plan-chevron" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
@@ -127,31 +129,18 @@ export function ComposerHud({ state, running, turnBusy }: {
             className="v2-composer-panel dvx-hud-plan-popover w-[min(364px,calc(100vw-24px))] p-0"
           >
             <div className="dvx-hud-plan-head">
+              <PlanProgressRing
+                completed={latestPlan.completedCount}
+                total={latestPlan.totalCount}
+                allCompleted={latestPlan.allCompleted}
+                live={planLive}
+              />
               <strong>{t('Task plan')}</strong>
               <span className="dvx-hud-plan-badge" data-complete={latestPlan.allCompleted || undefined}>{ratio}</span>
             </div>
-            <ol className="dvx-hud-plan-list" aria-label={t('Plan steps')}>
-              {latestPlan.steps.map((step, index) => (
-                <li
-                  key={`${index}:${step.text}`}
-                  className="dvx-hud-plan-step"
-                  data-status={step.status}
-                  aria-current={step.status === 'in_progress' ? 'step' : undefined}
-                >
-                  <span aria-hidden="true" className="dvx-hud-step-marker">
-                    {step.status === 'completed' ? <Check /> : null}
-                  </span>
-                  <span className="sr-only">
-                    {step.status === 'completed'
-                      ? t('Completed:')
-                      : step.status === 'in_progress'
-                        ? t('In progress:')
-                        : t('Pending:')}
-                  </span>
-                  <span className="dvx-hud-step-text">{step.text}</span>
-                </li>
-              ))}
-            </ol>
+            <div className="dvx-hud-plan-body">
+              <PlanSteps steps={latestPlan.steps} />
+            </div>
           </PopoverContent>
         </Popover>
       ) : null}

@@ -1,5 +1,6 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { memo, useContext } from 'react';
+import { Check, Slash } from 'lucide-react';
 import type { SessionTranscriptItem } from '../../shared/protocol/transcript';
 import { Message, MessageContent } from '../ai-elements/message';
 import { AssistantMessage } from '@droidvisx/chat-ui/chat/AssistantMessage';
@@ -44,7 +45,35 @@ export const TranscriptRow = memo(function TranscriptRow({ item, streaming, grou
   }
   if (item.kind === 'image') return item.data.length === 0 ? <p role="note" className="text-xs text-muted-foreground">{t("Image preview unavailable")}</p> : <ImageContent src={`data:${item.mediaType};base64,${item.data}`} alt={item.generated ? t("Generated image") : t("Message attachment")} generated={item.generated} />;
   if (item.kind === 'changes') return null;
-  return item.status === 'cancelled' ? <p data-ui-notice="" className="my-2 rounded-lg border border-[var(--panel-edge)] p-3 text-xs text-muted-foreground">{t("Questions cancelled")}</p> : <dl className="my-2 max-w-[560px] divide-y divide-[var(--panel-edge)] rounded-lg border border-[var(--panel-edge)] text-[13px] leading-[21px]">
-    {item.answers.map((answer, index) => <div key={index} className="grid gap-3 p-3"><dt><span className="mb-1 block text-[11px] font-semibold text-muted-foreground">Droid</span>{answer.question ?? answer.topic}</dt><dd className="whitespace-pre-wrap"><span className="mb-1 block text-[11px] font-semibold text-muted-foreground">{t("You")}</span>{answer.answer}</dd></div>)}
-  </dl>;
+  if (item.status === 'cancelled') {
+    return (
+      <div role="status" data-ui-notice="" className="dvx-ask-receipt dvx-ask-receipt-cancelled">
+        <Slash aria-hidden="true" className="size-3.5 shrink-0 opacity-70" />
+        <span>{t("Questions cancelled")}</span>
+      </div>
+    );
+  }
+  return (
+    <section aria-label={t("Answered questions")} className="dvx-ask-receipt">
+      <header data-ui-notice="" className="dvx-ask-receipt-head">
+        <span aria-hidden="true" className="dvx-ask-receipt-icon"><Check className="size-2.5" strokeWidth={2.8} /></span>
+        <span>{item.answers.length === 1 ? t("Answered 1 question") : t("Answered {count} questions", { count: item.answers.length })}</span>
+      </header>
+      <dl className="dvx-ask-receipt-list">
+        {item.answers.map((answer, index) => {
+          const prompt = answer.question ?? answer.topic;
+          const showTopic = Boolean(answer.topic && answer.question && answer.topic !== answer.question);
+          return (
+            <div key={index} className="dvx-ask-receipt-row">
+              <dt className="dvx-ask-receipt-q">
+                {showTopic ? <span data-ui-notice="" className="dvx-ask-receipt-topic">{answer.topic}</span> : null}
+                <span data-ui-copy-content="">{prompt}</span>
+              </dt>
+              <dd data-ui-copy-content="" className="dvx-ask-receipt-a">{answer.answer}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
 });

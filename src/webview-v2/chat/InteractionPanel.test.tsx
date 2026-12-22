@@ -113,11 +113,11 @@ describe('V2 request responses', () => {
     };
     const actions = { onAnswer: vi.fn(), onPermission: vi.fn(), onOpenPlan: vi.fn() };
     render(<InteractionPanel requests={[request]} actions={actions} />);
-    expect(screen.getByText('1 / 2')).toBeDefined();
+    expect(screen.getByText('1 of 2')).toBeDefined();
     expect(screen.queryByText('Which version handling?')).toBeNull();
     await user.click(screen.getByRole('radio', { name: 'Toonflow' }));
     await user.click(screen.getByRole('button', { name: 'Next step' }));
-    expect(screen.getByText('2 / 2')).toBeDefined();
+    expect(screen.getByText('2 of 2')).toBeDefined();
     expect(screen.queryByText('Which project?')).toBeNull();
     await user.click(screen.getByRole('radio', { name: 'Save version' }));
     await user.click(screen.getByRole('button', { name: 'Submit answers' }));

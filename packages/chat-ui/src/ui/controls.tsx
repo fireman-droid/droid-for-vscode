@@ -4,8 +4,18 @@ import { cn } from './cn';
 import { buttonVariants } from './button';
 import { SelectionIndicator } from './selection-indicator';
 
-export function RadioGroup({ className, ...props }: ComponentProps<typeof RadioPrimitive.Root>) {
-  return <RadioPrimitive.Root className={cn('grid select-none gap-1', className)} {...props} />;
+export function RadioGroup({ className, children, animatedIndicator = false, indicatorVariant = 'surface', ...props }: ComponentProps<typeof RadioPrimitive.Root> & {
+  readonly animatedIndicator?: boolean;
+  readonly indicatorVariant?: 'underline' | 'surface';
+}) {
+  return <RadioPrimitive.Root
+    data-animated-indicator={animatedIndicator || undefined}
+    data-indicator-variant={animatedIndicator ? indicatorVariant : undefined}
+    className={cn('grid select-none gap-1', className)}
+    {...props}
+  >
+    {children}{animatedIndicator && <SelectionIndicator activeSelector='[role="radio"][aria-checked="true"]' variant={indicatorVariant} />}
+  </RadioPrimitive.Root>;
 }
 
 export function RadioGroupItem({ className, children, ...props }: ComponentProps<typeof RadioPrimitive.Item>) {
@@ -14,9 +24,17 @@ export function RadioGroupItem({ className, children, ...props }: ComponentProps
   </RadioPrimitive.Item>;
 }
 
-export function ToggleGroup({ children, animatedIndicator = false, ...props }: ComponentProps<typeof TogglePrimitive.Root> & { readonly animatedIndicator?: boolean }) {
-  return <TogglePrimitive.Root data-animated-indicator={animatedIndicator || undefined} {...props}>
-    {children}{animatedIndicator && <SelectionIndicator activeSelector='[data-state="on"]' />}
+export function ToggleGroup({ children, animatedIndicator, indicatorVariant = 'surface', ...props }: ComponentProps<typeof TogglePrimitive.Root> & {
+  readonly animatedIndicator?: boolean;
+  readonly indicatorVariant?: 'underline' | 'surface';
+}) {
+  const animate = animatedIndicator ?? props.type === 'single';
+  return <TogglePrimitive.Root
+    data-animated-indicator={animate || undefined}
+    data-indicator-variant={animate ? indicatorVariant : undefined}
+    {...props}
+  >
+    {children}{animate && <SelectionIndicator activeSelector='[data-state="on"]' variant={indicatorVariant} />}
   </TogglePrimitive.Root>;
 }
 export function ToggleGroupItem({ className, ...props }: ComponentProps<typeof TogglePrimitive.Item>) {

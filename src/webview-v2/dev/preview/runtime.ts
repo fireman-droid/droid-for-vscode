@@ -37,6 +37,8 @@ export function createPreviewRuntime(config: StudioConfig, callbacks: {
   const snapshot = messages.find(message => message.type === 'host.snapshot')!;
   const panels = createPanelPreview(config);
   const settings = previewSettings(config);
+  let currentTheme = config.theme;
+  let currentSettings = snapshot.settings;
   let missionSetup: MissionControlSetupSnapshotMessage | null = null;
   const emit = (message: unknown, valid: () => boolean = () => true): void => {
     const current = epoch;
@@ -60,6 +62,8 @@ export function createPreviewRuntime(config: StudioConfig, callbacks: {
     epoch++;
     persistedState = {};
     missionSetup = null;
+    currentTheme = config.theme;
+    currentSettings = snapshot.settings;
     modelsPreview.reset();
     reviewPlayback.reset();
     playback.reset();
@@ -76,13 +80,223 @@ export function createPreviewRuntime(config: StudioConfig, callbacks: {
       if (kind === 'ready' || kind === 'settings.read') {
         emit({ ...result, ok: true, settings });
         if (kind === 'ready') emit({ type: 'management.navigate', version: MANAGEMENT_VERSION, page: landingPage });
-      } else if (kind === 'sessions.list') emit({ ...result, ok: true, sessions: [{
-        id: 'preview-session', title: 'Example conversation', cwd: '/preview/workspace', kind: 'chat',
-        modifiedTime: '2026-11-05T12:00:00.000Z', messageCount: snapshot.transcript.length,
-        favorite: true, archived: false, currentFolder: true, active: false,
-      }], nextCursor: null });
-      else if (kind === 'missions.list') emit({ ...result, ok: true, missions: [] });
-      else if (kind === 'automations.list') emit({ ...result, ok: true, automations: [] });
+      } else if (kind === 'sessions.list') emit({ ...result, ok: true, sessions: [
+        {
+          id: 'preview-session-active',
+          title: 'Scenario Studio · Tern UI refinement',
+          cwd: '/preview/droid-for-vscode',
+          kind: 'chat',
+          modifiedTime: new Date(Date.now() - 8 * 60_000).toISOString(),
+          messageCount: Math.max(12, snapshot.transcript.length),
+          favorite: true,
+          archived: false,
+          currentFolder: true,
+          active: true,
+        },
+        {
+          id: 'preview-session-arch',
+          title: 'Review bridge validation & diff hunk dividers',
+          cwd: '/preview/droid-for-vscode',
+          kind: 'chat',
+          modifiedTime: new Date(Date.now() - 95 * 60_000).toISOString(),
+          messageCount: 24,
+          favorite: false,
+          archived: false,
+          currentFolder: true,
+          active: false,
+        },
+        {
+          id: 'preview-session-exec',
+          title: 'pnpm run typecheck && vitest --run',
+          cwd: '/preview/droid-for-vscode',
+          kind: 'exec',
+          modifiedTime: new Date(Date.now() - 5 * 3600_000).toISOString(),
+          messageCount: 6,
+          favorite: false,
+          archived: false,
+          currentFolder: true,
+          active: false,
+        },
+        {
+          id: 'preview-session-glass',
+          title: 'Calibrate frosted glass contrast across Dark and Light',
+          cwd: '/preview/design-tokens',
+          kind: 'chat',
+          modifiedTime: new Date(Date.now() - 2 * 86400_000).toISOString(),
+          messageCount: 18,
+          favorite: true,
+          archived: false,
+          currentFolder: false,
+          active: false,
+        },
+      ], nextCursor: null });
+      else if (kind === 'missions.list') emit({ ...result, ok: true, missions: [
+        {
+          catalogId: 'mission-preview-ui',
+          title: 'Refactor settings lists and overlay glass surfaces',
+          lifecycle: 'running',
+          workspaceLabel: 'droid-for-vscode',
+          computerLabel: 'Workstation',
+          progress: { completed: 3, total: 5 },
+          createdAt: '2026-12-22T02:15:00.000Z',
+          updatedAt: '2026-12-22T07:45:00.000Z',
+          elapsedMs: 1_840_000,
+          attached: true,
+        },
+        {
+          catalogId: 'mission-preview-diff',
+          title: 'Unify Review workbench typography and hunk separators',
+          lifecycle: 'paused',
+          workspaceLabel: 'chat-ui',
+          computerLabel: 'Workstation',
+          progress: { completed: 2, total: 6 },
+          createdAt: '2026-12-21T16:40:00.000Z',
+          updatedAt: '2026-12-21T18:10:00.000Z',
+          elapsedMs: 920_000,
+          attached: false,
+        },
+        {
+          catalogId: 'mission-preview-tests',
+          title: 'Migrate shared Radix segmented controls and tabs',
+          lifecycle: 'completed',
+          workspaceLabel: 'droid-for-vscode',
+          computerLabel: 'Build Agent',
+          progress: { completed: 4, total: 4 },
+          createdAt: '2026-12-20T09:05:00.000Z',
+          updatedAt: '2026-12-20T10:12:00.000Z',
+          elapsedMs: 4_020_000,
+          attached: false,
+        },
+      ] });
+      else if (kind === 'automations.list') emit({ ...result, ok: true, automations: [
+        {
+          id: 'auto-typecheck',
+          revision: '1'.repeat(64),
+          name: 'Morning typecheck & budget sweep',
+          description: 'Run tsc, file line budgets, and report any regressions.',
+          prompt: 'Run pnpm run typecheck and pnpm run lint:budgets across all packages.',
+          schedule: '0 1 * * *',
+          model: '',
+          reasoningEffort: '',
+          workingDirectory: '/preview/droid-for-vscode',
+          targetSessionId: null,
+          status: 'active',
+          valid: true,
+          nextRunAt: '2026-12-23T01:00:00.000Z',
+          lastRunAt: '2026-12-22T01:00:00.000Z',
+          lastRunStatus: 'success',
+          editable: true,
+          blockedReason: null,
+        },
+        {
+          id: 'auto-diff-summary',
+          revision: '2'.repeat(64),
+          name: 'PR diff risk summary',
+          description: 'Summarize open diff hunks and test coverage in the fixed target thread.',
+          prompt: 'Review uncommitted changes and summarize risk areas cleanly.',
+          schedule: '30 10 * * 1',
+          model: '',
+          reasoningEffort: 'high',
+          workingDirectory: '/preview/droid-for-vscode',
+          targetSessionId: '11111111-1111-4111-8111-111111111111',
+          status: 'running',
+          valid: true,
+          nextRunAt: '2026-12-28T10:30:00.000Z',
+          lastRunAt: '2026-12-22T07:40:00.000Z',
+          lastRunStatus: 'running',
+          editable: true,
+          blockedReason: null,
+        },
+        {
+          id: 'auto-deps-audit',
+          revision: '3'.repeat(64),
+          name: 'Weekly dependency audit',
+          description: 'Inspect outdated workspace packages and summarize changelogs.',
+          prompt: 'Check pnpm outdated without modifying lockfiles.',
+          schedule: '0 2 * * 5',
+          model: '',
+          reasoningEffort: '',
+          workingDirectory: '',
+          targetSessionId: null,
+          status: 'paused',
+          valid: true,
+          nextRunAt: null,
+          lastRunAt: '2026-12-18T02:00:00.000Z',
+          lastRunStatus: 'success',
+          editable: true,
+          blockedReason: null,
+        },
+      ] });
+      else if (kind === 'automations.history') emit({
+        ...result,
+        ok: true,
+        automationHistory: {
+          id: management.action.id,
+          offset: management.action.offset,
+          total: 2,
+          runs: [
+            {
+              id: 'run-preview-1',
+              status: 'success',
+              type: 'run',
+              startedAt: '2026-12-22T01:00:00.000Z',
+              completedAt: '2026-12-22T01:00:42.000Z',
+              error: null,
+              modelFallback: null,
+              durationMs: 42_000,
+              sessionId: '11111111-1111-4111-8111-111111111111',
+              delivery: { status: 'delivered', reason: null },
+              originalRunId: null,
+              isRetry: false,
+            },
+            {
+              id: 'run-preview-0',
+              status: 'success',
+              type: 'create',
+              startedAt: '2026-12-20T09:15:00.000Z',
+              completedAt: '2026-12-20T09:15:04.000Z',
+              error: null,
+              modelFallback: null,
+              durationMs: 4_000,
+              sessionId: null,
+              delivery: null,
+              originalRunId: null,
+              isRetry: false,
+            },
+          ],
+        },
+      });
+      else if (kind === 'defaults.read') emit({
+        ...result,
+        ok: true,
+        defaults: {
+          values: {
+            modelId: 'factory/gpt-5.6',
+            reasoningEffort: 'high',
+            interactionMode: 'auto',
+            autonomyLevel: 'medium',
+            specModeModelId: null,
+            specModeReasoningEffort: null,
+            specSaveDir: null,
+            compactionTokenLimit: 160000,
+            compactionModel: 'factory/gpt-5.6',
+            compactionThresholdCheckEnabled: true,
+            subagentAutonomyLevel: 'inherit',
+            missionOrchestratorModel: null,
+            missionOrchestratorReasoningEffort: null,
+            'missionModelSettings.workerModel': 'factory/gpt-5.6',
+            'missionModelSettings.workerReasoningEffort': 'high',
+            'missionModelSettings.validationWorkerModel': 'factory/claude-opus-4-6',
+            'missionModelSettings.validationWorkerReasoningEffort': 'medium',
+            'missionModelSettings.skipScrutiny': false,
+            'missionModelSettings.skipUserTesting': false,
+          },
+          models: settings.reviewQuestion.models.map(m => ({ id: m.id, label: m.label, reasoning: ['low', 'medium', 'high'], defaultReasoning: 'high' })),
+          locked: {},
+          autonomyLevels: ['off', 'low', 'medium', 'high'],
+          specDirectories: [{ label: '.factory/specs', value: '.factory/specs' }],
+        },
+      });
       else if (kind === 'account.read') emit({ ...result, ok: false,
         account: { status: 'unavailable', message: 'Offline preview · no account connected.' } });
       else if (kind === 'session.view') {
@@ -146,13 +360,48 @@ export function createPreviewRuntime(config: StudioConfig, callbacks: {
           mode: request.type === 'ui.modelSource.set' ? request.mode : 'mixed' });
         if (request.type === 'ui.modelSource.set') callbacks.notice('Model filter changed locally for this preview only.');
         return;
-      case 'ui.theme.set':
-        block();
-        emit({ type: 'ui.theme', preference: config.theme, resolved: config.theme === 'light' ? 'light' : 'dark' });
+      case 'ui.theme.set': {
+        const preference = request.preference;
+        if (preference === 'auto' || preference === 'light' || preference === 'dark') {
+          currentTheme = preference;
+        }
+        const resolved = currentTheme === 'light' ? 'light' : 'dark';
+        emit({ type: 'ui.theme', preference: currentTheme, resolved });
+        callbacks.notice('Theme changed locally for this preview only.');
         return;
-      case 'session.setting.update':
+      }
+      case 'session.setting.update': {
+        const field = request.field;
+        const allowedFields = [
+          'interactionMode',
+          'autonomyLevel',
+          'modelId',
+          'reasoningEffort',
+          'specModeModelId',
+          'specModeReasoningEffort',
+        ];
+        if (currentSettings.status === 'ready' && typeof field === 'string' && allowedFields.includes(field)) {
+          let nextValue = { ...currentSettings.value, [field]: request.value } as typeof currentSettings.value;
+          if (field === 'modelId' && typeof request.value === 'string') {
+            const catalogModel = snapshot.modelCatalog.status === 'ready'
+              ? snapshot.modelCatalog.items.find((item) => item.id === request.value)
+              : undefined;
+            if (catalogModel && catalogModel.supportedReasoningEfforts.length > 0 && !catalogModel.supportedReasoningEfforts.includes(nextValue.reasoningEffort)) {
+              nextValue = { ...nextValue, reasoningEffort: catalogModel.defaultReasoningEffort };
+            }
+          }
+          currentSettings = { status: 'ready', value: nextValue };
+          emit({ type: 'session.settings', sequence: ++sequence, sessionId: snapshot.sessionId, settings: currentSettings });
+          callbacks.notice('Session setting changed locally for this preview only.');
+          return;
+        }
         block();
-        emit({ type: 'session.settings', sequence: ++sequence, sessionId: snapshot.sessionId, settings: snapshot.settings });
+        emit({ type: 'session.settings', sequence: ++sequence, sessionId: snapshot.sessionId, settings: currentSettings });
+        return;
+      }
+      case 'subagent.open':
+        callbacks.notice('Opened simulated subagent viewer tab.');
+        callbacks.navigate('viewer');
         return;
       case 'management.open':
         landingPage = request.page as ManagementPage;

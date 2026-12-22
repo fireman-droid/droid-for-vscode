@@ -73,7 +73,7 @@ export function AgentTask({ title, role, statusLabel, tone, variant = 'card', el
             <Tooltip content={activityTitle} disabled={!activityTitle || activityTitle === activity} side="bottom">
               <span data-ui-notice="" className="dvx-agent-task-activity-bar">
                 <Terminal aria-hidden="true" className="dvx-agent-task-activity-glyph" />
-                <SlidingText text={activity} className="dvx-agent-task-activity" />
+                <SlidingText text={activity} title={activityTitle} className="dvx-agent-task-activity" />
               </span>
             </Tooltip>
           ) : null}

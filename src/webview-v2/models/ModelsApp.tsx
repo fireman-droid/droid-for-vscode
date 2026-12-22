@@ -1,6 +1,7 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, Layers, Plus, RefreshCw, Search } from 'lucide-react';
+import { ChevronRight, Layers, Plus, RefreshCw, Search, Server } from 'lucide-react';
+import { SettingsSection } from '@droidvisx/chat-ui/ui/settings';
 import type { ModelConnection } from '../../shared/protocol/modelManagerProtocol';
 import type { ModelsTransport } from './useModels';
 import type { ModelSourceRequest } from '../../shared/protocol/modelSourceProtocol';
@@ -14,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import type { ModelsPageState } from './AddModels';
 import { ConnectionWorkspace } from './ConnectionWorkspace';
 import { ModelSourceSelect, ModelSourceProvider } from './ModelSourceControl';
+import { ManagementRow } from '../management/ManagementFields';
 import { PROTOCOLS } from './protocols';
 import { ScrollArea } from '@droidvisx/chat-ui/ui/scroll-area';
 
@@ -62,10 +64,11 @@ export function ModelsPage({ transport }: { readonly transport: ModelsTransport 
       </header>
       {!panelOpen && <ModelsFeedback page={page} />}
       {snapshot === null ? <div data-ui-notice="" className="management-empty" role="status">{busy ? t("正在读取模型配置…") : <><p>{t("模型配置读取失败")}</p><Button variant="plain" onClick={() => void run({ kind: 'refresh' })}>{t("重新读取")}</Button></>}</div> : <>
-        <div className="models-source-preference">
-          <ModelSourceSelect disabled={disabled} />
-          <p data-ui-notice="" className="models-help">{t("Applies to model pickers, not this list.")}</p>
-        </div>
+        <SettingsSection>
+          <ManagementRow label="Picker source" detail="Applies to model pickers, not this list.">
+            <ModelSourceSelect disabled={disabled} />
+          </ManagementRow>
+        </SettingsSection>
         <ListToolbar label={t('Search connections or models')} placeholder={t('Search connections or models')} value={search} onChange={setSearch}>
           <Select value={filter} onValueChange={setFilter} disabled={disabled}><SelectTrigger aria-label={t("渠道筛选")}><SelectValue /></SelectTrigger><SelectContent className="management-menu">
             <SelectItem value="all">{t("全部渠道")}</SelectItem>{snapshot.connections.map(c => <SelectItem value={c.id} key={c.id}>{c.name}</SelectItem>)}
@@ -77,10 +80,18 @@ export function ModelsPage({ transport }: { readonly transport: ModelsTransport 
           const models = snapshot.models.filter(m => m.connectionId === c.id);
           return <Button key={c.id} variant="plain" size="none" className="models-connection-row"
             disabled={disabled} aria-label={t("{p0}的渠道设置", { p0: c.name })} onClick={() => openConnection(c)}>
-            <span className="models-connection-copy"><span className="models-connection-name">{c.name}</span>
-              <span className="models-connection-endpoint">{PROTOCOLS[c.protocol].name} · {c.baseUrl}</span></span>
-            <span data-ui-notice="" className="models-connection-meta"><span>{models.length} {t("模型")}</span>
-              <span>{c.hasKey ? t("密钥已保存") : t("未配置密钥")}</span></span>
+            <span className="management-row-tile" data-tone={c.hasKey ? 'active' : 'idle'} aria-hidden="true"><Server /></span>
+            <span className="models-connection-copy">
+              <span className="models-connection-title-line">
+                <span className="models-connection-name">{c.name}</span>
+                <span data-ui-notice="" className="management-badge-pill">{PROTOCOLS[c.protocol].name}</span>
+              </span>
+              <span className="models-connection-endpoint">{c.baseUrl}</span>
+            </span>
+            <span data-ui-notice="" className="models-connection-meta">
+              <span className="management-badge-pill tabular-nums">{models.length} {t("模型")}</span>
+              <span className="management-status-pill" data-tone={c.hasKey ? 'active' : 'idle'}>{c.hasKey ? t("密钥已保存") : t("未配置密钥")}</span>
+            </span>
             <ChevronRight aria-hidden />
           </Button>;
         })}

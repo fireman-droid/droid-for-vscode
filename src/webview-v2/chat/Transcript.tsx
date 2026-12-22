@@ -118,7 +118,7 @@ export function Transcript({
     settings: editor.draft?.phase === 'editing' ? renderEditorSettings?.(editor.draft.messageId) : null,
     ...ingress,
   };
-  const selectors = useMemo(() => ({ transcript: createTranscriptSelector(), operations: createOperationSummarySelector(),
+  const selectors = useMemo(() => ({ transcript: createTranscriptSelector({ includePlanSnapshots: true }), operations: createOperationSummarySelector(),
     structure: createTranscriptStructureSelector(), messages: createTranscriptMessagesSelector() }), [state.conversationId]);
   const { descriptors, replyTails, replyTimestamps } = useMemo(() => selectors.transcript(items), [items, selectors]);
   const operationSummaries = useMemo(() => selectors.operations(items), [items, selectors]);

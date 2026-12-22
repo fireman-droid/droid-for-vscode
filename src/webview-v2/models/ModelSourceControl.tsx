@@ -32,11 +32,12 @@ export function ModelSourceProvider({ children, postMessage }: {
 export const useModelSource = () => useContext(ModelSourceContext);
 
 export function ModelSourceSelect({ disabled }: { disabled?: boolean }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { mode, setMode, error } = useModelSource();
+  const sep = locale.startsWith('zh') ? '：' : ': ';
   return <div>
     <Select value={mode} disabled={disabled} onValueChange={value => { if (isModelSourceMode(value)) setMode(value); }}>
-      <SelectTrigger aria-label={t('模型来源')}><span>{t('模型来源')}：<SelectValue /></span></SelectTrigger>
+      <SelectTrigger aria-label={t('模型来源')}><span>{t('模型来源')}{sep}<SelectValue /></span></SelectTrigger>
       <SelectContent className="management-menu" align="end">{(['official', 'byok', 'mixed'] as const).map(value =>
         <SelectItem value={value} key={value}>{t(LABELS[value])}</SelectItem>)}</SelectContent>
     </Select>
@@ -52,7 +53,7 @@ export function ModelSourceControl({ models, className = '', compact = false }: 
   const { t } = useI18n();
   const { mode, setMode, error } = useModelSource();
   return <div className={`min-w-0 space-y-1.5 ${className}`}>
-    <ToggleGroup type="single" value={mode} animatedIndicator={compact} aria-label={t("模型来源")} className={compact ? 'flex gap-4' : 'flex w-full gap-1 rounded-md border border-border bg-muted/40 p-1'}
+    <ToggleGroup type="single" value={mode} animatedIndicator indicatorVariant={compact ? 'underline' : 'surface'} aria-label={t("模型来源")} className={compact ? 'flex gap-4' : 'flex w-full gap-1 rounded-md border border-border bg-muted/40 p-1'}
       onValueChange={(value) => { if (isModelSourceMode(value)) setMode(value); }}>
       {(['official', 'byok', 'mixed'] as const).map((value) => {
         const count = models?.filter((model) => matchesModelSource(model, value)).length;

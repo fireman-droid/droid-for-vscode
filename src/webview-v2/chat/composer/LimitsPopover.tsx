@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { Button } from '../../ui/button';
+import { SelectionIndicator } from '@droidvisx/chat-ui/ui/selection-indicator';
 import type {
   FactoryAccountState,
   FactoryLimitPool,
@@ -42,7 +43,8 @@ export function LimitsPopover({
         <span className="dvx-context-head-title">{t('Usage Limits')}</span>
         <div className="dvx-context-head-actions">
           {readyLimits !== null ? (
-            <div className="dvx-limits-tabs" role="tablist" aria-label={t('Usage Limits')}>
+            <div className="dvx-limits-tabs" role="tablist" aria-label={t('Usage Limits')} data-animated-indicator="" data-indicator-variant="surface">
+              <SelectionIndicator activeSelector="[data-active='true']" variant="surface" />
               <Button variant="plain" size="none" type="button" role="tab"
                 aria-selected={pool === 'standard'} data-active={pool === 'standard'}
                 className="dvx-limits-tab" onClick={() => setPool('standard')}>

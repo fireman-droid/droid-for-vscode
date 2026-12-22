@@ -48,18 +48,20 @@
     --code-header: color-mix(in oklab, var(--ink) 6%, var(--surface));
     --field-surface: color-mix(in oklab, light-dark(#ffffff, #ffffff) 6%, var(--surface));
     --fig-paper: var(--card-surface);
-    --overlay-surface: color-mix(in srgb, var(--vscode-menu-background, var(--card-surface)) 58%, transparent);
+    --overlay-surface: color-mix(in srgb, var(--vscode-menu-background, var(--card-surface)) 44%, transparent);
+    --modal-surface: color-mix(in srgb, var(--vscode-menu-background, var(--card-surface)) 76%, transparent);
+    --modal-backdrop: light-dark(rgb(18 26 42 / 18%), rgb(3 7 16 / 48%));
     --glass-surface: var(--overlay-surface);
-    --glass-sheen: linear-gradient(160deg, light-dark(rgb(255 255 255 / 28%), rgb(255 255 255 / 12%)) 0%, transparent 40%);
-    --glass-blur: blur(22px) saturate(190%);
+    --glass-sheen: linear-gradient(160deg, light-dark(rgb(255 255 255 / 22%), rgb(255 255 255 / 12%)) 0%, light-dark(rgb(255 255 255 / 4%), rgb(255 255 255 / 2%)) 42%, transparent 100%);
+    --glass-blur: blur(14px) saturate(195%);
     --glass-filter: var(--glass-blur);
     --glass-well: light-dark(rgb(228 234 244 / 42%), rgb(11 15 23 / 36%));
     --glass-inner-edge: color-mix(in srgb, var(--ink) 9.5%, transparent);
     --glass-edge: color-mix(in srgb, var(--ink) 11%, transparent);
     --composer-surface: color-mix(in srgb, var(--field-surface) 70%, transparent);
     --composer-filter: blur(20px) saturate(185%);
-    --sel-bg: color-mix(in oklab, light-dark(#ffffff, var(--ink)) 12%, var(--surface));
-    --sel-shadow: 0 1px 2px rgb(0 0 0 / 18%), 0 0 0 1px color-mix(in srgb, var(--ink) 11%, transparent);
+    --sel-bg: color-mix(in srgb, var(--ink) 10%, transparent);
+    --sel-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent);
     --card-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 4px 14px -6px rgb(0 0 0 / 18%);
     --fig-lift: 0 12px 28px -10px rgb(0 0 0 / 26%), 0 2px 6px -1px rgb(0 0 0 / 14%);
     --shadow-popover:
@@ -96,6 +98,10 @@
     --syntax-string: light-dark(#942b1c, #f2b696);
     --syntax-number: light-dark(#12682c, #c0dfa9);
     --command-string: var(--syntax-number);
+  }
+  :root[data-theme='dark'][data-theme-preference='auto'] {
+    --glass-blur: blur(14px) saturate(200%) brightness(1.08);
+    --glass-filter: var(--glass-blur);
   }
 
   html, body, #root {

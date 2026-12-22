@@ -1,4 +1,4 @@
-.v2-chat-layout { container: mission-layout / inline-size; }
+.v2-chat-layout { position: relative; overflow: hidden; container: mission-layout / inline-size; }
 .v2-mission-workspace { width: clamp(360px, 42%, 480px); border-color: var(--panel-edge); }
 .v2-mission-chat-toggle { display: none; }
 @container mission-layout (max-width: 799px) {

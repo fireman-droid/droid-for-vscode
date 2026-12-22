@@ -1,6 +1,6 @@
 import { useI18n, translate, type UiLocale } from '@droidvisx/chat-ui/i18n';
 import { useEffect, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, Download, Eye, Folder, MessageSquare, MoreHorizontal, Pencil, RefreshCw, Search, Star } from 'lucide-react';
+import { Archive, ArchiveRestore, Download, Eye, Folder, MessageSquare, MoreHorizontal, Pencil, RefreshCw, Search, Star, Terminal } from 'lucide-react';
 import type { ManagedSession, ManagementAction } from '../../shared/protocol/managementPageProtocol';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -22,6 +22,11 @@ function updatedLabel(value: string, locale: UiLocale): string {
   if (Math.abs(minutes) < 1440) return relativeTime.format(Math.round(minutes / 60), 'hour');
   if (Math.abs(minutes) < 10080) return relativeTime.format(Math.round(minutes / 1440), 'day');
   return date.toLocaleDateString(locale, { month: '2-digit', day: '2-digit' });
+}
+
+function compactFolderTail(cwd: string): string {
+  const parts = cwd.split(/[\\/]/).filter(Boolean);
+  return parts.slice(-2).join('/') || cwd;
 }
 
 export function SessionManagement({ state, active }: { state: ManagementState; active: boolean }) {
@@ -109,34 +114,54 @@ export function SessionManagement({ state, active }: { state: ManagementState; a
     </div> : <>
       {error && <p role="alert" className="management-caption text-destructive">{t(error)}</p>}
       {pending && <p role="status" className="sr-only">{t("正在读取会话")}</p>}
-      {((!loaded && pending) || pageRows.length > 0) && <div className="management-list-card">
-      <div className="management-session-table" aria-busy={pending}>
-        <div className="management-session-head"><span>{t("标题")}</span><span>{t("消息数")}</span><span>{t("更新时间")}</span><span /></div>
+      {((!loaded && pending) || pageRows.length > 0) && <div className="management-list-card" aria-busy={pending}>
         {!loaded && pending && <SessionListLoading />}
-        {pageRows.map(row => <div className="management-session-row" key={row.id}>
-          <Button variant="plain" size="none" className="management-session-title"
-            title={row.kind === 'exec' ? t("查看执行记录") : row.archived ? t("恢复归档后可继续对话") : t("在主聊天中打开")}
-            onClick={() => act({ kind: row.kind === 'chat' ? 'session.resume' : 'session.view', id: row.id })} disabled={disabled}>
-            <span><span className="management-session-name">{row.title}</span>{row.favorite && <Star aria-label={t("已收藏")} />}</span>
-            <small title={row.cwd}><span>{row.cwd.split(/[\\/]/).filter(Boolean).at(-1) || row.cwd}</span>{row.kind === 'exec' ? <span className="management-badge-pill">Exec</span> : row.active ? <span className="management-badge-pill">{t("Current chat")}</span> : null}</small>
-          </Button>
-          <span className="management-count">{row.messageCount}</span><time dateTime={row.modifiedTime} title={new Date(row.modifiedTime).toLocaleString(locale)}>{updatedLabel(row.modifiedTime, locale)}</time>
-          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="plain" size="icon-sm" aria-label={t("{p0}的操作", { p0: row.title })} disabled={disabled}><MoreHorizontal /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="management-menu">
-              <DropdownMenuItem onSelect={() => act({ kind: 'session.view', id: row.id })}><Eye />{t("查看记录")}</DropdownMenuItem>
-              {row.kind === 'chat' && <DropdownMenuItem disabled={row.archived} onSelect={() => act({ kind: 'session.resume', id: row.id })}><MessageSquare />{t("继续对话")}</DropdownMenuItem>}
-              {!row.currentFolder && <DropdownMenuItem onSelect={() => act({ kind: 'session.folder', id: row.id })}><Folder />{t("打开所属文件夹")}</DropdownMenuItem>}
-              <DropdownMenuItem onSelect={() => act({ kind: 'session.export', id: row.id })}><Download />{t("导出 Markdown")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => { setRenaming(row); setTitle(row.title); }}><Pencil />{t("重命名")}</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => act({ kind: 'session.favorite', id: row.id, value: !row.favorite }, { favorite: !row.favorite })}><Star />{row.favorite ? t("取消收藏") : t("收藏")}</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem disabled={row.active} onSelect={() => act({ kind: 'session.archive', id: row.id, value: !row.archived }, { archived: !row.archived })}>
-                {row.archived ? <ArchiveRestore /> : <Archive />}{row.archived ? t("恢复会话") : t("归档")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        {pageRows.map(row => <div className="management-rich-row" key={row.id} data-active={row.active || undefined}>
+          <span className="management-row-tile" data-tone={row.active ? 'active' : 'idle'} aria-hidden="true">
+            {row.kind === 'exec' ? <Terminal /> : <MessageSquare />}
+          </span>
+          <div className="management-rich-main">
+            <div className="management-rich-top">
+              <Button variant="plain" size="none" className="management-item-title"
+                title={row.kind === 'exec' ? t("查看执行记录") : row.archived ? t("恢复归档后可继续对话") : t("在主聊天中打开")}
+                onClick={() => act({ kind: row.kind === 'chat' ? 'session.resume' : 'session.view', id: row.id })} disabled={disabled}>
+                {row.title}
+              </Button>
+              {row.favorite && <Star className="management-row-star" aria-label={t("已收藏")} />}
+              {row.active ? <span data-ui-notice="" className="management-status-pill" data-tone="active">{t("Current chat")}</span> : null}
+              {row.kind === 'exec' ? <span data-ui-notice="" className="management-badge-pill">Exec</span> : null}
+              {row.archived ? <span data-ui-notice="" className="management-badge-pill">{t("已归档")}</span> : null}
+            </div>
+            <div className="management-rich-meta" data-ui-notice="">
+              <span className="management-meta-path" title={row.cwd}><Folder aria-hidden="true" /><span>{compactFolderTail(row.cwd)}</span></span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{t("{count} msgs", { count: row.messageCount })}</span>
+              <span aria-hidden="true">·</span>
+              <time dateTime={row.modifiedTime} title={new Date(row.modifiedTime).toLocaleString(locale)}>{updatedLabel(row.modifiedTime, locale)}</time>
+            </div>
+          </div>
+          <div className="management-actions shrink-0">
+            <Button variant="plain" size="icon-sm" className={row.favorite ? 'management-star-btn is-favorite' : 'management-star-btn'}
+              aria-label={row.favorite ? t("取消收藏") : t("收藏")} disabled={disabled}
+              onClick={() => act({ kind: 'session.favorite', id: row.id, value: !row.favorite }, { favorite: !row.favorite })}>
+              <Star />
+            </Button>
+            <DropdownMenu><DropdownMenuTrigger asChild><Button variant="plain" size="icon-sm" aria-label={t("{p0}的操作", { p0: row.title })} disabled={disabled}><MoreHorizontal /></Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="management-menu">
+                <DropdownMenuItem onSelect={() => act({ kind: 'session.view', id: row.id })}><Eye />{t("查看记录")}</DropdownMenuItem>
+                {row.kind === 'chat' && <DropdownMenuItem disabled={row.archived} onSelect={() => act({ kind: 'session.resume', id: row.id })}><MessageSquare />{t("继续对话")}</DropdownMenuItem>}
+                {!row.currentFolder && <DropdownMenuItem onSelect={() => act({ kind: 'session.folder', id: row.id })}><Folder />{t("打开所属文件夹")}</DropdownMenuItem>}
+                <DropdownMenuItem onSelect={() => act({ kind: 'session.export', id: row.id })}><Download />{t("导出 Markdown")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => { setRenaming(row); setTitle(row.title); }}><Pencil />{t("重命名")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => act({ kind: 'session.favorite', id: row.id, value: !row.favorite }, { favorite: !row.favorite })}><Star />{row.favorite ? t("取消收藏") : t("收藏")}</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem disabled={row.active} onSelect={() => act({ kind: 'session.archive', id: row.id, value: !row.archived }, { archived: !row.archived })}>
+                  {row.archived ? <ArchiveRestore /> : <Archive />}{row.archived ? t("恢复会话") : t("归档")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>)}
-      </div>
       </div>}
       {loaded && !loading && visible.length === 0 && !error && <div data-ui-notice="" className="management-list-card management-empty-state">
         <span className="management-empty-icon" aria-hidden="true">{hasFilter ? <Search /> : <MessageSquare />}</span>

@@ -77,7 +77,7 @@ function PreviewApp() {
       </Select>
       <Select value={config.scenario} onValueChange={value => reload('scenario', value)}>
         <SelectTrigger aria-label="Chat example"><SelectValue /></SelectTrigger>
-        <SelectContent>{(['full-workflow', 'conversation', 'empty', 'ask-user', 'permission'] as const).map(value =>
+        <SelectContent>{(['full-workflow', 'conversation', 'plan', 'ask-user', 'ask-user-result', 'permission', 'subagent', 'empty'] as const).map(value =>
           <SelectItem key={value} value={value}>{getStudioScenario(value).label}</SelectItem>)}</SelectContent>
       </Select>
       <Button variant="ghost" size="sm" onClick={() => window.location.reload()}>Reset simulation</Button>

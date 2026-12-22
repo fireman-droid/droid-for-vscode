@@ -119,7 +119,18 @@ function projectTranscript(transcript: readonly SessionTranscriptItem[], include
       images.set(owner, group);
     }
   }
-  for (const item of presentScriptResults(transcript)) {
+  const presented = presentScriptResults(transcript);
+  const latestPlanByPrompt = includePlanSnapshots ? new Map<string, string>() : null;
+  if (latestPlanByPrompt) {
+    let activePrompt = '__initial__';
+    for (const item of presented) {
+      if (item.kind === 'user') activePrompt = item.id;
+      else if (item.kind === 'tool' && item.detailKind === 'plan' && item.status !== 'failed') {
+        latestPlanByPrompt.set(activePrompt, item.id);
+      }
+    }
+  }
+  for (const item of presented) {
     // Workspace snapshots include manual edits; they belong to Review, not an AI reply.
     if (item.kind === 'changes') continue;
     if (item.kind === 'user') {
@@ -130,8 +141,11 @@ function projectTranscript(transcript: readonly SessionTranscriptItem[], include
       continue;
     }
     if (item.kind === 'image' && owners.has(item.id)) continue;
-    // Todo snapshots have a single plan line under their creating prompt.
-    if (!includePlanSnapshots && item.kind === 'tool' && item.detailKind === 'plan') continue;
+    // Show only the latest non-failed plan checklist per prompt when plan snapshots are included.
+    if (item.kind === 'tool' && item.detailKind === 'plan') {
+      if (!includePlanSnapshots) continue;
+      if (item.status !== 'failed' && latestPlanByPrompt?.get(promptId ?? '__initial__') !== item.id) continue;
+    }
     appendToGroup(item);
   }
 

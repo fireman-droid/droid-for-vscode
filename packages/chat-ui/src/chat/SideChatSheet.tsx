@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n';
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react';
 import { ArrowUp, Clock3, MessageSquare, X } from 'lucide-react';
 import { AnswerStopButton } from './AnswerStopButton';
 import type { SideChatProps } from './sideChat';
@@ -59,11 +59,12 @@ export function SideChatSheet({ state, draft, quote, quotes, notice, width, onDr
   }, []);
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented &&
-        event.target instanceof Node && panel.current?.contains(event.target)) {
-        event.preventDefault();
-        onDismiss();
-      }
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+      const insidePanel = event.target instanceof Node && panel.current?.contains(event.target);
+      if (insidePanel && event.target instanceof Element && event.target.closest('[data-radix-popper-content-wrapper]')) return;
+      if (!insidePanel && event.target !== document.body && event.target !== document.documentElement) return;
+      event.preventDefault();
+      onDismiss();
     };
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
@@ -82,7 +83,8 @@ export function SideChatSheet({ state, draft, quote, quotes, notice, width, onDr
   };
   return <aside ref={panel} aria-label={t("By the Way side chat")} data-webview-overlay=""
     className="v2-btw-panel v2-chat-surface"
-    style={{ width: `min(${width}px,calc(100% - 160px))` }}>
+    style={{ '--btw-width': `${width}px` } as CSSProperties}>
+    <div aria-hidden="true" className="v2-btw-grabber"><span /></div>
     <div role="separator" aria-label={t("Resize By the Way panel")} aria-orientation="vertical" aria-valuemin={220} aria-valuemax={520} aria-valuenow={width} tabIndex={0}
       className="v2-btw-resizer"
       onPointerDown={(event) => { resize.current = { id: event.pointerId, x: event.clientX, width: panel.current!.getBoundingClientRect().width }; event.currentTarget.setPointerCapture(event.pointerId); }}

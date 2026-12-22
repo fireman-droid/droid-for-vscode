@@ -24,7 +24,7 @@ import { ActivityItem } from './ActivityItem';
 import { ActivityResult } from './ActivityResult';
 import { parsePlanSteps } from './transcript/planAnchor';
 import { compactExploreTarget, GroupPathDisambiguationContext } from './transcript/compactTarget';
-import { PlanSteps } from './PlanLine';
+import { PlanChecklistCard } from './PlanLine';
 import { isFoldableFileOperation } from './operationSummary';
 import { isScriptTool, readReceipt, scriptBackgroundReceipt } from '../../shared/transcript/scriptOutput';
 
@@ -136,11 +136,15 @@ export function ToolRow({ item, messageId, grouped = false, hideConfirmedOperati
   }
   if (item.detailKind === 'plan' && item.detail) {
     const steps = parsePlanSteps(item.detail);
-    return <ActivityItem id={item.id} messageId={messageId} icon={<ListChecks />} title={t("Task plan")}
-      status={`${steps.filter((step) => step.status === 'completed').length} / ${steps.length}${state ? ` · ${t(state)}` : ''}`}>
-      <PlanSteps steps={steps} />
-      {errorMessage ? <p role="status" className="v2-tool-error">{errorMessage}</p> : null}
-    </ActivityItem>;
+    const completedCount = steps.filter((step) => step.status === 'completed').length;
+    return <PlanChecklistCard
+      steps={steps}
+      completedCount={completedCount}
+      totalCount={steps.length}
+      live={running}
+      stateLabel={state ? t(state) : undefined}
+      errorMessage={errorMessage}
+    />;
   }
   if ((grouped && exploration) || (inline && command === undefined)) {
     const startLine = receipt ? Number(receipt.start) : undefined;

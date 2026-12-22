@@ -349,7 +349,7 @@ function McpAddServerForm({
         onChange={(event) => setName(event.currentTarget.value)}
         onKeyDown={submitOnEnter}
       />
-      <RadioGroup className="dvx-mcp-add-types" aria-label={t("Server type")} value={serverType} disabled={disabled}
+      <RadioGroup animatedIndicator className="dvx-mcp-add-types" aria-label={t("Server type")} value={serverType} disabled={disabled}
         onValueChange={(value) => setServerType(value as McpServerType)}>
         {MCP_SERVER_TYPES.map((type) => (
           <RadioGroupItem

@@ -131,7 +131,7 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
     {!editorOwner ? button('settings', t('Session controls'), <Plus />, 'v2-composer-add w-6 shrink-0 p-0') : null}
     {input}
     {editorOwner ? (
-      <RadioGroup className="v2-editor-mode-seg" aria-label={t('Mode')} value={mode ?? 'auto'} disabled={settingsDisabled}
+      <RadioGroup animatedIndicator className="v2-editor-mode-seg" aria-label={t('Mode')} value={mode ?? 'auto'} disabled={settingsDisabled}
         onValueChange={(value) => selectMode(value as SessionInteractionMode)}>
         {MODE_OPTIONS.filter((option) => onMissionOpen !== undefined || option.value !== 'mission').map((option) => (
           <RadioGroupItem key={option.value} className="v2-editor-mode-item" value={option.value}
