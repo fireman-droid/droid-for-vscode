@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { Brain } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useSmoothFollowScroll } from '../navigation/useSmoothFollowScroll';
 import { Button } from '../ui/button';
@@ -74,7 +74,11 @@ const TextChunkView = memo(function TextChunkView({ chunk }: { readonly chunk: T
   return <span>{content}</span>;
 });
 
-function ThoughtRail({ steps, running }: { readonly steps: readonly ThinkingStep[]; readonly running: boolean }) {
+function ThoughtRail({ steps, running, inline = false }: {
+  readonly steps: readonly ThinkingStep[];
+  readonly running: boolean;
+  readonly inline?: boolean;
+}) {
   const [overrides, setOverrides] = useState<ReadonlyMap<number, boolean>>(() => new Map());
   const defaultOpenIndex = useMemo(() => {
     for (let i = steps.length - 1; i >= 0; i--) {
@@ -82,27 +86,33 @@ function ThoughtRail({ steps, running }: { readonly steps: readonly ThinkingStep
     }
     return -1;
   }, [steps]);
+  const single = steps.length === 1;
 
   return <ol className="v2-thought-rail">
     {steps.map((step, index) => {
-      const foldable = step.body.length > 0;
-      const open = foldable ? (overrides.get(index) ?? (running || index === defaultOpenIndex)) : false;
+      const foldable = !single && step.body.length > 0;
+      const open = single ? step.body.length > 0 : foldable ? (overrides.get(index) ?? (running || index === defaultOpenIndex)) : false;
       const isLast = index === steps.length - 1;
       const active = open || (running && isLast);
+      const showBrain = inline && index === 0;
       const repeatBadge = step.repeats > 1 ? (
         <span className="v2-thought-step-rep">
           {running && isLast ? <span aria-hidden="true" className="v2-thought-step-ring" /> : null}
           <span className="v2-thought-step-count">×{step.repeats}</span>
         </span>
       ) : null;
-      return <li key={index} className="v2-thought-step" data-open={active ? 'true' : undefined} data-title={step.isTitle ? 'true' : undefined}>
+      return <li key={index} className="v2-thought-step"
+        data-open={active ? 'true' : undefined}
+        data-title={step.isTitle ? 'true' : undefined}
+        data-single={single ? 'true' : undefined}
+        data-brain={showBrain ? 'true' : undefined}>
+        {showBrain ? <Brain aria-hidden="true" className="v2-thought-brain" /> : null}
         {foldable ? (
           <Button variant="plain" size="none" aria-expanded={open}
             onClick={() => setOverrides((prev) => new Map(prev).set(index, !open))}
             className="v2-thought-step-head v2-thought-step-trigger flex w-full min-w-0 items-baseline gap-1.5 text-left">
             <span className={cn('v2-thought-step-label min-w-0', open ? 'break-words' : 'truncate')}>{step.heading}</span>
             {repeatBadge}
-            <ChevronRight aria-hidden="true" className={cn('v2-thought-step-chev ml-auto size-3 shrink-0 self-center transition-transform motion-reduce:transition-none', open && 'rotate-90')} />
           </Button>
         ) : (
           <div className="v2-thought-step-head flex min-w-0 items-baseline gap-1.5">
@@ -120,10 +130,11 @@ function ThoughtRail({ steps, running }: { readonly steps: readonly ThinkingStep
   </ol>;
 }
 
-export const ThinkingBody = memo(function ThinkingBody({ text, running, truncated }: {
+export const ThinkingBody = memo(function ThinkingBody({ text, running, truncated, inline = false }: {
   readonly text: string;
   readonly running: boolean;
   readonly truncated: boolean;
+  readonly inline?: boolean;
 }) {
   const { t } = useI18n();
   const latest = useRef(text);
@@ -148,13 +159,32 @@ export const ThinkingBody = memo(function ThinkingBody({ text, running, truncate
   const { viewportRef, contentRef, followNewest } = useSmoothFollowScroll<HTMLDivElement>(running);
   useEffect(() => followNewest(), [displayed, followNewest]);
 
-  return <ScrollArea className="v2-thinking-detail select-none text-muted-foreground [&_*]:select-none"
-    viewportRef={viewportRef} viewportClassName="max-h-64" aria-label={t('Thinking')}>
-    <div ref={contentRef} className={steps ? 'min-w-0' : 'whitespace-pre-wrap break-words text-[13px] leading-[1.55]'}>
-      {steps ? <ThoughtRail steps={steps} running={running} />
-        : /\S/u.test(displayed) ? chunks.map((chunk, index) => <TextChunkView key={index} chunk={chunk} />)
-          : <p role="status">{running ? t('Waiting for thinking text…') : t('No thinking text returned.')}</p>}
-      {truncated ? <p role="note" className="mt-2 text-[11px]">{t('Thinking reached the local safety limit; later reasoning is not retained.')}</p> : null}
+  const useScroll = !inline || running || displayed.length > 8_000;
+  const inner = (
+    <div ref={contentRef} className={steps || inline ? 'min-w-0' : 'whitespace-pre-wrap break-words text-[13px] leading-[1.55]'}>
+      {steps ? <ThoughtRail steps={steps} running={running} inline={inline} /> : inline ? (
+        <div className="v2-thought-inline-plain">
+          <Brain aria-hidden="true" className="v2-thought-brain" />
+          <div className="v2-thought-inline-body">
+            {/\S/u.test(displayed)
+              ? chunks.map((chunk, index) => <TextChunkView key={index} chunk={chunk} />)
+              : <p role="status">{running ? t('Waiting for thinking text…') : t('No thinking text returned.')}</p>}
+          </div>
+        </div>
+      ) : /\S/u.test(displayed) ? chunks.map((chunk, index) => <TextChunkView key={index} chunk={chunk} />)
+        : <p role="status">{running ? t('Waiting for thinking text…') : t('No thinking text returned.')}</p>}
+      {truncated ? <p role="note" className={inline ? 'mt-2 pl-[22px] text-[11px]' : 'mt-2 text-[11px]'}>{t('Thinking reached the local safety limit; later reasoning is not retained.')}</p> : null}
     </div>
+  );
+
+  if (!useScroll) {
+    return <div className="v2-thinking-detail v2-thinking-inline select-none text-muted-foreground [&_*]:select-none" aria-label={t('Thinking')}>
+      {inner}
+    </div>;
+  }
+
+  return <ScrollArea className={cn('v2-thinking-detail select-none text-muted-foreground [&_*]:select-none', inline && 'v2-thinking-inline')}
+    viewportRef={viewportRef} viewportClassName="max-h-64" aria-label={t('Thinking')}>
+    {inner}
   </ScrollArea>;
 });

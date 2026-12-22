@@ -73,7 +73,7 @@ it('keeps ordered individual disclosures without an intermediate thinking group'
   </ProcessPresentationProvider>;
   const rendered = render(view(true));
   const history = screen.getByRole('button', { name: 'Process: Execution history' });
-  expect(history.textContent).toContain('1 read, 1 listing');
+  expect(history.textContent).toContain('Worked for 1.6s');
   expect(history.getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('button', { name: /^List/ })).toBeNull();
   await user.click(history);
@@ -81,7 +81,8 @@ it('keeps ordered individual disclosures without an intermediate thinking group'
   expect(historyContent.contains(screen.getByRole('button', { name: /^Read.*app\.ts/ }))).toBe(true);
   const latest = screen.getByRole('button', { name: /^List/ });
   expect(historyContent.contains(latest)).toBe(true);
-  await user.click(screen.getByRole('button', { name: /Thought for 0\.8s/ }));
+  expect(screen.queryByRole('button', { name: /Thought for 0\.8s/ })).toBeNull();
+  expect(historyContent.textContent).toContain('Planning');
   await user.click(screen.getByRole('button', { name: /^Read.*app\.ts/ }));
   await user.click(latest);
   expect(screen.getByRole('region', { name: 'Directory listing' })).toBeTruthy();
@@ -141,7 +142,7 @@ it('keeps a single command directly accessible and retains failures after the tu
   expect(settledCommand.getAttribute('aria-expanded')).toBe('true');
 });
 
-it.each([1, 2])('keeps the latest of %s reasoning segments independently collapsible outside history', async (count) => {
+it.each([1, 2])('keeps %s reasoning segments inline inside a single process disclosure', async (count) => {
   const user = userEvent.setup();
   const descriptor: AssistantGroupDescriptor = { kind: 'assistant', id: 'reply', turnId: 'turn',
     items: Array.from({ length: count }, (_, index) => ({ kind: 'thinking', id: `thinking-${index}`, turnId: 'turn',
@@ -151,22 +152,15 @@ it.each([1, 2])('keeps the latest of %s reasoning segments independently collaps
       completedAt={undefined} regenerate={undefined} fork={undefined} />
   </ProcessPresentationProvider>);
   const trigger = screen.getByRole('button', { name: 'Process: Execution history' });
-  expect(trigger.textContent).toContain(count === 1 ? '1 thought' : '2 thoughts');
+  expect(trigger.textContent).toContain('Thinking');
   for (let index = 0; index < count; index++) {
     expect(screen.queryByText(`Reasoning segment ${index + 1}`)).toBeNull();
   }
   await user.click(trigger);
-  const segments = screen.getAllByRole('button', { name: /^Thinking/ });
-  expect(segments).toHaveLength(count);
-  await user.click(segments.at(-1)!);
-  expect(screen.getByText(`Reasoning segment ${count}`)).toBeTruthy();
-  if (count > 1) {
-    await user.click(segments[0]!);
-    expect(screen.getByText('Reasoning segment 1')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /^Thinking/ })).toBeNull();
+  for (let index = 0; index < count; index++) {
+    expect(screen.getByText(`Reasoning segment ${index + 1}`)).toBeTruthy();
   }
-  await user.click(segments[0]!);
-  await waitFor(() => expect(screen.queryByText('Reasoning segment 1')).toBeNull());
-  if (count > 1) expect(screen.getByText('Reasoning segment 2')).toBeTruthy();
   expect(trigger.getAttribute('aria-expanded')).toBe('true');
 });
 
@@ -190,15 +184,15 @@ it('retains explicit reasoning disclosure through appended text, completion and 
   expect(screen.queryByText('Initial reasoning.')).toBeNull();
   await user.click(activity);
   expect(activity.getAttribute('aria-expanded')).toBe('true');
-  const thinking = screen.getByRole('button', { name: /^Thinking/ });
-  expect(thinking.getAttribute('aria-expanded')).toBe('false');
-  await user.click(thinking);
+  expect(screen.queryByRole('button', { name: /^Thinking/ })).toBeNull();
   expect(screen.getByText('Initial reasoning.')).toBeTruthy();
   rendered.rerender(view('Initial reasoning. More evidence.'));
   expect(screen.getByRole('button', { name: /^Process:/ }).getAttribute('aria-expanded')).toBe('true');
   await waitFor(() => expect(rendered.container.textContent).toContain('Initial reasoning. More evidence.'));
   rendered.rerender(view('Initial reasoning. More evidence.', false));
-  expect(screen.getByRole('button', { name: /^Process:/ }).getAttribute('aria-expanded')).toBe('true');
+  const settledActivity = screen.getByRole('button', { name: /^Process:/ });
+  expect(settledActivity.getAttribute('aria-expanded')).toBe('true');
+  expect(settledActivity.textContent).toContain('Worked for 2.0s');
   rendered.rerender(view('Initial reasoning. More evidence.', false, false));
   rendered.rerender(view('Initial reasoning. More evidence.', false));
   expect(rendered.container.textContent).toContain('Initial reasoning. More evidence.');
@@ -250,15 +244,13 @@ it('keeps the full history open as new thinking segments arrive', async () => {
   </ProcessPresentationProvider>;
   const { rerender } = render(view(false));
   await user.click(screen.getByRole('button', { name: /^Process:/ }));
-  expect(screen.getByRole('button', { name: /Thought for 2s/ }).getAttribute('aria-expanded')).toBe('false');
+  expect(screen.queryByRole('button', { name: /Thought for 2s/ })).toBeNull();
+  expect(screen.getByText('First observation.')).toBeTruthy();
   rerender(view(true));
   expect(screen.queryByRole('button', { name: /^Thinking history/ })).toBeNull();
-  expect(screen.queryByText('Next observation.')).toBeNull();
-  expect(screen.getByRole('button', { name: /^Thinking/ }).getAttribute('aria-expanded')).toBe('false');
-  await user.click(screen.getByRole('button', { name: /^Thinking/ }));
+  expect(screen.queryByRole('button', { name: /^Thinking/ })).toBeNull();
   expect(screen.getByText('Next observation.')).toBeTruthy();
-  expect(screen.queryByText('First observation.')).toBeNull();
-  expect(screen.getByRole('button', { name: /Thought for 2s/ }).getAttribute('aria-expanded')).toBe('false');
+  expect(screen.getByText('First observation.')).toBeTruthy();
   expect(screen.getByRole('button', { name: /^Process:/ }).getAttribute('aria-expanded')).toBe('true');
 });
 
@@ -279,7 +271,8 @@ it('keeps the newest operation outside history while preserving choices as it mo
   expect(process.getAttribute('aria-expanded')).toBe('false');
   rerender(view(2));
   expect(process.getAttribute('aria-expanded')).toBe('false');
-  expect(process.textContent).toContain('1 read');
+  expect(process.textContent).toContain('Run script');
+  expect(process.textContent).toContain('1 other running');
   expect(screen.queryByRole('region', { name: 'Source preview' })).toBeNull();
   await user.click(process);
   expect(process.getAttribute('aria-expanded')).toBe('true');
@@ -287,16 +280,13 @@ it('keeps the newest operation outside history while preserving choices as it mo
   expect(screen.getByRole('region', { name: 'Source preview' }).textContent).toContain('const latest = true;');
   rerender(view(3));
   expect(process.getAttribute('aria-expanded')).toBe('true');
-  expect(process.textContent).toContain('1 read');
+  expect(process.textContent).toContain('Thinking');
   expect(screen.getAllByRole('button', { name: /^Read.*latest\.ts/ })).toHaveLength(1);
   expect(screen.getByRole('region', { name: 'Source preview' }).textContent).toContain('const latest = true;');
-  const latest = screen.getByRole('button', { name: /^Thinking/ });
-  expect(latest.getAttribute('aria-expanded')).toBe('false');
+  expect(screen.queryByRole('button', { name: /^Thinking/ })).toBeNull();
   const historyContent = document.getElementById(process.getAttribute('aria-controls')!)!;
-  expect(historyContent.contains(latest)).toBe(true);
+  expect(historyContent.contains(screen.getByText('The next observation.'))).toBe(true);
   expect(historyContent.contains(screen.getByRole('button', { name: /^Read.*latest\.ts/ }))).toBe(true);
-  await user.click(latest);
-  expect(screen.getByText('The next observation.')).toBeTruthy();
   await user.click(process);
   expect(process.getAttribute('aria-expanded')).toBe('false');
 });
@@ -321,7 +311,7 @@ it('keeps assistant prose in order and places earlier process groups entirely in
   expect(histories.every((history) => history.getAttribute('aria-expanded') === 'false')).toBe(true);
   expect(histories[0]!.textContent).toContain('1 thought');
   expect(histories[1]!.textContent).toContain('1 read');
-  expect(histories[2]!.textContent).toContain('1 thought');
+  expect(histories[2]!.textContent).toContain('Thinking');
   expect(screen.queryByText('Earlier reasoning.')).toBeNull();
   expect(screen.queryByText('earlier.ts')).toBeNull();
   const first = screen.getByText('First, inspect the implementation.');
@@ -332,14 +322,14 @@ it('keeps assistant prose in order and places earlier process groups entirely in
     expect(ordered[index - 1]!.compareDocumentPosition(ordered[index]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   }
   await user.click(histories[0]!);
-  await user.click(screen.getByRole('button', { name: /^Thought/ }));
+  expect(screen.queryByRole('button', { name: /^Thought/ })).toBeNull();
   expect(screen.getByText('Earlier reasoning.')).toBeTruthy();
   await user.click(histories[1]!);
   expect(screen.getByText('earlier.ts').getAttribute('title')).toBe('src/earlier.ts');
   expect(screen.queryByRole('button', { name: /^Read.*earlier\.ts/ })).toBeNull();
   expect(screen.queryByText('Latest reasoning.')).toBeNull();
   await user.click(histories[2]!);
-  await user.click(screen.getByRole('button', { name: /^Thinking/ }));
+  expect(screen.queryByRole('button', { name: /^Thinking/ })).toBeNull();
   expect(view.container.textContent).toContain('Latest reasoning.');
 });
 
@@ -362,7 +352,8 @@ it('keeps a historical failure accessible without duplicating it when history op
   expect(screen.getAllByRole('button', { name: /^Run failed check/ })).toHaveLength(1);
   await user.click(failedCmd);
   expect(screen.getByLabelText('Command and output').textContent).toContain('Module not found');
-  expect(screen.getByRole('button', { name: /^Thinking/ }).getAttribute('aria-expanded')).toBe('false');
+  expect(screen.queryByRole('button', { name: /^Thinking/ })).toBeNull();
+  expect(screen.getByText('Investigating the missing module.')).toBeTruthy();
 });
 
 it.each([

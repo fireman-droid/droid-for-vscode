@@ -2,6 +2,7 @@ import { useI18n } from '../i18n';
 import { useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { ProcessGroupContext, ProcessLatestContext, useProcessDisclosure } from './processPresentation';
+import { formatWorkedLabel } from './thinkingLabel';
 import { Button } from '../ui/button';
 import { Collapsible, CollapsibleTrigger, AnimatedCollapsibleContent } from '../ui/collapsible';
 export interface ActivityPresentation {
@@ -18,6 +19,7 @@ export interface ActivityPresentation {
   readonly detailFacts?: readonly string[];
   readonly failed: boolean;
   readonly waiting?: boolean;
+  readonly durationMs?: number | null;
   readonly count: number;
   readonly notice?: string;
 }
@@ -29,6 +31,8 @@ export function ActivityGroupView({ messageId, groupId, presentation, children, 
   const disclosure = useProcessDisclosure(messageId, groupId, false, false, { surface: 'history', records: presentation.count });
   const id = useId();
   const summaryText = presentation.summary || t('{count} records', { count: presentation.count });
+  const workedLabel = formatWorkedLabel(presentation.durationMs, t);
+  const headingText = workedLabel ?? summaryText;
   const resolvedAction = presentation.latestAction ?? presentation.action;
   const resolvedTarget = presentation.latestTarget ?? presentation.target ?? null;
   const resolvedTargetTitle = presentation.latestTargetTitle ?? presentation.targetTitle ?? resolvedTarget;
@@ -71,9 +75,22 @@ export function ActivityGroupView({ messageId, groupId, presentation, children, 
   const activeTargetTone = liveStep.current.targetTone;
   return <div className="v2-activity-group min-w-0">
     {presentation.count > 0 ? <Collapsible open={disclosure.expanded}>
-    <CollapsibleTrigger asChild><Button ref={disclosure.buttonRef} variant="plain" size="none" aria-label={t('Process: {action}', { action: t('Execution history') })} aria-controls={id} onClick={disclosure.toggle} className="v2-explored-summary select-none">
-      <span className="v2-explored-verb">{t('Explored')}</span>
-      <span className="v2-explored-counts" title={summaryText}>{summaryText}</span>
+    <CollapsibleTrigger asChild><Button ref={disclosure.buttonRef} variant="plain" size="none" aria-label={t('Process: {action}', { action: t('Execution history') })} aria-controls={id} onClick={disclosure.toggle}
+      style={presentation.running ? ({ '--shimmer-delay': liveStep.current.shimmerDelay } as CSSProperties) : undefined}
+      data-running={presentation.running ? 'true' : undefined}
+      className="v2-explored-summary select-none">
+      {presentation.running ? (
+        <>
+          <span key={`action:${liveStep.current.actionVersion}`} className="v2-running-slot v2-running-slot-action">
+            <span className="v2-shimmer-text">{t(activeAction)}</span>
+          </span>
+          {activeTarget ? <span key={`target:${liveStep.current.targetVersion}`} className="v2-running-slot v2-running-slot-target">
+            <span className="v2-shimmer-sub" data-tone={activeTargetTone} title={activeTargetTitle ?? activeTarget}>{activeTarget}</span>
+          </span> : null}
+        </>
+      ) : (
+        <span className="v2-explored-title" title={summaryText}>{headingText}</span>
+      )}
       {presentation.facts.length ? <span className={`v2-explored-facts ${presentation.failed ? 'failed' : ''}`}>{presentation.facts.join(' · ')}</span> : null}
       <ChevronRight className="v2-explored-chev" />
     </Button></CollapsibleTrigger>
@@ -83,17 +100,6 @@ export function ActivityGroupView({ messageId, groupId, presentation, children, 
         {presentation.detailFacts?.length ? <p data-ui-notice="" className="py-1 text-[11px] text-muted-foreground">{presentation.detailFacts.join(' · ')}</p> : null}
       </div> : null}
     </AnimatedCollapsibleContent>
-    {presentation.running ? <AnimatedCollapsibleContent open={!disclosure.expanded} visible={!disclosure.visible}>
-      {!disclosure.expanded ? <Button variant="plain" size="none" aria-controls={id} aria-expanded={disclosure.expanded} onClick={disclosure.toggle}
-        style={{ '--shimmer-delay': liveStep.current.shimmerDelay } as CSSProperties} className="v2-running-latest select-none">
-        <span key={`action:${liveStep.current.actionVersion}`} className="v2-running-slot v2-running-slot-action">
-          <span className="v2-shimmer-text">{t(activeAction)}</span>
-        </span>
-        {activeTarget ? <span key={`target:${liveStep.current.targetVersion}`} className="v2-running-slot v2-running-slot-target">
-          <span className="v2-shimmer-sub" data-tone={activeTargetTone} title={activeTargetTitle ?? activeTarget}>{activeTarget}</span>
-        </span> : null}
-      </Button> : null}
-    </AnimatedCollapsibleContent> : null}
     </Collapsible> : null}
     {presentation.waiting ? <p data-ui-notice="" role="status" className="select-none py-0.5 text-xs text-muted-foreground">{t(presentation.action)}</p> : null}
     {presentation.notice ? <p data-ui-notice="" role="status" className={`select-none py-0.5 text-xs ${presentation.failed ? 'text-destructive' : 'text-muted-foreground'}`}>{presentation.notice}</p> : null}

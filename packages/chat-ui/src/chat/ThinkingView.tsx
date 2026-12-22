@@ -1,9 +1,11 @@
 import { useI18n } from '../i18n';
-import { memo, useEffect, useState } from 'react';
+import { memo, useContext, useEffect, useState } from 'react';
+import { Brain } from 'lucide-react';
 import { Tool, ToolContent, ToolHeader } from '../ai-elements/tool';
 import { ActivityItem } from './ActivityItem';
 import { ThinkingBody } from './ThinkingBody';
 import { formatThinkingLabel } from './thinkingLabel';
+import { ProcessGroupContext } from './processPresentation';
 
 export const ThinkingView = memo(function ThinkingView({ text, status, durationMs, truncated = false, activity }: {
   readonly text: string;
@@ -22,8 +24,16 @@ export const ThinkingView = memo(function ThinkingView({ text, status, durationM
     const timer = setTimeout(() => setWaiting(true), 10_000);
     return () => clearTimeout(timer);
   }, [running, text.length, truncated]);
+  const inProcessGroup = useContext(ProcessGroupContext);
   const title = running ? t('Thinking') : formatThinkingLabel(status, durationMs ?? null, t);
   const hasDetails = running || truncated || /\S/u.test(text);
+  if (activity && inProcessGroup) {
+    if (hasDetails) return <ThinkingBody text={text} running={running} truncated={truncated} inline />;
+    return <div data-ui-notice="" className="v2-thought-inline-empty">
+      <Brain aria-hidden="true" className="v2-thought-brain" />
+      <span className="v2-thought-inline-title">{title}</span>
+    </div>;
+  }
   const body = hasDetails ? <ThinkingBody text={text} running={running} truncated={truncated} /> : undefined;
   if (activity) return <ActivityItem {...activity} textSelectable={false} icon={null} title={title}
     status={truncated ? t('Safety limit') : running ? waiting ? t('Waiting') : t('Receiving') : undefined}>{body}</ActivityItem>;

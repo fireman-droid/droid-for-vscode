@@ -1,6 +1,6 @@
 @layer components {
   /* Uniform leading rail keeps plain and collapsible exploration rows aligned. */
-  .v2-activity-row { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 6px; align-items: center; }
+  .v2-activity-row { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; }
   .v2-activity-row-plain { grid-template-columns: minmax(0, 1fr) auto; }
   .v2-activity-leading-icon,
   .v2-activity-leading-swap { position: relative; display: grid; width: 14px; height: 14px; place-items: center; color: var(--muted-ink); }
@@ -26,6 +26,7 @@
     text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
     text-underline-offset: 2px;
   }
+  .v2-activity-row:is(:hover, :focus-within) .v2-activity-target-name { color: var(--secondary-ink); }
   .v2-activity-target-link:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
   .v2-activity-actions { transition: opacity var(--motion-fast) var(--motion-ease); }
   @media (hover: hover) {
@@ -34,9 +35,33 @@
   .v2-thinking-row .v2-thinking-trigger > svg:first-child { opacity: 0; width: 10px; margin-right: -4px; transition: opacity var(--motion-fast) var(--motion-ease); }
   .v2-thinking-row:is(:hover, :focus-within) .v2-thinking-trigger > svg:first-child,
   .v2-thinking-row[data-state='open'] .v2-thinking-trigger > svg:first-child { opacity: .8; width: 12px; margin-right: 0; }
-  .v2-thinking-detail { padding-left: 18px; }
-  .v2-thinking-detail:has(.v2-thought-rail) { padding-left: 0; }
+  .v2-thinking-detail { padding-left: 22px; }
+  .v2-thinking-detail:has(.v2-thought-rail),
+  .v2-thinking-detail.v2-thinking-inline { padding-left: 0; }
   .v2-thinking-detail strong { color: var(--secondary-ink); font-weight: 560; }
+  .v2-thought-brain {
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+    color: var(--muted-ink);
+    opacity: .84;
+    pointer-events: none;
+  }
+  .v2-thought-inline-empty,
+  .v2-thought-inline-plain {
+    position: relative;
+    min-height: 20px;
+    padding-left: 22px;
+    font-style: italic;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--muted-ink);
+  }
+  .v2-thought-inline-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .v2-thought-inline-body p { margin: 0 0 6px; }
+  .v2-thought-inline-body p:last-child { margin-bottom: 0; }
   .v2-thought-rail {
     list-style: none;
     margin: 2px 0 0;
@@ -48,37 +73,41 @@
   .v2-thought-step {
     position: relative;
     min-width: 0;
-    padding-left: 20px;
+    padding-left: 22px;
   }
   .v2-thought-step::before {
     content: '';
     position: absolute;
     left: 6.5px;
-    top: 10px;
-    bottom: -15px;
+    top: 13px;
+    bottom: -12px;
     width: 1px;
     background: color-mix(in srgb, var(--ink) 12%, transparent);
   }
-  .v2-thought-step:last-child::before { display: none; }
+  .v2-thought-step[data-brain='true']::before { top: 19px; }
+  .v2-thought-step:last-child::before,
+  .v2-thought-step[data-single='true']::before { display: none; }
   .v2-thought-step::after {
     content: '';
     position: absolute;
-    left: 4.5px;
-    top: 7.5px;
-    width: 5px;
-    height: 5px;
+    left: 5px;
+    top: 8px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--muted-ink) 55%, transparent);
     box-shadow: 0 0 0 2px var(--surface);
     transition: left 180ms var(--motion-ease), top 180ms var(--motion-ease), width 180ms var(--motion-ease), height 180ms var(--motion-ease), background-color 180ms var(--motion-ease);
   }
   .v2-thought-step[data-open='true']::after {
-    left: 3.5px;
-    top: 6.5px;
-    width: 7px;
-    height: 7px;
+    left: 4.5px;
+    top: 7.5px;
+    width: 5px;
+    height: 5px;
     background: var(--secondary-ink);
   }
+  .v2-thought-step[data-single='true']::after,
+  .v2-thought-step[data-brain='true']::after { display: none; }
   .v2-thought-step-head {
     min-height: 20px;
     font-size: 12.5px;
@@ -90,19 +119,22 @@
     color: var(--secondary-ink);
     font-weight: 560;
   }
+  .v2-thinking-inline .v2-thought-step-head {
+    font-style: italic;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .v2-thinking-inline .v2-thought-step[data-title='true'] > .v2-thought-step-head,
+  .v2-thinking-inline .v2-thought-step[data-open='true'] > .v2-thought-step-head {
+    color: color-mix(in srgb, var(--secondary-ink) 88%, var(--muted-ink));
+    font-weight: 560;
+  }
   .v2-thought-step-trigger {
     border-radius: 4px;
     transition: color var(--motion-fast) var(--motion-ease);
   }
   .v2-thought-step-trigger:is(:hover, :focus-visible) { color: var(--ink); transition-duration: 0ms; }
   .v2-thought-step-trigger:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
-  .v2-thought-step-chev {
-    opacity: 0;
-    color: var(--muted-ink);
-    transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
-  }
-  .v2-thought-step-trigger:is(:hover, :focus-visible) .v2-thought-step-chev,
-  .v2-thought-step[data-open='true'] > .v2-thought-step-trigger .v2-thought-step-chev { opacity: .65; transition-duration: 0ms; }
   .v2-thought-step-rep {
     display: inline-flex;
     flex: none;
@@ -132,6 +164,11 @@
     color: var(--muted-ink);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+  .v2-thinking-inline .v2-thought-step-body {
+    font-style: italic;
+    font-size: 13px;
+    line-height: 20px;
   }
   .v2-thought-step-body p { margin: 0 0 6px; }
   .v2-thought-step-body p:last-child { margin-bottom: 0; }
@@ -187,40 +224,34 @@
       opacity: 1;
     }
   }
-  .v2-activity-detail { padding-inline-start: 0; }
-  .v2-activity-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding-top: 2px; padding-left: 6px; }
+  .v2-activity-detail { padding-inline-start: 22px; }
+  .v2-activity-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 6px; padding-left: 0; }
   .v2-activity-items > * { min-width: 0; }
   .v2-activity-items > .v2-activity-detail { padding-inline-start: 0; }
   .v2-explored-summary {
-    display: inline-flex; max-width: 100%; min-width: 0; min-height: 24px; align-items: baseline; gap: 6px;
-    padding: 2px 0; border: 0; background: transparent; text-align: left; cursor: pointer;
-    font-size: 13px; line-height: 19.5px; color: var(--muted-ink);
+    display: inline-flex; max-width: 100%; min-width: 0; min-height: 22px; align-items: center; gap: 5px;
+    padding: 1px 0; border: 0; background: transparent; text-align: left; cursor: pointer;
+    font-size: 13px; font-weight: 450; line-height: 19px; color: var(--muted-ink);
+    transition: color var(--motion-fast) var(--motion-ease);
   }
-  .v2-explored-verb { color: var(--secondary-ink); font-weight: 500; flex: none; transition: color var(--motion-fast) var(--motion-ease); }
-  .v2-explored-counts { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-ink); font-weight: 400; transition: color var(--motion-fast) var(--motion-ease); }
-  .v2-explored-facts { flex: none; font-size: 11.5px; color: var(--muted-ink); white-space: nowrap; }
+  .v2-explored-summary:hover { color: var(--ink); transition-duration: 0ms; }
+  .v2-explored-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v2-explored-facts { flex: none; font-size: 12px; color: var(--muted-ink); white-space: nowrap; }
   .v2-explored-facts.failed { color: var(--error-ink); }
   .v2-explored-chev {
-    width: 12px; height: 12px; flex: none; align-self: center; color: var(--muted-ink);
-    opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
+    width: 13px; height: 13px; flex: none; align-self: center; color: var(--muted-ink);
+    opacity: .55; transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
   }
-  .v2-explored-summary:hover .v2-explored-verb { color: var(--ink); transition-duration: 0ms; }
-  .v2-explored-summary:hover .v2-explored-counts { color: var(--secondary-ink); transition-duration: 0ms; }
   .v2-explored-summary:hover .v2-explored-chev,
-  .v2-explored-summary[aria-expanded='true'] .v2-explored-chev { opacity: .8; }
+  .v2-explored-summary[aria-expanded='true'] .v2-explored-chev { opacity: .95; }
   .v2-explored-summary:hover .v2-explored-chev { transition-duration: 0ms; }
   .v2-explored-summary[aria-expanded='true'] .v2-explored-chev { transform: rotate(90deg); }
-  .v2-running-latest {
-    display: inline-flex; align-items: baseline; width: fit-content; min-width: 0; max-width: 100%; min-height: 24px;
-    padding: 1px 0 2px; border: 0; background: transparent; text-align: left; cursor: pointer;
-    font-size: 13px; line-height: 19.5px; white-space: nowrap; overflow: hidden;
-  }
   .v2-running-slot {
     display: inline-flex; min-width: 0;
     animation: v2-running-push-up 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .v2-running-slot-action { flex: none; }
-  .v2-running-slot-target { flex: 1; margin-left: 6px; overflow: hidden; }
+  .v2-running-slot-target { flex: 1; margin-left: 1px; overflow: hidden; }
   .v2-shimmer-text,
   .v2-shimmer-sub {
     display: inline-block;
@@ -243,7 +274,7 @@
   @media (prefers-reduced-motion: reduce) {
     .v2-running-slot { animation: none; }
     .v2-shimmer-text, .v2-shimmer-sub { animation: none; background: none; -webkit-text-fill-color: currentColor; color: var(--muted-ink); }
-    .v2-explored-verb, .v2-explored-counts, .v2-explored-chev { transition: none; }
+    .v2-explored-summary, .v2-explored-chev { transition: none; }
   }
   .v2-tool-error {
     box-sizing: border-box; width: fit-content; min-width: 0; max-width: 100%; max-height: 128px;
@@ -689,7 +720,7 @@
   @media (prefers-reduced-motion: reduce) {
     .v2-chat-disclosure, .v2-chat-choice, .v2-session-row,
     .v2-reply-footer, .v2-reply-actions button,
-    .v2-thought-step::after, .v2-thought-step-trigger, .v2-thought-step-chev,
+    .v2-thought-step::after, .v2-thought-step-trigger,
     .dvx-agent-task-icon, .dvx-agent-task-title, .dvx-agent-task-trailing, .dvx-agent-task-chevron,
     .v2-activity-target-link { transition: none; }
     .v2-thought-step-ring { animation: none; }

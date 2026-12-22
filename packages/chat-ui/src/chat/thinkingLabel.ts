@@ -30,3 +30,23 @@ export function formatThinkingLabel(
     ? t('Thought for {minutes}m', { minutes })
     : t('Thought for {minutes}m {seconds}s', { minutes, seconds });
 }
+
+export function formatWorkedLabel(
+  durationMs: number | null | undefined,
+  t: (message: string, params?: TranslationParams) => string = (message, params) => translate('en', message, params),
+): string | null {
+  if (typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs <= 0) {
+    return null;
+  }
+  const clampedMs = Math.max(100, durationMs);
+  if (clampedMs < 60_000) {
+    const seconds = (clampedMs / 1_000).toFixed(1);
+    return t('Worked for {seconds}s', { seconds });
+  }
+  const totalSeconds = Math.floor(clampedMs / 1_000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return seconds === 0
+    ? t('Worked for {minutes}m', { minutes })
+    : t('Worked for {minutes}m {seconds}s', { minutes, seconds });
+}

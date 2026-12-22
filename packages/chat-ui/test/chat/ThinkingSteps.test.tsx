@@ -58,3 +58,36 @@ it('folds earlier settled steps to clickable triggers while keeping live steps o
   expect(screen.getByRole('button', { name: /First step/ }).getAttribute('aria-expanded')).toBe('true');
   expect(screen.getByRole('button', { name: /Second step/ }).getAttribute('aria-expanded')).toBe('true');
 });
+
+it('renders inline single-step thoughts without buttons or rail dots and multi-step inline thoughts with brain axis', () => {
+  const single = render(
+    <ThinkingBody
+      text={['**Inspecting bridge flow**', '', 'Checks one flat reasoning step directly inline.'].join('\n')}
+      running={false}
+      truncated={false}
+      inline
+    />,
+  );
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(single.container.querySelector('[data-radix-scroll-area-viewport]')).toBeNull();
+  const singleStep = single.container.querySelector('.v2-thought-step');
+  expect(singleStep?.getAttribute('data-single')).toBe('true');
+  expect(singleStep?.getAttribute('data-brain')).toBe('true');
+  expect(singleStep?.querySelector('.v2-thought-brain')).toBeTruthy();
+  expect(screen.getByText('Checks one flat reasoning step directly inline.')).toBeTruthy();
+
+  const multi = render(
+    <ThinkingBody
+      text={['**First pass**', '', '**Second pass**', '', 'Final synthesis.'].join('\n')}
+      running={false}
+      truncated={false}
+      inline
+    />,
+  );
+  const steps = multi.container.querySelectorAll('.v2-thought-step');
+  expect(steps).toHaveLength(2);
+  expect(steps[0]?.getAttribute('data-brain')).toBe('true');
+  expect(steps[0]?.getAttribute('data-single')).toBeNull();
+  expect(steps[1]?.getAttribute('data-brain')).toBeNull();
+  expect(multi.container.querySelectorAll('.v2-thought-step-chev')).toHaveLength(0);
+});

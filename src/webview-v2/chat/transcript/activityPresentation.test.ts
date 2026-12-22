@@ -218,4 +218,35 @@ describe('Activity state and grouping', () => {
       latestTarget: null,
     });
   });
+
+  it('aggregates positive member durations into durationMs and leaves missing durations null', () => {
+    const withoutDuration = present([
+      { type: 'reasoning', text: 'Inspecting host contract.', status: { type: 'complete' } },
+      { type: 'tool-Read', toolCallId: 'read-1', input: { file_path: 'a.ts' }, state: 'output-available' },
+    ]);
+    expect(withoutDuration.durationMs).toBeNull();
+
+    const withDuration = present([
+      {
+        type: 'reasoning',
+        text: 'Tracing protocol boundary.',
+        status: { type: 'complete' },
+        providerMetadata: { droidvisx: { durationMs: 2_400 } },
+      },
+      {
+        type: 'tool-Read',
+        toolCallId: 'read-2',
+        input: { file_path: 'b.ts' },
+        state: 'output-available',
+        providerMetadata: { droidvisx: { durationMs: 600 } },
+      },
+      {
+        type: 'reasoning',
+        text: 'Finalizing check.',
+        status: { type: 'complete' },
+        providerMetadata: { droidvisx: { durationMs: 3_400 } },
+      },
+    ]);
+    expect(withDuration.durationMs).toBe(6_400);
+  });
 });

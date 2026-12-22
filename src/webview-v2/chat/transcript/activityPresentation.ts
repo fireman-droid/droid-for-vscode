@@ -195,6 +195,7 @@ export function presentActivity({
       running && wait === null && active !== undefined
         ? shimmerTarget.tone
         : undefined,
+    durationMs: summary.durationMs,
     facts,
     detailFacts,
     failed,

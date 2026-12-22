@@ -55,12 +55,12 @@ export function ActivityItem({
         title={targetActionLabel ?? targetTitle ?? target}
         className="v2-activity-target-link overflow-hidden"
       >
-        <span className="v2-activity-target-name min-w-0 truncate text-[13px] text-foreground">{target}</span>
+        <span className="v2-activity-target-name min-w-0 truncate font-mono text-[12px] text-muted-foreground">{target}</span>
         {targetDetail ? <span data-ui-notice="" className="shrink-0 truncate text-[11.5px] tabular-nums text-muted-foreground">{targetDetail}</span> : null}
       </Button>
     ) : (
       <>
-        <span className="min-w-0 truncate text-[13px] text-foreground" title={targetTitle ?? target}>{target}</span>
+        <span className="v2-activity-target-name min-w-0 truncate font-mono text-[12px] text-muted-foreground" title={targetTitle ?? target}>{target}</span>
         {targetDetail ? <span data-ui-notice="" className="shrink-0 truncate text-[11.5px] tabular-nums text-muted-foreground" title={targetTitle ?? targetDetail}>{targetDetail}</span> : null}
       </>
     )

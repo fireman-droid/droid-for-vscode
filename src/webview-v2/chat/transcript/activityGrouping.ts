@@ -40,6 +40,7 @@ export interface GroupSummary {
   readonly resultFacts: readonly string[];
   readonly failedCount: number;
   readonly stoppedCount: number;
+  readonly durationMs: number | null;
   readonly truncated: boolean;
 }
 
@@ -47,6 +48,7 @@ interface MemberMetadata {
   readonly action: string | undefined;
   readonly status: string | null;
   readonly resultPreview: ToolResultPreview | null;
+  readonly durationMs: number | null;
   readonly truncated: boolean;
 }
 
@@ -65,6 +67,12 @@ function readMemberMetadata(part: GroupCandidatePart): MemberMetadata {
     status: typeof metadata?.['status'] === 'string' ? metadata['status'] : null,
     resultPreview:
       (metadata?.['resultPreview'] as ToolResultPreview | null | undefined) ?? null,
+    durationMs:
+      typeof metadata?.['durationMs'] === 'number' &&
+      Number.isFinite(metadata['durationMs']) &&
+      metadata['durationMs'] > 0
+        ? metadata['durationMs']
+        : null,
     truncated: metadata?.['truncated'] === true,
   };
 }
@@ -97,6 +105,7 @@ export function summarizeActivityGroup(
   let unavailableCount = 0;
   let failedCount = 0;
   let stoppedCount = 0;
+  let totalDurationMs = 0;
   let truncated = false;
   let thoughtCount = 0;
   let commandCount = 0;
@@ -115,6 +124,9 @@ export function summarizeActivityGroup(
   };
   for (const part of parts) {
     const metadata = readMemberMetadata(part);
+    if (metadata.durationMs !== null) {
+      totalDurationMs += metadata.durationMs;
+    }
     const status =
       part.type === 'tool-call' ? metadata.status : (part.status?.type ?? null);
     if (isRunning(status)) runningCount += 1;
@@ -196,6 +208,7 @@ export function summarizeActivityGroup(
     resultFacts,
     failedCount,
     stoppedCount,
+    durationMs: totalDurationMs > 0 ? totalDurationMs : null,
     truncated,
   };
 }
