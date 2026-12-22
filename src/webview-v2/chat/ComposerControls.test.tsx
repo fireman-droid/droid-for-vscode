@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { useState } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ComposerView } from '@droidvisx/chat-ui/chat/ComposerView';
@@ -103,4 +103,38 @@ it('keeps ModelPopover open when adjusting reasoning effort and updates optimist
   expect(screen.getByRole('slider', { name: 'Reasoning' }).getAttribute('aria-valuetext')).toBe('High(default)');
   await user.click(screen.getByRole('button', { name: 'Claude Opus 4.6, factory/claude-opus-4-6' }));
   expect(screen.queryByRole('dialog', { name: 'Model' })).toBeNull();
+});
+
+it('switches mode from the + menu, shows the non-default active chip, and resets to Auto on clear', async () => {
+  const user = userEvent.setup();
+  const postMessage = vi.fn();
+  const state: AssistantWebviewState = {
+    ...initialAssistantWebviewState,
+    sessionId: 'session',
+    connection: { status: 'connected' as const },
+    settings: {
+      status: 'ready' as const,
+      value: {
+        modelId: 'factory/gpt-5.6',
+        interactionMode: 'auto' as const,
+        autonomyLevel: 'low' as const,
+        reasoningEffort: 'low' as const,
+        specModeModelId: null,
+        specModeReasoningEffort: null,
+      },
+    },
+  };
+  const props = { port: { postMessage }, blocked: false, theme: { preference: 'auto' as const, resolved: 'light' as const, onPreferenceChange: vi.fn() }, onMissionOpen: vi.fn() };
+  render(<ComposerControls {...props} state={state} />);
+  expect(screen.queryByRole('button', { name: /^Mode:/ })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Switch to Auto' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Session controls' }));
+  const modeGroup = screen.getByRole('radiogroup', { name: 'Mode' });
+  await user.click(within(modeGroup).getByRole('radio', { name: 'Spec' }));
+  expect(postMessage).toHaveBeenCalledWith({ type: 'session.setting.update', sessionId: 'session', field: 'interactionMode', value: 'spec' });
+  await user.keyboard('{Escape}');
+  expect(screen.getByRole('button', { name: 'Mode: Spec' })).toBeDefined();
+  await user.click(screen.getByRole('button', { name: 'Switch to Auto' }));
+  expect(postMessage).toHaveBeenLastCalledWith({ type: 'session.setting.update', sessionId: 'session', field: 'interactionMode', value: 'auto' });
+  expect(screen.queryByRole('button', { name: 'Mode: Spec' })).toBeNull();
 });

@@ -96,6 +96,7 @@ export const dynamicMessages: readonly MessageTranslations[] = [
   ["Session controls","会话控制","會話控制"],
   ["Droid chooses the best way to work.","由 Droid 选择合适的工作方式。","由 Droid 選擇合適的工作方式。"],
   ["Spec","计划","計劃"],
+  ["Switch to Auto","切换回自动模式","切換回自動模式"],
   ["Plan and confirm the approach first.","先规划并确认方案。","先規劃并確認方案。"],
   ["Mission","任务","任務"],
   ["Missions","任务","任務"],

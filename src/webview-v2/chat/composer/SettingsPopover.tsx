@@ -5,12 +5,11 @@ import { useRef, useState } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
-import { AnimatedCollapsibleContent, Collapsible, CollapsibleTrigger } from '../../ui/collapsible';
 import { RadioGroup, RadioGroupItem } from '../../ui/controls';
 import { rankNameMatches } from './settingsSearch';
 export { rankNameMatches } from './settingsSearch';
 
-import { type SessionSettingsState } from '../../../shared/protocol/settings';
+import { type SessionInteractionMode, type SessionSettingsState } from '../../../shared/protocol/settings';
 import { useTheme } from '../../shell/themeController';
 import type { SessionSettingSelection } from './useOptimisticSetting';
 import { McpPanel, PluginsPanel, SkillsPanel } from './capabilityPanels';
@@ -52,6 +51,9 @@ export function SettingsPopover({
   onNewSession,
   onAttach,
   showModeControl = true,
+  shownMode,
+  allowMission = false,
+  onMissionOpen,
 }: {
   readonly id: string;
   readonly view: SettingsView;
@@ -80,6 +82,9 @@ export function SettingsPopover({
   readonly onNewSession?: () => void;
   readonly onAttach: (source: AttachSource) => void;
   readonly showModeControl?: boolean;
+  readonly shownMode?: SessionInteractionMode;
+  readonly allowMission?: boolean;
+  readonly onMissionOpen?: () => void;
 }): React.JSX.Element {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
@@ -132,7 +137,9 @@ export function SettingsPopover({
     );
   }
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const showMode = showModeControl && (normalizedQuery.length === 0 || 'mode'.includes(normalizedQuery));
+  const currentMode = shownMode ?? confirmed.interactionMode;
+  const modeOptions = MODE_OPTIONS.filter((option) => allowMission || option.value !== 'mission');
+  const showMode = showModeControl && (normalizedQuery.length === 0 || 'mode auto spec mission'.includes(normalizedQuery));
   const showAutonomy =
     normalizedQuery.length === 0 || 'autonomy'.includes(normalizedQuery);
   const showTheme = normalizedQuery.length === 0 || 'theme'.includes(normalizedQuery);
@@ -240,22 +247,36 @@ export function SettingsPopover({
         </>
       ) : null}
       {showMode ? (
-        <SettingsDropdown
-          id={`${id}-mode`}
-          icon="mode"
-          title={t("Mode")}
-          expanded={view === 'mode'}
-          current={confirmed.interactionMode}
-          options={MODE_OPTIONS}
-          disabled={disabled}
-          onToggle={() => onViewChange(view === 'mode' ? 'root' : 'mode')}
-          onSelect={(value) => {
-            onViewChange('root');
-            if (value !== confirmed.interactionMode) {
-              onUpdate({ field: 'interactionMode', value });
-            }
-          }}
-        />
+        <div className="dvx-setting-inline-row">
+          <span className="dvx-setting-label">
+            <SettingsSelectIcon kind="mode" />
+            <strong>{t("Mode")}</strong>
+          </span>
+          <RadioGroup
+            className={`dvx-seg-group ${modeOptions.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
+            aria-label={t("Mode")}
+            value={currentMode}
+            disabled={disabled}
+            onValueChange={(value) => {
+              const next = value as SessionInteractionMode;
+              if (next === 'mission') onMissionOpen?.();
+              else if (next !== confirmed.interactionMode) onUpdate({ field: 'interactionMode', value: next });
+            }}
+          >
+            {modeOptions.map((option) => (
+              <RadioGroupItem
+                key={option.value}
+                className="dvx-seg-item"
+                value={option.value}
+                aria-label={t(option.label)}
+                title={t(option.description)}
+                onClick={() => { if (option.value === 'mission' && currentMode === 'mission') onMissionOpen?.(); }}
+              >
+                <span>{t(option.label)}</span>
+              </RadioGroupItem>
+            ))}
+          </RadioGroup>
+        </div>
       ) : null}
       {showAutonomy ? (
         <div className="dvx-setting-block">
@@ -617,64 +638,6 @@ function AttachIcon({ kind }: { readonly kind: AttachSource }): React.JSX.Elemen
         opacity=".18"
       />
     </svg>
-  );
-}
-
-function SettingsDropdown<Value extends string>({
-  id,
-  icon,
-  title,
-  expanded,
-  current,
-  options,
-  disabled,
-  onToggle,
-  onSelect,
-}: {
-  readonly id: string;
-  readonly icon: 'mode' | 'autonomy' | 'theme';
-  readonly title: string;
-  readonly expanded: boolean;
-  readonly current: Value;
-  readonly options: readonly {
-    readonly value: Value;
-    readonly label: string;
-  }[];
-  readonly disabled: boolean;
-  readonly onToggle: () => void;
-  readonly onSelect: (value: Value) => void;
-}): React.JSX.Element {
-  const { t } = useI18n();
-  const trigger = useRef<HTMLButtonElement>(null);
-  const select = (value: Value) => {
-    onSelect(value);
-    trigger.current?.focus({ preventScroll: true });
-  };
-  return (
-    <Collapsible className="dvx-settings-select" data-expanded={expanded} open={expanded}
-      onOpenChange={(open) => { if (open !== expanded) onToggle(); }}>
-      <CollapsibleTrigger asChild>
-        <Button ref={trigger} variant="plain" size="none" className="dvx-popover-row dvx-settings-select-row"
-          aria-label={t(title)} aria-controls={id} disabled={disabled}>
-          <SettingsSelectIcon kind={icon} />
-          <span className="dvx-popover-row-copy"><strong>{t(title)}</strong></span>
-          <span className="dvx-popover-row-value">{t(options.find((option) => option.value === current)?.label ?? current)}</span>
-          <ChevronDownIcon />
-        </Button>
-      </CollapsibleTrigger>
-      <AnimatedCollapsibleContent id={id} open={expanded}>
-        <RadioGroup className="dvx-settings-select-options" aria-label={t("{p0} options", { p0: title })}
-          value={current} disabled={disabled} onValueChange={(value) => select(value as Value)}>
-          {options.map((option) => (
-            <label key={option.value} className="dvx-option-row dvx-settings-inline-option">
-              <span>{t(option.label)}</span>
-              <RadioGroupItem value={option.value} aria-label={t(option.label)}
-                onClick={() => { if (option.value === current) select(current); }} />
-            </label>
-          ))}
-        </RadioGroup>
-      </AnimatedCollapsibleContent>
-    </Collapsible>
   );
 }
 

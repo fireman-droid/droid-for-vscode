@@ -1,6 +1,7 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown, Plus, X } from 'lucide-react';
+import type { SessionInteractionMode } from '../../shared/protocol/settings';
 import type { AssistantWebviewState } from '../state/types';
 import type { ChatPort } from '../host/chatIntent';
 import { useCapabilityActions } from './composer/useCapabilityActions';
@@ -8,15 +9,15 @@ import { useAttachmentActions } from './attachments/useAttachmentActions';
 import { useOptimisticSettingPick } from './composer/useOptimisticSetting';
 import { ContextPopover } from './composer/ContextPopover';
 import { LimitsPopover } from './composer/LimitsPopover';
-import { ModePopover } from './composer/ModePopover';
 import { ModelPopover, getModelName } from './composer/ModelPopover';
 import { SettingsPopover } from './composer/SettingsPopover';
 import { MODE_OPTIONS, formatReasoningLabel, type SettingsView } from './composer/shared';
 import { ThemeContext, type ThemeContextValue } from '../shell/themeController';
 import { Dialog, DialogContent, DialogTitle, Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../ui/overlays';
+import { RadioGroup, RadioGroupItem } from '../ui/controls';
 import { Button } from '../ui/button';
 
-type Panel = 'settings' | 'context' | 'mode' | 'model' | 'limits';
+type Panel = 'settings' | 'context' | 'model' | 'limits';
 
 export function ComposerControls({ state, port, blocked, page, navigationId, onPageChange, onCompact, compactPending, theme, onNewSession, onMissionOpen, missionActive, editorOwner, input, action }: {
   readonly state: AssistantWebviewState;
@@ -52,6 +53,11 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
   const confirmed = effectiveSettings.value;
   const mode = missionActive ? 'mission' : shownMode;
   const modeLabel = t(MODE_OPTIONS.find((option) => option.value === mode)?.label ?? 'Mode');
+  const modeDescription = MODE_OPTIONS.find((option) => option.value === mode)?.description ?? modeLabel;
+  const selectMode = (next: SessionInteractionMode) => {
+    if (next === 'mission') onMissionOpen?.();
+    else if (next !== confirmed?.interactionMode) pickSetting({ field: 'interactionMode', value: next });
+  };
   const override = confirmed?.interactionMode === 'spec' ? confirmed.specModeModelId : null;
   const model = getModelName(override ?? shownModelId, state.modelCatalog);
   const effort = confirmed?.interactionMode === 'spec'
@@ -72,7 +78,8 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
     // Usage is account-scoped, so `/limits` opens without a live session.
     if (page === 'limits') { open('limits'); return; }
     if (disabled) return;
-    if (page === 'model' || page === 'context' || page === 'mode' || page === 'settings') open(page);
+    if (page === 'model' || page === 'context' || page === 'settings') open(page);
+    else if (page === 'mode') open('settings');
     else if (page === 'skills' || page === 'mcp' || page === 'plugins') {
       open('settings'); setView(page);
       if (page === 'skills') actions.handleSkillsRefresh();
@@ -80,32 +87,30 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
       else actions.handlePluginsRefresh();
     }
   }, [page, navigationId]);
-  const button = (kind: 'settings' | 'mode' | 'model', label: string, children: React.ReactNode, className = '') => {
+  const button = (kind: 'settings' | 'model', label: string, children: React.ReactNode, className = '') => {
     return <Popover open={panel === kind} onOpenChange={(value) => value ? open(kind) : close()}>
       {!editorOwner && kind === 'model' ? <PopoverAnchor virtualRef={composer} /> : null}
       <PopoverTrigger asChild><Button variant="ghost" size="sm"
-        aria-label={label} title={label} disabled={disabled || ((kind === 'mode' || kind === 'model') && confirmed === null)}
+        aria-label={label} title={label} disabled={disabled || (kind === 'model' && confirmed === null)}
         className={`h-6 min-w-0 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent data-[state=open]:text-foreground ${className}`}>
         {children}
       </Button></PopoverTrigger>
       <PopoverContent side="top"
-        align={!editorOwner && kind === 'model' ? 'center' : (kind === 'model' || (kind === 'mode' && editorOwner) ? 'end' : 'start')}
+        align={!editorOwner && kind === 'model' ? 'center' : (kind === 'model' ? 'end' : 'start')}
         sideOffset={editorOwner ? 12 : 16}
         className={`v2-composer-panel overflow-y-auto rounded-[16px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))] ${
-          kind === 'mode' ? 'w-[min(156px,calc(100vw-24px))]'
-          : kind === 'model' ? 'w-[min(372px,calc(100vw-24px))]'
-          : 'w-[min(324px,calc(100vw-24px))]'
+          kind === 'model' ? 'w-[min(372px,calc(100vw-24px))]' : 'w-[min(324px,calc(100vw-24px))]'
         }`}
         data-editor-popup-owner={editorOwner}>
-        {kind === 'settings' ? <SettingsPopover id={`${id}-settings`} view={view} settings={effectiveSettings} skills={state.skills} mcp={state.mcp} plugins={state.plugins} showModeControl={false}
+        {kind === 'settings' ? <SettingsPopover id={`${id}-settings`} view={view} settings={effectiveSettings} skills={state.skills} mcp={state.mcp} plugins={state.plugins}
+          shownMode={mode ?? confirmed?.interactionMode ?? 'auto'} allowMission={onMissionOpen !== undefined}
+          onMissionOpen={onMissionOpen ? () => { close(); onMissionOpen(); } : undefined}
           disabled={settingsDisabled} attachDisabled={disabled || state.interactions.length > 0} onViewChange={setView} onUpdate={pickSetting}
           onSkillsRefresh={actions.handleSkillsRefresh} onSkillToggle={actions.handleSkillToggle}
           onMcpRefresh={actions.handleMcpRefresh} onMcpServerToggle={actions.handleMcpServerToggle} onMcpServerAdd={actions.handleMcpServerAdd}
           onMcpServerRemove={actions.handleMcpServerRemove} mcpAuth={state.mcpAuth} onMcpServerAuthenticate={actions.handleMcpServerAuthenticate}
           onPluginsRefresh={actions.handlePluginsRefresh} onNewSession={onNewSession}
           onAttach={(source) => { close(); ({ files: attachments.handleAttachFiles, editor: attachments.handleAttachEditor, selection: attachments.handleAttachSelection, problems: attachments.handleAttachProblems, 'git-changes': attachments.handleAttachGitChanges })[source](); }} /> : null}
-        {kind === 'mode' ? <ModePopover id={`${id}-mode`} settings={effectiveSettings} shownMode={mode ?? 'auto'} disabled={settingsDisabled} allowMission={onMissionOpen !== undefined}
-          onSelect={(value) => { close(); if (value === 'mission') onMissionOpen?.(); else if (value !== confirmed?.interactionMode) pickSetting({ field: 'interactionMode', value }); }} /> : null}
         {kind === 'model' ? <ModelPopover id={`${id}-model`} settings={effectiveSettings} modelCatalog={state.modelCatalog} disabled={settingsDisabled}
           refreshDisabled={disabled} onRefresh={actions.handleModelCatalogRefresh}
           onUpdate={(update) => { pickSetting(update); if (update.field === 'modelId') close(); }} onManageModels={close} onOpenModels={() => port.postMessage({ type: 'models.open' })} /> : null}
@@ -123,7 +128,34 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
     </Dialog>}
     {!editorOwner ? button('settings', t('Session controls'), <Plus />, 'v2-composer-add w-6 shrink-0 p-0') : null}
     {input}
-    {button('mode', t('Mode: {mode}', { mode: modeLabel }), <><span>{modeLabel}</span><ChevronDown className="dvx-select-icon size-3" aria-hidden="true" /></>, editorOwner ? 'ml-auto shrink-0' : 'v2-composer-mode shrink-0')}
+    {editorOwner ? (
+      <RadioGroup className="v2-editor-mode-seg" aria-label={t('Mode')} value={mode ?? 'auto'} disabled={settingsDisabled}
+        onValueChange={(value) => selectMode(value as SessionInteractionMode)}>
+        {MODE_OPTIONS.filter((option) => onMissionOpen !== undefined || option.value !== 'mission').map((option) => (
+          <RadioGroupItem key={option.value} className="v2-editor-mode-item" value={option.value}
+            aria-label={t(option.label)} title={t(option.description)}
+            onClick={() => { if (option.value === 'mission' && mode === 'mission') onMissionOpen?.(); }}>
+            {t(option.label)}
+          </RadioGroupItem>
+        ))}
+      </RadioGroup>
+    ) : (mode === 'spec' || mode === 'mission') ? (
+      <span className="v2-composer-mode-chip" data-mode={mode}>
+        <Button variant="plain" size="none" type="button" className="v2-composer-mode-chip-main" disabled={disabled}
+          aria-label={t('Mode: {mode}', { mode: modeLabel })} title={t(modeDescription)}
+          onClick={() => (mode === 'mission' && onMissionOpen ? onMissionOpen() : open('settings'))}>
+          <span className="v2-composer-mode-chip-dot" aria-hidden="true" />
+          <span>{modeLabel}</span>
+        </Button>
+        {mode === 'spec' || (!missionActive && mode === 'mission') ? (
+          <Button variant="plain" size="none" type="button" className="v2-composer-mode-chip-clear" disabled={settingsDisabled}
+            aria-label={t('Switch to Auto')} title={t('Switch to Auto')}
+            onClick={() => pickSetting({ field: 'interactionMode', value: 'auto' })}>
+            <X className="size-3" aria-hidden="true" />
+          </Button>
+        ) : null}
+      </span>
+    ) : null}
     <div className={editorOwner ? 'contents' : 'v2-composer-actions'}>
     {!editorOwner ? <Dialog open={panel === 'context'} onOpenChange={(value) => value ? open('context') : close()}>
       <DialogContent centered hideClose overlayClassName="bg-transparent backdrop-blur-none" className="v2-composer-panel" aria-describedby={undefined}>
