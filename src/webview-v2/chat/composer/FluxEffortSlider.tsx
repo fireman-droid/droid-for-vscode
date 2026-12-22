@@ -1,5 +1,5 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { SessionReasoningEffort } from '../../../shared/protocol/settings';
 
 export type EffortStep = {
@@ -11,7 +11,7 @@ export type EffortStep = {
 };
 
 type HeatLevel = 0 | 1 | 2 | 3 | 4 | 5;
-type RgbTuple = readonly [number, number, number];
+type RgbTuple = [number, number, number];
 
 const DARK_COLORS: Readonly<Record<HeatLevel, readonly [string, string]>> = {
   0: ['#55555c', '#8a8a92'],
@@ -72,7 +72,7 @@ void main() {
 }
 `;
 
-// 1:1 WebGL GLSL port of Tern lib/effects/src/gpu/flux.wgsl
+// 1:1 WebGL GLSL port of Tern lib/effects/src/gpu/flux.wgsl with dynamic uFillWidth
 const FRAGMENT_SHADER_SOURCE = `
 precision mediump float;
 const float FLUX_LOOP = 60.0;
@@ -80,6 +80,7 @@ const float FLUX_CELLS = 16.0;
 const float FLUX_TAU = 6.2831853;
 
 uniform vec2 uSize;
+uniform float uFillWidth;
 uniform float uHeat;
 uniform float uTime;
 uniform vec3 uStart;
@@ -115,7 +116,8 @@ float flux_pulse(float t, float cycles) {
 void main() {
   vec2 size = max(uSize, vec2(1.0));
   vec2 local = vec2(vUv.x * size.x, (1.0 - vUv.y) * size.y);
-  vec2 uv = clamp(local / size, vec2(0.0), vec2(1.0));
+  float tip = max(min(28.0, size.x), uFillWidth);
+  vec2 uv = clamp(local / vec2(tip, size.y), vec2(0.0), vec2(1.0));
   float heat = clamp(uHeat, 0.0, 1.0);
   vec3 rgb = mix(uStart, uEnd, smoothstep(0.0, 1.0, uv.x));
   if (heat > 0.0) {
@@ -148,7 +150,7 @@ void main() {
         }
       }
     }
-    float front = smoothstep(size.x - 22.0, size.x, local.x);
+    float front = smoothstep(tip - 22.0, tip, local.x) * step(local.x, tip + 2.0);
     if (front > 0.0) {
       float pulse = 0.7 + 0.3 * flux_pulse(uTime, 30.0 + 60.0 * floor(heat * 3.0));
       rgb = mix(rgb, vec3(1.0), front * (0.12 + 0.3 * heat) * pulse);
@@ -159,10 +161,25 @@ void main() {
 }
 `;
 
-function hexToRgbTuple(hex: string): RgbTuple {
+function hexToRgb(hex: string): RgbTuple {
   const clean = hex.replace('#', '');
   const num = Number.parseInt(clean, 16);
   return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
+}
+
+function rgbCss(rgb: readonly [number, number, number]): string {
+  return `rgb(${Math.round(rgb[0] * 255)} ${Math.round(rgb[1] * 255)} ${Math.round(rgb[2] * 255)})`;
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function lerpRgb(out: RgbTuple, a: readonly [number, number, number], b: readonly [number, number, number], t: number): RgbTuple {
+  out[0] = lerp(a[0], b[0], t);
+  out[1] = lerp(a[1], b[1], t);
+  out[2] = lerp(a[2], b[2], t);
+  return out;
 }
 
 function detectDarkMode(): boolean {
@@ -199,6 +216,10 @@ export function FluxEffortSlider({
 }): React.JSX.Element | null {
   const { t } = useI18n();
   const trackRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dark, setDark] = useState(detectDarkMode);
 
@@ -217,9 +238,304 @@ export function FluxEffortSlider({
   const targetValue = value ?? null;
   const foundIndex = steps.findIndex((step) => step.value === targetValue);
   const activeIndex = foundIndex >= 0 ? foundIndex : 0;
-  const shownIndex = dragIndex !== null ? Math.min(dragIndex, Math.max(0, steps.length - 1)) : activeIndex;
-  const shownStep = steps[shownIndex];
   const last = Math.max(0, steps.length - 1);
+  const shownIndex = dragIndex !== null ? Math.min(dragIndex, last) : activeIndex;
+  const shownStep = steps[shownIndex];
+
+  const firstZero = steps[0]?.effortKey === 'off' || steps[0]?.effortKey === 'none' || steps[0]?.effortKey === 'default';
+  const minPct = last === 0 ? 100 : firstZero ? 0 : 18;
+  const stepPct = (index: number): number => (last === 0 ? 100 : minPct + (index / last) * (100 - minPct));
+
+  const stepVisual = (index: number) => {
+    const step = steps[Math.max(0, Math.min(last, index))];
+    const heatLevel: HeatLevel = step ? HEAT_BY_EFFORT[step.effortKey] : 0;
+    const pair = dark ? DARK_COLORS[heatLevel] : LIGHT_COLORS[heatLevel];
+    return { heat: heatLevel / 5, start: hexToRgb(pair[0]), end: hexToRgb(pair[1]) };
+  };
+
+  const initialVisual = stepVisual(activeIndex);
+  const animRef = useRef({
+    curPct: stepPct(activeIndex),
+    curHeat: initialVisual.heat,
+    curStart: [...initialVisual.start] as RgbTuple,
+    curEnd: [...initialVisual.end] as RgbTuple,
+    targetPct: stepPct(activeIndex),
+    targetHeat: initialVisual.heat,
+    targetStart: [...initialVisual.start] as RgbTuple,
+    targetEnd: [...initialVisual.end] as RgbTuple,
+    dragRatio: null as number | null,
+    trackWidth: 0,
+    trackHeight: 0,
+    lastTs: 0,
+  });
+
+  const engineRef = useRef<{
+    draw: (timeSec: number) => void;
+    ensureRunning: () => void;
+    syncCanvasSize: () => void;
+  } | null>(null);
+
+  const syncTargetsFromIndex = (index: number) => {
+    const vis = stepVisual(index);
+    const anim = animRef.current;
+    anim.targetPct = stepPct(index);
+    anim.targetHeat = vis.heat;
+    anim.targetStart = vis.start;
+    anim.targetEnd = vis.end;
+  };
+
+  const syncTargetsFromRatio = (ratio: number) => {
+    const clamped = Math.max(0, Math.min(1, ratio));
+    const f = clamped * last;
+    const lo = Math.floor(f);
+    const hi = Math.min(last, lo + 1);
+    const blend = f - lo;
+    const a = stepVisual(lo);
+    const b = stepVisual(hi);
+    const anim = animRef.current;
+    anim.targetPct = minPct + clamped * (100 - minPct);
+    anim.targetHeat = lerp(a.heat, b.heat, blend);
+    lerpRgb(anim.targetStart, a.start, b.start, blend);
+    lerpRgb(anim.targetEnd, a.end, b.end, blend);
+  };
+
+  const applyDomVisuals = (timeSec: number) => {
+    const anim = animRef.current;
+    const fillEl = fillRef.current;
+    const glowEl = glowRef.current;
+    if (fillEl) {
+      fillEl.style.width = `${anim.curPct.toFixed(3)}%`;
+      fillEl.style.backgroundImage = `linear-gradient(90deg, ${rgbCss(anim.curStart)}, ${rgbCss(anim.curEnd)})`;
+    }
+    if (glowEl) {
+      glowEl.style.width = `${anim.curPct.toFixed(3)}%`;
+      const glowStrength = Math.max(0, Math.min(1, (anim.curHeat - 0.42) / 0.58));
+      if (glowStrength <= 0.005) {
+        glowEl.style.opacity = '0';
+        glowEl.style.boxShadow = 'none';
+      } else {
+        const pulse = prefersReducedMotion()
+          ? 1
+          : 0.78 + 0.22 * Math.sin(timeSec * (2.6 + glowStrength * 6.5));
+        glowEl.style.opacity = (glowStrength * pulse).toFixed(3);
+        const t1 = Math.min(1, glowStrength * 2);
+        const t2 = Math.max(0, glowStrength * 2 - 1);
+        const r = Math.round(146 * (1 - t1) + 232 * (t1 - t2) + 255 * t2);
+        const g = Math.round(104 * (1 - t1) + 65 * (t1 - t2) + 150 * t2);
+        const b = Math.round(247 * (1 - t1) + 143 * (t1 - t2) + 50 * t2);
+        const spread = glowStrength > 0.75 ? '1.5px' : '0px';
+        const blur = (10 + glowStrength * 8).toFixed(1);
+        const alpha = (0.45 + glowStrength * 0.25).toFixed(2);
+        glowEl.style.boxShadow = `0 0 ${blur}px ${spread} rgb(${r} ${g} ${b} / ${alpha})`;
+      }
+    }
+  };
+
+  useLayoutEffect(() => {
+    if (animRef.current.dragRatio === null) {
+      syncTargetsFromIndex(activeIndex);
+      if (prefersReducedMotion()) {
+        const anim = animRef.current;
+        anim.curPct = anim.targetPct;
+        anim.curHeat = anim.targetHeat;
+        anim.curStart = [...anim.targetStart];
+        anim.curEnd = [...anim.targetEnd];
+      }
+      applyDomVisuals((performance.now() / 1000) % 60);
+      engineRef.current?.ensureRunning();
+    }
+  });
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const canvas = canvasRef.current;
+    if (!track || !canvas) return;
+
+    let gl: WebGLRenderingContext | null = null;
+    try {
+      gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+    } catch {
+      gl = null;
+    }
+
+    let ctx2d: CanvasRenderingContext2D | null = null;
+    if (!gl) {
+      try {
+        ctx2d = canvas.getContext('2d');
+      } catch {
+        ctx2d = null;
+      }
+    }
+
+    const syncCanvasSize = () => {
+      const rect = track.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(1, rect.width);
+      const cssH = Math.max(1, rect.height);
+      const pxW = Math.max(1, Math.round(cssW * dpr));
+      const pxH = Math.max(1, Math.round(cssH * dpr));
+      animRef.current.trackWidth = cssW;
+      animRef.current.trackHeight = cssH;
+      canvas.style.width = `${cssW}px`;
+      if (canvas.width !== pxW || canvas.height !== pxH) {
+        canvas.width = pxW;
+        canvas.height = pxH;
+      }
+    };
+
+    let program: WebGLProgram | null = null;
+    let vs: WebGLShader | null = null;
+    let fs: WebGLShader | null = null;
+    let buffer: WebGLBuffer | null = null;
+    let aPos = -1;
+    let uSize: WebGLUniformLocation | null = null;
+    let uFillWidth: WebGLUniformLocation | null = null;
+    let uHeat: WebGLUniformLocation | null = null;
+    let uTime: WebGLUniformLocation | null = null;
+    let uStart: WebGLUniformLocation | null = null;
+    let uEnd: WebGLUniformLocation | null = null;
+
+    if (gl) {
+      const compile = (type: number, source: string): WebGLShader | null => {
+        const shader = gl.createShader(type);
+        if (!shader) return null;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      };
+      vs = compile(gl.VERTEX_SHADER, VERTEX_SHADER_SOURCE);
+      fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE);
+      if (vs && fs) {
+        const prog = gl.createProgram();
+        if (prog) {
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            program = prog;
+            buffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+            aPos = gl.getAttribLocation(prog, 'aPos');
+            uSize = gl.getUniformLocation(prog, 'uSize');
+            uFillWidth = gl.getUniformLocation(prog, 'uFillWidth');
+            uHeat = gl.getUniformLocation(prog, 'uHeat');
+            uTime = gl.getUniformLocation(prog, 'uTime');
+            uStart = gl.getUniformLocation(prog, 'uStart');
+            uEnd = gl.getUniformLocation(prog, 'uEnd');
+          } else {
+            gl.deleteProgram(prog);
+          }
+        }
+      }
+    }
+
+    const draw = (timeSec: number) => {
+      const anim = animRef.current;
+      applyDomVisuals(timeSec);
+      const fillWidthCss = Math.max(1, (anim.curPct / 100) * anim.trackWidth);
+      if (gl && program && buffer) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(program);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(uSize, anim.trackWidth, anim.trackHeight);
+        gl.uniform1f(uFillWidth, fillWidthCss);
+        gl.uniform1f(uHeat, anim.curHeat);
+        gl.uniform1f(uTime, timeSec);
+        gl.uniform3f(uStart, anim.curStart[0], anim.curStart[1], anim.curStart[2]);
+        gl.uniform3f(uEnd, anim.curEnd[0], anim.curEnd[1], anim.curEnd[2]);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      } else if (ctx2d) {
+        const grad = ctx2d.createLinearGradient(0, 0, canvas.width, 0);
+        grad.addColorStop(0, rgbCss(anim.curStart));
+        grad.addColorStop(1, rgbCss(anim.curEnd));
+        ctx2d.fillStyle = grad;
+        ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    };
+
+    syncCanvasSize();
+    const origin = performance.now();
+    animRef.current.lastTs = origin;
+    let rafId = 0;
+
+    const frame = (now: number) => {
+      rafId = 0;
+      const anim = animRef.current;
+      const dt = Math.min(0.05, Math.max(0.001, (now - anim.lastTs) / 1000));
+      anim.lastTs = now;
+      if (prefersReducedMotion()) {
+        anim.curPct = anim.targetPct;
+        anim.curHeat = anim.targetHeat;
+        anim.curStart = [...anim.targetStart];
+        anim.curEnd = [...anim.targetEnd];
+      } else {
+        const kPos = 1 - Math.exp(-(anim.dragRatio !== null ? 28 : 15) * dt);
+        const kCol = 1 - Math.exp(-(anim.dragRatio !== null ? 22 : 12) * dt);
+        anim.curPct = lerp(anim.curPct, anim.targetPct, kPos);
+        anim.curHeat = lerp(anim.curHeat, anim.targetHeat, kCol);
+        lerpRgb(anim.curStart, anim.curStart, anim.targetStart, kCol);
+        lerpRgb(anim.curEnd, anim.curEnd, anim.targetEnd, kCol);
+      }
+
+      const timeSec = ((now - origin) / 1000) % 60;
+      draw(timeSec);
+
+      const posDiff = Math.abs(anim.targetPct - anim.curPct);
+      const heatDiff = Math.abs(anim.targetHeat - anim.curHeat);
+      const colDiff = Math.max(
+        Math.abs(anim.targetStart[0] - anim.curStart[0]),
+        Math.abs(anim.targetStart[1] - anim.curStart[1]),
+        Math.abs(anim.targetStart[2] - anim.curStart[2]),
+        Math.abs(anim.targetEnd[0] - anim.curEnd[0]),
+        Math.abs(anim.targetEnd[1] - anim.curEnd[1]),
+        Math.abs(anim.targetEnd[2] - anim.curEnd[2]),
+      );
+      if (!prefersReducedMotion() && (posDiff > 0.04 || heatDiff > 0.002 || colDiff > 0.003 || anim.dragRatio !== null || anim.curHeat > 0.001)) {
+        rafId = window.requestAnimationFrame(frame);
+      }
+    };
+
+    const ensureRunning = () => {
+      if (rafId !== 0 || typeof window === 'undefined') return;
+      animRef.current.lastTs = performance.now();
+      if (prefersReducedMotion()) {
+        draw(((animRef.current.lastTs - origin) / 1000) % 60);
+      } else {
+        rafId = window.requestAnimationFrame(frame);
+      }
+    };
+
+    engineRef.current = { draw, ensureRunning, syncCanvasSize };
+    draw(0);
+    ensureRunning();
+
+    const observer = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+        syncCanvasSize();
+        draw(((performance.now() - origin) / 1000) % 60);
+      })
+      : null;
+    observer?.observe(track);
+
+    return () => {
+      engineRef.current = null;
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      if (gl) {
+        if (buffer) gl.deleteBuffer(buffer);
+        if (program) gl.deleteProgram(program);
+        if (vs) gl.deleteShader(vs);
+        if (fs) gl.deleteShader(fs);
+      }
+    };
+  }, []);
 
   const tooltip = useMemo(() => {
     if (!shownStep) return t('Reasoning');
@@ -229,22 +545,17 @@ export function FluxEffortSlider({
 
   if (!shownStep) return null;
 
-  const fraction = last === 0 ? 1 : shownIndex / last;
-  const pct = fraction * 100;
-  const heat: HeatLevel = HEAT_BY_EFFORT[shownStep.effortKey];
-  const palette = dark ? DARK_COLORS[heat] : LIGHT_COLORS[heat];
-
-  const stepAtClientX = (clientX: number): number => {
+  const ratioFromClientX = (clientX: number): number => {
     const el = trackRef.current;
     if (!el || last === 0) return 0;
     const rect = el.getBoundingClientRect();
-    const ratio = rect.width > 0 ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0;
-    return Math.round(ratio * last);
+    return rect.width > 0 ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0;
   };
 
   const commitIndex = (nextIndex: number) => {
-    const nextStep = steps[Math.max(0, Math.min(last, nextIndex))];
-    if (nextStep && nextIndex !== activeIndex) {
+    const clamped = Math.max(0, Math.min(last, nextIndex));
+    const nextStep = steps[clamped];
+    if (nextStep && clamped !== activeIndex) {
       onSelect(nextStep.value);
     }
   };
@@ -252,7 +563,6 @@ export function FluxEffortSlider({
   return (
     <div
       className="dvx-level-row"
-      data-heat={heat}
       data-dragging={dragIndex !== null || undefined}
       data-disabled={disabled || undefined}
     >
@@ -274,22 +584,41 @@ export function FluxEffortSlider({
           event.preventDefault();
           event.currentTarget.focus({ preventScroll: true });
           event.currentTarget.setPointerCapture?.(event.pointerId);
-          setDragIndex(stepAtClientX(event.clientX));
+          const ratio = ratioFromClientX(event.clientX);
+          animRef.current.dragRatio = ratio;
+          syncTargetsFromRatio(ratio);
+          engineRef.current?.ensureRunning();
+          setDragIndex(Math.round(ratio * last));
         }}
         onPointerMove={(event) => {
-          if (dragIndex === null || disabled) return;
-          setDragIndex(stepAtClientX(event.clientX));
+          if (animRef.current.dragRatio === null || disabled) return;
+          const ratio = ratioFromClientX(event.clientX);
+          animRef.current.dragRatio = ratio;
+          syncTargetsFromRatio(ratio);
+          engineRef.current?.ensureRunning();
+          const snapped = Math.round(ratio * last);
+          if (snapped !== dragIndex) setDragIndex(snapped);
         }}
         onPointerUp={(event) => {
-          if (dragIndex === null) return;
-          const finalIndex = stepAtClientX(event.clientX);
+          if (animRef.current.dragRatio === null) return;
+          const finalIndex = Math.round(ratioFromClientX(event.clientX) * last);
+          animRef.current.dragRatio = null;
           setDragIndex(null);
           if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
             event.currentTarget.releasePointerCapture(event.pointerId);
           }
-          if (!disabled) commitIndex(finalIndex);
+          if (!disabled) {
+            syncTargetsFromIndex(finalIndex);
+            engineRef.current?.ensureRunning();
+            commitIndex(finalIndex);
+          }
         }}
-        onPointerCancel={() => setDragIndex(null)}
+        onPointerCancel={() => {
+          animRef.current.dragRatio = null;
+          setDragIndex(null);
+          syncTargetsFromIndex(activeIndex);
+          engineRef.current?.ensureRunning();
+        }}
         onKeyDown={(event) => {
           if (disabled) return;
           let next: number | null = null;
@@ -303,191 +632,34 @@ export function FluxEffortSlider({
           }
         }}
       >
-        <i className="dvx-lv-glow" aria-hidden="true" style={{ width: `${pct}%` }} />
-        <div
-          className="dvx-lv-fill"
-          aria-hidden="true"
-          style={{
-            width: `${pct}%`,
-            backgroundImage: `linear-gradient(90deg, ${palette[0]}, ${palette[1]})`,
-          }}
-        >
-          <FluxCanvas heat={heat / 5} startHex={palette[0]} endHex={palette[1]} />
+        <i ref={glowRef} className="dvx-lv-glow" aria-hidden="true" />
+        <div ref={fillRef} className="dvx-lv-fill" aria-hidden="true">
+          <canvas ref={canvasRef} className="dvx-lv-canvas" aria-hidden="true" />
         </div>
         <div className="dvx-lv-ticks" aria-hidden="true">
-          {steps.slice(1).map((step, idx) => {
-            const stepIdx = idx + 1;
-            const stepPct = last === 0 ? 100 : (stepIdx / last) * 100;
+          {steps.map((step, stepIdx) => {
+            if (stepIdx === 0 && firstZero) return null;
+            if (last === 0) return null;
+            const pos = stepPct(stepIdx);
             return (
               <i
                 key={step.effortKey}
                 className="dvx-lv-tick"
                 data-lit={stepIdx <= shownIndex || undefined}
-                data-mid={Math.abs(stepPct - 50) < 12 || undefined}
-                style={{ left: `calc(${stepPct}% - 13px)` }}
+                data-mid={Math.abs(pos - 50) < 12 || undefined}
+                style={{ left: `calc(${pos}% - 10px)` }}
               />
             );
           })}
         </div>
         <span className="dvx-lv-chip" aria-hidden="true">
           <EffortRingGlyph effort={shownStep.effortKey} />
-          <span className="dvx-lv-name">{shownStep.chipLabel}</span>
+          <span key={shownStep.effortKey} className="dvx-lv-name">{shownStep.chipLabel}</span>
           {detailLabel ? <span className="dvx-lv-note">· {detailLabel}</span> : null}
         </span>
       </div>
     </div>
   );
-}
-
-function FluxCanvas({
-  heat,
-  startHex,
-  endHex,
-}: {
-  readonly heat: number;
-  readonly startHex: string;
-  readonly endHex: string;
-}): React.JSX.Element {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stateRef = useRef({ heat, start: hexToRgbTuple(startHex), end: hexToRgbTuple(endHex) });
-  stateRef.current = { heat, start: hexToRgbTuple(startHex), end: hexToRgbTuple(endHex) };
-
-  const glStateRef = useRef<{ renderFrame: (time: number) => void } | null>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    let gl: WebGLRenderingContext | null = null;
-    try {
-      gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
-    } catch {
-      gl = null;
-    }
-
-    const syncSize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const nextW = Math.max(1, Math.round(rect.width * dpr));
-      const nextH = Math.max(1, Math.round(rect.height * dpr));
-      if (canvas.width !== nextW || canvas.height !== nextH) {
-        canvas.width = nextW;
-        canvas.height = nextH;
-      }
-      return { width: Math.max(1, rect.width), height: Math.max(1, rect.height), pixelW: nextW, pixelH: nextH };
-    };
-
-    if (!gl) {
-      let ctx2d: CanvasRenderingContext2D | null = null;
-      try {
-        ctx2d = canvas.getContext('2d');
-      } catch {
-        ctx2d = null;
-      }
-      if (!ctx2d) return;
-      const draw2d = () => {
-        const { pixelW, pixelH } = syncSize();
-        const grad = ctx2d.createLinearGradient(0, 0, pixelW, 0);
-        grad.addColorStop(0, startHex);
-        grad.addColorStop(1, endHex);
-        ctx2d.fillStyle = grad;
-        ctx2d.fillRect(0, 0, pixelW, pixelH);
-      };
-      draw2d();
-      const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(draw2d) : null;
-      observer?.observe(canvas);
-      return () => observer?.disconnect();
-    }
-
-    const compileShader = (type: number, source: string): WebGLShader | null => {
-      const shader = gl.createShader(type);
-      if (!shader) return null;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        gl.deleteShader(shader);
-        return null;
-      }
-      return shader;
-    };
-
-    const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER_SOURCE);
-    const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SOURCE);
-    if (!vs || !fs) return;
-    const program = gl.createProgram();
-    if (!program) return;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      return;
-    }
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const aPos = gl.getAttribLocation(program, 'aPos');
-    const uSize = gl.getUniformLocation(program, 'uSize');
-    const uHeat = gl.getUniformLocation(program, 'uHeat');
-    const uTime = gl.getUniformLocation(program, 'uTime');
-    const uStart = gl.getUniformLocation(program, 'uStart');
-    const uEnd = gl.getUniformLocation(program, 'uEnd');
-
-    const renderFrame = (timeSec: number) => {
-      const { width, height, pixelW, pixelH } = syncSize();
-      const current = stateRef.current;
-      gl.viewport(0, 0, pixelW, pixelH);
-      gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.enableVertexAttribArray(aPos);
-      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(uSize, width, height);
-      gl.uniform1f(uHeat, current.heat);
-      gl.uniform1f(uTime, timeSec);
-      gl.uniform3f(uStart, current.start[0], current.start[1], current.start[2]);
-      gl.uniform3f(uEnd, current.end[0], current.end[1], current.end[2]);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    };
-
-    glStateRef.current = { renderFrame };
-    let rafId = 0;
-    const origin = performance.now();
-    const tick = (now: number) => {
-      const t = ((now - origin) / 1000) % 60;
-      renderFrame(t);
-      if (stateRef.current.heat > 0 && !prefersReducedMotion()) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
-    };
-    tick(origin);
-
-    const observer = typeof ResizeObserver !== 'undefined'
-      ? new ResizeObserver(() => {
-        if (rafId === 0) renderFrame(((performance.now() - origin) / 1000) % 60);
-      })
-      : null;
-    observer?.observe(canvas);
-
-    return () => {
-      glStateRef.current = null;
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
-      observer?.disconnect();
-      gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-    };
-  }, []);
-
-  useEffect(() => {
-    glStateRef.current?.renderFrame((performance.now() / 1000) % 60);
-  }, [heat, startHex, endHex]);
-
-  return <canvas ref={canvasRef} className="dvx-lv-canvas" aria-hidden="true" />;
 }
 
 function EffortRingGlyph({ effort }: { readonly effort: SessionReasoningEffort | 'default' }): React.JSX.Element {
@@ -518,6 +690,7 @@ function EffortRingGlyph({ effort }: { readonly effort: SessionReasoningEffort |
       />
       {fill > 0 ? (
         <circle
+          className="dvx-lv-arc"
           cx="8"
           cy="8"
           r="5.25"

@@ -117,7 +117,7 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
   return <ThemeContext.Provider value={theme}><div ref={frame} className={editorOwner ? 'flex min-w-0 flex-1 items-center gap-1' : 'v2-composer-input-row'}>
     {/* `/limits` shares the centered Context Usage dialog form */}
     {editorOwner ? null : <Dialog open={panel === 'limits'} onOpenChange={(value) => value ? open('limits') : close()}>
-      <DialogContent centered hideClose overlayClassName="bg-black/20 backdrop-blur-[3px]" className="v2-composer-panel" aria-describedby={undefined}>
+      <DialogContent centered hideClose overlayClassName="bg-transparent backdrop-blur-none" className="v2-composer-panel" aria-describedby={undefined}>
         <DialogTitle className="sr-only">{t('Usage Limits')}</DialogTitle>
         <LimitsPopover id={`${id}-limits`} account={state.account}
           disabled={state.account?.status === 'loading'} onRefresh={actions.handleLimitsRefresh} onClose={close} embedded />
@@ -139,7 +139,7 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
           </svg>
         </Button>
       </DialogTrigger>
-      <DialogContent centered hideClose overlayClassName="bg-black/20 backdrop-blur-[3px]" className="v2-composer-panel" aria-describedby={undefined}>
+      <DialogContent centered hideClose overlayClassName="bg-transparent backdrop-blur-none" className="v2-composer-panel" aria-describedby={undefined}>
         <DialogTitle className="sr-only">{t('Context Usage')}</DialogTitle>
         <ContextPopover id={`${id}-context`} context={state.context} tokenUsage={state.tokenUsage}
           disabled={disabled || state.context.status === 'loading'} compactPending={compactPending ?? false}

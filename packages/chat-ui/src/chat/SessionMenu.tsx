@@ -93,7 +93,7 @@ export function SessionMenu({ state, actions, disabled, open, openSignal, onOpen
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger ?? <Button variant="ghost" size="icon-sm" className="data-[state=open]:bg-[var(--control-surface-active)] data-[state=open]:text-foreground" aria-label={t("Sessions")}><History className="size-3.5" /></Button>}</DialogTrigger>
-      <DialogContent centered hideClose overlayClassName="bg-black/22 backdrop-blur-[3px]" aria-label={t("Session history")} aria-describedby={undefined}
+      <DialogContent centered hideClose overlayClassName="bg-transparent backdrop-blur-none" aria-label={t("Session history")} aria-describedby={undefined}
         className="v2-composer-panel flex w-[min(420px,calc(100vw-24px))] max-h-[min(540px,calc(100vh-36px))] flex-col overflow-hidden p-0">
         <DialogTitle className="sr-only">{t("Session history")}</DialogTitle>
         <div className="grid h-10 min-w-0 shrink-0 grid-cols-[16px_minmax(0,1fr)_auto] items-center gap-2 border-b border-[var(--glass-inner-edge,var(--hairline))] px-3 text-muted-foreground">

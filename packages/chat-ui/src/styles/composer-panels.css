@@ -155,27 +155,10 @@
   .v2-composer-panel .dvx-lv-fill,
   .v2-composer-panel .dvx-lv-glow {
     @apply pointer-events-none absolute inset-y-0 left-0 min-w-7 rounded-full;
-    transition: width 260ms var(--motion-ease, cubic-bezier(.22, 1, .36, 1));
   }
-  .v2-composer-panel .dvx-level-row[data-dragging='true'] :is(.dvx-lv-fill, .dvx-lv-glow) { transition: none; }
   .v2-composer-panel .dvx-lv-fill { @apply overflow-hidden; box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%); }
-  .v2-composer-panel .dvx-lv-canvas { @apply pointer-events-none absolute inset-0 block size-full; }
+  .v2-composer-panel .dvx-lv-canvas { @apply pointer-events-none absolute left-0 top-0 block h-full; }
   .v2-composer-panel .dvx-lv-glow { opacity: 0; }
-  .v2-composer-panel .dvx-level-row[data-heat='3'] .dvx-lv-glow {
-    opacity: 1;
-    box-shadow: 0 0 10px rgb(146 104 247 / 45%);
-    animation: dvx-lv-breathe 2.4s var(--motion-ease, ease-in-out) infinite alternate;
-  }
-  .v2-composer-panel .dvx-level-row[data-heat='4'] .dvx-lv-glow {
-    opacity: 1;
-    box-shadow: 0 0 14px 1px rgb(232 65 143 / 55%);
-    animation: dvx-lv-breathe 1.4s var(--motion-ease, ease-in-out) infinite alternate;
-  }
-  .v2-composer-panel .dvx-level-row[data-heat='5'] .dvx-lv-glow {
-    opacity: 1;
-    box-shadow: 0 0 18px 2px rgb(255 160 60 / 65%), 0 0 6px rgb(240 68 26 / 80%);
-    animation: dvx-lv-flicker 0.32s steps(2) infinite alternate;
-  }
   .v2-composer-panel .dvx-lv-ticks { @apply pointer-events-none absolute inset-0; }
   .v2-composer-panel .dvx-lv-tick {
     @apply absolute bottom-1 size-[3px] -ml-[1.5px] rounded-full;
@@ -190,24 +173,22 @@
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 20%), 0 1px 4px rgb(0 0 0 / 28%);
   }
   .v2-composer-panel .dvx-lv-ring { @apply size-3 shrink-0; }
+  .v2-composer-panel .dvx-lv-arc { transition: stroke-dasharray 240ms cubic-bezier(.22, 1, .36, 1); }
   .v2-composer-panel .dvx-lv-name {
     font: 500 11.5px/1 var(--font-mono, ui-monospace, monospace);
     letter-spacing: 0;
     text-transform: lowercase;
     color: #fff;
+    animation: dvx-lv-morph 220ms cubic-bezier(.22, 1, .36, 1);
   }
   .v2-composer-panel .dvx-lv-note {
     @apply min-w-0 truncate -ml-0.5;
     font: 11px/1 var(--font-sans, sans-serif);
     color: rgb(255 255 255 / 72%);
   }
-  @keyframes dvx-lv-breathe {
-    from { opacity: 0.45; }
-    to { opacity: 1; }
-  }
-  @keyframes dvx-lv-flicker {
-    from { opacity: 0.7; }
-    to { opacity: 1; }
+  @keyframes dvx-lv-morph {
+    from { opacity: 0; transform: translateY(4px); filter: blur(2px); }
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
   }
   .v2-composer-panel .dvx-model-add-row { @apply flex h-8 w-full items-center gap-2 rounded px-1.5 text-left text-xs text-muted-foreground; }
   .v2-composer-panel .dvx-model-add-icon { @apply size-7 shrink-0 justify-center p-0; }
@@ -350,7 +331,7 @@
   .v2-composer-panel .dvx-mcp-add-actions { @apply flex justify-end gap-1; }
   .v2-composer-panel .dvx-mcp-add-submit { @apply rounded-md border border-[var(--panel-edge)] px-2.5 py-1 text-xs disabled:opacity-50; }
   @media (prefers-reduced-motion: reduce) {
-    .v2-composer-panel :is(.dvx-settings-search-shell, .dvx-model-search-shell, .dvx-chevron-down, .dvx-settings-select-motion, .dvx-model-row, label.dvx-option-row, .dvx-lv-fill, .dvx-lv-glow, .v2-session-row) { transition: none; }
-    .v2-composer-panel .dvx-lv-glow { animation: none !important; }
+    .v2-composer-panel :is(.dvx-settings-search-shell, .dvx-model-search-shell, .dvx-chevron-down, .dvx-settings-select-motion, .dvx-model-row, label.dvx-option-row, .dvx-lv-arc, .v2-session-row) { transition: none; }
+    .v2-composer-panel .dvx-lv-name { animation: none !important; }
   }
 }
