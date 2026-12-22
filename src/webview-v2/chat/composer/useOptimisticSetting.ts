@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
+  type ConfirmedSessionSettings,
   type SessionInteractionMode,
   type SessionSettingsState,
   type SessionSettingUpdateMessage,
@@ -12,6 +13,26 @@ export type SessionSettingSelection = SessionSettingUpdateMessage extends infer 
     ? Omit<Message, 'type' | 'sessionId'>
     : never
   : never;
+
+function applyPendingPick(
+  base: ConfirmedSessionSettings,
+  pick: SessionSettingSelection,
+): ConfirmedSessionSettings {
+  switch (pick.field) {
+    case 'interactionMode':
+      return { ...base, interactionMode: pick.value };
+    case 'modelId':
+      return { ...base, modelId: pick.value };
+    case 'reasoningEffort':
+      return { ...base, reasoningEffort: pick.value };
+    case 'autonomyLevel':
+      return { ...base, autonomyLevel: pick.value };
+    case 'specModeModelId':
+      return { ...base, specModeModelId: pick.value };
+    case 'specModeReasoningEffort':
+      return { ...base, specModeReasoningEffort: pick.value };
+  }
+}
 
 /**
  * Safety valve for the optimistic trigger label: if no settled
@@ -25,9 +46,9 @@ const PENDING_PICK_VALVE_MS = 4_000;
  * stale label during the update round-trip read as switching lag).
  *
  * `pickSetting` forwards the update and remembers it; `shownMode` /
- * `shownModelId` prefer the remembered pick until the next settled
- * settings frame (status leaving `updating`) reconciles — snapping
- * back if the update was rejected. The timeout valve covers updates
+ * `shownModelId` / `effectiveSettings` prefer the remembered pick until
+ * the next settled settings frame (status leaving `updating`) reconciles —
+ * snapping back if the update was rejected. The timeout valve covers updates
  * that never produce a settings frame at all.
  */
 export function useOptimisticSettingPick(
@@ -36,6 +57,7 @@ export function useOptimisticSettingPick(
 ): {
   shownMode: SessionInteractionMode | undefined;
   shownModelId: string | undefined;
+  effectiveSettings: SessionSettingsState;
   pickSetting: (update: SessionSettingSelection) => void;
 } {
   const confirmed = settings.value;
@@ -75,6 +97,13 @@ export function useOptimisticSettingPick(
     onSettingUpdate(update);
   };
 
+  const effectiveSettings: SessionSettingsState =
+    pendingPick === null || settings.value === null
+      ? settings
+      : settings.status === 'error'
+        ? { ...settings, value: applyPendingPick(settings.value, pendingPick) }
+        : { status: settings.status, value: applyPendingPick(settings.value, pendingPick) };
+
   return {
     shownMode:
       pendingPick?.field === 'interactionMode'
@@ -82,6 +111,7 @@ export function useOptimisticSettingPick(
         : confirmed?.interactionMode,
     shownModelId:
       pendingPick?.field === 'modelId' ? pendingPick.value : confirmed?.modelId,
+    effectiveSettings,
     pickSetting,
   };
 }

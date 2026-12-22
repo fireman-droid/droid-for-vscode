@@ -62,4 +62,17 @@ describe('V2 session catalog actions', () => {
     expect(props.actions.handleSelectSession).toHaveBeenCalledExactlyOnceWith('previous');
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it('filters starred sessions and triggers new chat from the footer', async () => {
+    const user = userEvent.setup();
+    const props = fixture();
+    props.state.sessions.items[1] = { ...props.state.sessions.items[1], isFavorite: true };
+    render(<SessionMenu {...props} />);
+    await user.click(screen.getByRole('button', { name: /Starred/ }));
+    expect(screen.queryByText('Current chat')).toBeNull();
+    expect(screen.getByText('Previous chat')).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'New chat' }));
+    expect(props.actions.handleNewSession).toHaveBeenCalledOnce();
+    expect(props.onOpenChange).toHaveBeenCalledWith(false);
+  });
 });

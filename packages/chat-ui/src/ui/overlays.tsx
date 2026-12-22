@@ -98,25 +98,45 @@ export function DialogContent({
   className,
   closeDisabled = false,
   closeLabel = 'Close',
+  centered = false,
+  hideClose = false,
+  overlayClassName,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content> & { readonly closeDisabled?: boolean; readonly closeLabel?: string }) {
+}: ComponentProps<typeof DialogPrimitive.Content> & {
+  readonly closeDisabled?: boolean;
+  readonly closeLabel?: string;
+  readonly centered?: boolean;
+  readonly hideClose?: boolean;
+  readonly overlayClassName?: string;
+}) {
   const { t } = useI18n();
   const container = usePortalContainer();
   return (
     <DialogPrimitive.Portal container={container}>
-      <DialogPrimitive.Overlay data-webview-overlay="" data-slot="dialog-overlay" className="v2-dialog-overlay fixed inset-0 z-40 bg-black/28 backdrop-blur-[2px]" />
+      <DialogPrimitive.Overlay
+        data-webview-overlay=""
+        data-slot="dialog-overlay"
+        className={cn('v2-dialog-overlay fixed inset-0 z-40 bg-black/32 backdrop-blur-[6px]', overlayClassName)}
+      />
       <DialogPrimitive.Content
         data-webview-overlay=""
         data-slot="dialog-content"
-        className={cn('dvx-overlay-surface v2-dialog fixed inset-x-2 top-[10%] z-50 mx-auto max-h-[80%] max-w-lg overflow-auto rounded-[16px] p-4 text-popover-foreground outline-none', className)}
+        className={cn(
+          centered
+            ? 'dvx-overlay-surface v2-dialog fixed inset-0 z-50 m-auto h-fit max-h-[min(520px,calc(100vh-32px))] w-[min(416px,calc(100vw-24px))] overflow-y-auto rounded-[16px] p-0 text-popover-foreground outline-none'
+            : 'dvx-overlay-surface v2-dialog fixed inset-x-2 top-[10%] z-50 mx-auto max-h-[80%] max-w-lg overflow-auto rounded-[16px] p-4 text-popover-foreground outline-none',
+          className,
+        )}
         {...props}
       >
         {children}
-        <DialogClose asChild>
-          <Button variant="ghost" size="icon" aria-label={t(closeLabel)} disabled={closeDisabled} className="absolute right-2 top-2">
-            <X />
-          </Button>
-        </DialogClose>
+        {hideClose ? null : (
+          <DialogClose asChild>
+            <Button variant="ghost" size="icon" aria-label={t(closeLabel)} disabled={closeDisabled} className="absolute right-2 top-2">
+              <X />
+            </Button>
+          </DialogClose>
+        )}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

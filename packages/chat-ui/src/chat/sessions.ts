@@ -4,6 +4,7 @@ export interface SessionSummary {
   readonly modifiedTime: string;
   readonly active: boolean;
   readonly isFavorite: boolean;
+  readonly messageCount?: number;
   readonly running?: boolean;
   readonly badge?: string;
   readonly worktree?: { readonly path: string; readonly branch: string };
@@ -25,6 +26,8 @@ export interface SessionMenuState {
 /** Callbacks are capabilities, never a promise that a CLI supports an operation. */
 export interface SessionActions {
   readonly handleSelectSession: (id: string) => void;
+  readonly handleNewSession?: () => void;
+  readonly handleManageSessions?: () => void;
   readonly handleRenameSession?: (id: string, title: string) => void;
   readonly handleForkSession?: (id: string) => void;
   readonly handleArchiveSession?: (id: string) => void;

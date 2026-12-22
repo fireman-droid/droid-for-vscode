@@ -1,6 +1,6 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Layers, Link2, RefreshCw, Search } from 'lucide-react';
+import { Layers, LayoutGrid, Link2, RefreshCw, Search } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { ScrollArea } from '@droidvisx/chat-ui/ui/scroll-area';
@@ -16,13 +16,15 @@ import { ModelSourceEmpty, useModelSource } from '../../models/ModelSourceContro
 import { matchesModelSource } from '../../../shared/protocol/modelSourceProtocol';
 import {
   detectModelProvider,
+  MODEL_RAIL_ORDER,
   PROVIDER_LABELS,
-  PROVIDER_ORDER,
   ProviderMark,
-  type ModelProviderId,
+  toModelRailProvider,
+  type ModelRailProvider,
 } from '../../models/ProviderMark';
+import { FluxEffortSlider, type EffortStep } from './FluxEffortSlider';
 import type { SessionSettingSelection } from './useOptimisticSetting';
-import { ChevronDownIcon, SettingsStatus, Stat, formatReasoningLabel } from './shared';
+import { SettingsStatus, Stat, formatReasoningLabel } from './shared';
 
 type ModelPopoverProps = {
   readonly id: string;
@@ -59,7 +61,7 @@ export function ModelPopover({
 }: ModelPopoverProps): React.JSX.Element {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
-  const [providerFilter, setProviderFilter] = useState<ModelProviderId | 'all'>('all');
+  const [providerFilter, setProviderFilter] = useState<ModelRailProvider | 'all'>('all');
   const [view, setView] = useState<'root' | 'spec'>('root');
   const listRef = useRef<HTMLDivElement>(null);
   const { mode: sourceMode } = useModelSource();
@@ -90,8 +92,8 @@ export function ModelPopover({
     return modelCatalog.items.filter((model) => matchesModelSource(model, sourceMode));
   }, [modelCatalog, sourceMode]);
   const availableProviders = useMemo(() => {
-    const present = new Set(sourceModels.map((model) => detectModelProvider(model.id, model.displayName)));
-    return PROVIDER_ORDER.filter((provider) => present.has(provider));
+    const present = new Set(sourceModels.map((model) => toModelRailProvider(detectModelProvider(model.id, model.displayName))));
+    return MODEL_RAIL_ORDER.filter((provider) => present.has(provider));
   }, [sourceModels]);
   const activeProvider =
     providerFilter !== 'all' && availableProviders.includes(providerFilter) ? providerFilter : 'all';
@@ -99,7 +101,7 @@ export function ModelPopover({
     const normalized = query.trim().toLocaleLowerCase();
     return sourceModels.filter(
       (model) =>
-        (activeProvider === 'all' || detectModelProvider(model.id, model.displayName) === activeProvider) &&
+        (activeProvider === 'all' || toModelRailProvider(detectModelProvider(model.id, model.displayName)) === activeProvider) &&
         (model.displayName.toLocaleLowerCase().includes(normalized) ||
           model.id.toLocaleLowerCase().includes(normalized)),
     );
@@ -109,6 +111,33 @@ export function ModelPopover({
     if (isSpecView) onUpdate({ field: 'specModeReasoningEffort', value: effort });
     else if (effort !== null) onUpdate({ field: 'reasoningEffort', value: effort });
   };
+
+  const effortSteps = useMemo<readonly EffortStep[]>(() => {
+    if (selected === undefined || selected.supportedReasoningEfforts.length === 0 || selected.disabled) {
+      return [];
+    }
+    const steps: EffortStep[] = [];
+    if (isSpecView) {
+      steps.push({
+        value: null,
+        effortKey: 'default',
+        chipLabel: t('Default').toLocaleLowerCase(),
+        ariaLabel: t('Default'),
+      });
+    }
+    for (const effort of selected.supportedReasoningEfforts) {
+      const isDefault = effort === selected.defaultReasoningEffort;
+      const effortLabel = t(formatReasoningLabel(effort));
+      steps.push({
+        value: effort,
+        effortKey: effort,
+        chipLabel: effort === 'xhigh' ? 'xhigh' : effort,
+        ariaLabel: isDefault ? `${effortLabel}${t('(default)')}` : effortLabel,
+        isDefault,
+      });
+    }
+    return steps;
+  }, [isSpecView, selected, t]);
 
   useLayoutEffect(() => {
     if (modelCatalog.status !== 'ready' || query.trim()) return;
@@ -138,21 +167,8 @@ export function ModelPopover({
       {modelCatalog.status === 'ready' ? (
         <>
           <div className="dvx-model-panel">
-            {isSpecView ? (
-              <div className="dvx-panel-head">
-                <Button variant="plain" size="none"
-                  type="button"
-                  className="dvx-panel-back"
-                  aria-label={t("Back to model")}
-                  onClick={() => goToView('root')}
-                >
-                  <ChevronLeftIcon />
-                  <span className="dvx-panel-title">{t("Spec drafting")}</span>
-                </Button>
-              </div>
-            ) : null}
             <label className="dvx-visually-hidden" htmlFor={`${id}-search`}>{t("Search models")}</label>
-            <div className="dvx-model-search-shell">
+            <div className="dvx-model-search-shell" data-has-scope={settings !== undefined || undefined}>
               <Search aria-hidden="true" />
               <Input
                 id={`${id}-search`}
@@ -164,7 +180,47 @@ export function ModelPopover({
                 autoComplete="off"
                 onChange={(event) => setQuery(event.currentTarget.value)}
               />
+              {settings !== undefined ? (
+                <div className="dvx-model-scope-tabs" role="group" aria-label={t("Model scope")}>
+                  <Button variant="plain" size="none" type="button"
+                    className="dvx-model-scope-tab"
+                    data-active={!isSpecView || undefined}
+                    aria-pressed={!isSpecView}
+                    onClick={() => goToView('root')}>
+                    {t("Chat")}
+                  </Button>
+                  <Button variant="plain" size="none" type="button"
+                    className="dvx-model-scope-tab"
+                    aria-label={t("Spec drafting")}
+                    title={t("Spec drafting · {p0}", { p0: specModelOverrideId === null ? t("Same as session") : getModelName(specModelOverrideId, modelCatalog) })}
+                    data-active={isSpecView || undefined}
+                    aria-pressed={isSpecView}
+                    disabled={disabled}
+                    onClick={() => goToView('spec')}>
+                    <span>{t("Spec")}</span>
+                    {!usesSessionModel ? <span className="dvx-model-scope-dot" aria-hidden="true" /> : null}
+                  </Button>
+                </div>
+              ) : null}
             </div>
+            {isSpecView ? (
+              <div className="dvx-model-spec-strip">
+                <span className="dvx-model-spec-strip-label">
+                  {usesSessionModel
+                    ? t("Following session model")
+                    : t("Custom Spec model: {p0}", { p0: getModelName(specModelOverrideId, modelCatalog) })}
+                </span>
+                <Button variant="plain" size="none" type="button"
+                  className="dvx-model-spec-link"
+                  aria-label={t("Use main model for Spec")}
+                  title={t(usesSessionModel ? "Spec follows main model" : "Use main model for Spec")}
+                  disabled={disabled || !confirmed || usesSessionModel}
+                  onClick={() => { if (!usesSessionModel) onUpdate({ field: 'specModeModelId', value: null }); }}>
+                  <Link2 className="size-3" aria-hidden="true" />
+                  <span>{t(usesSessionModel ? "Following" : "Follow session")}</span>
+                </Button>
+              </div>
+            ) : null}
             <div className={availableProviders.length >= 2 ? 'dvx-model-shell' : undefined}>
               {availableProviders.length >= 2 ? (
                 <div className="dvx-model-rail" role="toolbar" aria-label={t('Filter by provider')}>
@@ -175,12 +231,15 @@ export function ModelPopover({
                   </Button>
                   {availableProviders.map((provider) => {
                     const selectedProvider = activeProvider === provider;
+                    const label = provider === 'other' ? t('Other') : PROVIDER_LABELS[provider];
                     return (
                       <Button key={provider} variant="plain" size="none" type="button" className="dvx-model-rail-btn"
-                        aria-label={PROVIDER_LABELS[provider]} title={PROVIDER_LABELS[provider]}
+                        aria-label={label} title={label}
                         aria-pressed={selectedProvider} data-active={selectedProvider || undefined}
                         onClick={() => setProviderFilter(selectedProvider ? 'all' : provider)}>
-                        <ProviderMark provider={provider} size={15} />
+                        {provider === 'other'
+                          ? <LayoutGrid className="size-3.5" aria-hidden="true" />
+                          : <ProviderMark provider={provider} size={15} />}
                       </Button>
                     );
                   })}
@@ -253,38 +312,14 @@ export function ModelPopover({
                 </div>
               </ScrollArea>
             </div>
-            {selected !== undefined && selected.supportedReasoningEfforts.length > 0 && !selected.disabled ? (
-              <div className="dvx-model-effort-bar">
-                <span className="dvx-model-effort-label">{t("Reasoning")}</span>
-                <div className="dvx-model-effort-pills">
-                  {isSpecView ? (
-                    <Button variant="plain" size="none" type="button"
-                      className="dvx-model-effort-pill" data-active={scopedReasoning === undefined || undefined}
-                      aria-pressed={scopedReasoning === undefined} disabled={disabled}
-                      onClick={() => selectEffort(null)}>{t("Default")}</Button>
-                  ) : null}
-                  {selected.supportedReasoningEfforts.map((effort) => {
-                    const active = scopedReasoning === effort;
-                    const isDefault = effort === selected.defaultReasoningEffort;
-                    const effortLabel = t(formatReasoningLabel(effort));
-                    const ariaLabel = isDefault ? `${effortLabel}${t("(default)")}` : effortLabel;
-                    return (
-                      <Button key={effort} variant="plain" size="none" type="button"
-                        className="dvx-model-effort-pill"
-                        data-active={active || undefined}
-                        data-default={isDefault || undefined}
-                        aria-pressed={active}
-                        aria-label={ariaLabel}
-                        title={ariaLabel}
-                        disabled={disabled}
-                        onClick={() => selectEffort(effort)}>
-                        {effortLabel}
-                        {isDefault ? <span className="dvx-model-effort-default-dot" aria-hidden="true" /> : null}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
+            {effortSteps.length > 0 && selected !== undefined ? (
+              <FluxEffortSlider
+                steps={effortSteps}
+                value={isSpecView ? (scopedReasoning ?? null) : (scopedReasoning ?? selected.defaultReasoningEffort)}
+                detailLabel={selected.displayName}
+                disabled={disabled}
+                onSelect={selectEffort}
+              />
             ) : null}
           </div>
         </>
@@ -292,37 +327,6 @@ export function ModelPopover({
         <ModelCatalogStatus modelCatalog={modelCatalog} current={confirmed ?? null}
           disabled={refreshDisabled} onRefresh={onRefresh} />
       )}
-      {modelCatalog.status === 'ready' && settings !== undefined && !isSpecView && <div className="dvx-model-footer">
-        {modelCatalog.status === 'ready' && settings !== undefined && !isSpecView ? (
-            <Button variant="plain" size="none"
-              type="button"
-              className="dvx-model-spec-row"
-              aria-label={t("Spec drafting")}
-              title={t("Spec drafting · {p0}", { p0: specModelOverrideId === null ? t("Same as session") : getModelName(specModelOverrideId, modelCatalog) })}
-              disabled={disabled}
-              onClick={() => goToView('spec')}
-            >
-              <span className="dvx-model-spec-row-label">{t("Spec")}</span>
-              <span className="dvx-model-spec-row-right">
-                <span className="dvx-model-spec-row-value">
-                  {specModelOverrideId === null
-                    ? t("Session")
-                    : getModelName(specModelOverrideId, modelCatalog)}
-                </span>
-                <ChevronDownIcon />
-              </span>
-            </Button>
-          ) : null}
-        <Button variant="plain" size="icon-sm" aria-label={t('Use main model for Spec')}
-          className={`dvx-model-spec-link ${usesSessionModel ? 'text-[var(--link-ink)]' : 'text-muted-foreground'}`}
-          title={t(usesSessionModel ? 'Spec follows main model' : 'Use main model for Spec')}
-          disabled={disabled || !confirmed}
-          onClick={() => {
-            if (!usesSessionModel) onUpdate({ field: 'specModeModelId', value: null });
-          }}>
-          <Link2 aria-hidden="true" />
-        </Button>
-      </div>}
       {settings !== undefined ? <SettingsStatus settings={settings} /> : null}
       {disabled && settings?.status === 'ready' ? (
         <p className="dvx-popover-message" role="status">{t("Model settings can be changed after the current turn.")}</p>
@@ -433,20 +437,6 @@ function CheckIcon({ className }: { readonly className?: string }): React.JSX.El
         d="m3.75 8.5 3 3 5.5-6.5"
         stroke="currentColor"
         strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ChevronLeftIcon(): React.JSX.Element {
-  return (
-    <svg className="dvx-chevron-left" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="m9.5 4.5-3.5 3.5 3.5 3.5"
-        stroke="currentColor"
-        strokeWidth="1.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

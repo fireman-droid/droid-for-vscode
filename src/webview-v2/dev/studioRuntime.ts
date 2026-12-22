@@ -1,6 +1,10 @@
 import {
   BRIDGE_PROTOCOL_VERSION,
+  type ConfirmedSessionSettings,
+  type HostSnapshotMessage,
   type HostToWebviewMessage,
+  type ModelCatalogItem,
+  type SessionSummary,
   type WebviewToHostMessage,
 } from '../../shared/bridgeMessages';
 import { type ThemePreference } from '../../shared/protocol/shell';
@@ -86,6 +90,11 @@ export function createStudioRuntime(
   let config = initialConfig;
   let persistedState: unknown = {};
   let sequence = 0;
+  let lastSnapshot: HostSnapshotMessage | null = null;
+  let currentSessionId: string | null = null;
+  let currentSessions: SessionSummary[] = [];
+  let currentSettings: ConfirmedSessionSettings | null = null;
+  let currentCatalog: readonly ModelCatalogItem[] = [];
   const timers = new Set<number>();
 
   const clearScheduled = (): void => {
@@ -101,6 +110,19 @@ export function createStudioRuntime(
       window.dispatchEvent(new MessageEvent('message', { data: message }));
     });
     timers.add(timer);
+  };
+
+  const emitSessionsSnapshot = (): void => {
+    if (lastSnapshot === null) return;
+    lastSnapshot = {
+      ...lastSnapshot,
+      sequence: sequence++,
+      conversationId: currentSessionId,
+      sessionId: currentSessionId,
+      sessions: { status: 'ready', items: currentSessions },
+      ...(currentSettings !== null ? { settings: { status: 'ready', value: currentSettings } } : {}),
+    };
+    emit(lastSnapshot);
   };
 
   const emitTheme = (): void => {
@@ -122,6 +144,13 @@ export function createStudioRuntime(
     emitTheme();
     const scenario = getStudioScenario(config.scenario);
     for (const message of scenario.build(() => sequence++)) {
+      if (message.type === 'host.snapshot') {
+        lastSnapshot = message;
+        currentSessionId = message.sessionId;
+        currentSessions = [...message.sessions.items];
+        currentSettings = message.settings.value;
+        currentCatalog = message.modelCatalog.status === 'ready' ? message.modelCatalog.items : [];
+      }
       emit(message);
     }
   };
@@ -146,6 +175,60 @@ export function createStudioRuntime(
       }
       if (message.type === 'runtime.retry') {
         replay();
+        return;
+      }
+      if (message.type === 'session.setting.update' && currentSettings !== null && currentSessionId !== null) {
+        let next = { ...currentSettings, [message.field]: message.value } as ConfirmedSessionSettings;
+        if (message.field === 'modelId') {
+          const model = currentCatalog.find((item) => item.id === message.value);
+          if (model && model.supportedReasoningEfforts.length > 0 && !model.supportedReasoningEfforts.includes(next.reasoningEffort)) {
+            next = { ...next, reasoningEffort: model.defaultReasoningEffort };
+          }
+        }
+        currentSettings = next;
+        if (lastSnapshot !== null) {
+          lastSnapshot = { ...lastSnapshot, settings: { status: 'ready', value: next } };
+        }
+        emit({ type: 'session.settings', sessionId: currentSessionId, sequence: sequence++, settings: { status: 'ready', value: next } });
+        return;
+      }
+      if (message.type === 'session.favorite') {
+        currentSessions = currentSessions.map((item) => item.id === message.sessionId ? { ...item, isFavorite: message.favorite } : item);
+        emitSessionsSnapshot();
+        return;
+      }
+      if (message.type === 'session.rename') {
+        currentSessions = currentSessions.map((item) => item.id === message.sessionId ? { ...item, title: message.title } : item);
+        emitSessionsSnapshot();
+        return;
+      }
+      if (message.type === 'session.archive') {
+        currentSessions = currentSessions.filter((item) => item.id !== message.sessionId);
+        emitSessionsSnapshot();
+        return;
+      }
+      if (message.type === 'session.select') {
+        currentSessionId = message.sessionId;
+        currentSessions = currentSessions.map((item) => ({ ...item, active: item.id === message.sessionId }));
+        emitSessionsSnapshot();
+        return;
+      }
+      if (message.type === 'session.new') {
+        const nextId = `studio-session-${sequence + 1}`;
+        currentSessionId = nextId;
+        currentSessions = [
+          { id: nextId, title: 'New chat', messageCount: 0, modifiedTime: new Date().toISOString(), active: true, isFavorite: false },
+          ...currentSessions.map((item) => ({ ...item, active: false })),
+        ];
+        emitSessionsSnapshot();
+        return;
+      }
+      if (message.type === 'session.search') {
+        const normalized = message.query.trim().toLocaleLowerCase();
+        const hits = currentSessions
+          .filter((item) => item.title.toLocaleLowerCase().includes(normalized))
+          .map((item) => ({ id: item.id, title: item.title, modifiedTime: item.modifiedTime, snippet: `Matched "${message.query.trim()}" in preview session.` }));
+        emit({ type: 'session.searchResults', sequence: sequence++, search: { status: 'ready', query: message.query, items: hits } });
         return;
       }
       options.onPostMessage?.(message, emit);

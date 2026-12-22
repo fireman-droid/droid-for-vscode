@@ -14,7 +14,7 @@ import { SettingsPopover } from './composer/SettingsPopover';
 import { getContextLabel, getContextPercent, hasUsableContextRatio } from './composer/contextPresentation';
 import { MODE_OPTIONS, formatReasoningLabel, type SettingsView } from './composer/shared';
 import { ThemeContext, type ThemeContextValue } from '../shell/themeController';
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../ui/overlays';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../ui/overlays';
 import { Button } from '../ui/button';
 
 type Panel = 'settings' | 'context' | 'mode' | 'model' | 'limits';
@@ -49,13 +49,15 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
   const attachments = useAttachmentActions(port, state.sessionId, state.connection.status);
   const disabled = blocked || state.sessionId === null || state.connection.status !== 'connected';
   const settingsDisabled = disabled || state.interactions.length > 0 || state.settings.value === null || state.settings.status === 'updating';
-  const { shownMode, shownModelId, pickSetting } = useOptimisticSettingPick(state.settings, actions.handleSettingUpdate);
-  const confirmed = state.settings.value;
+  const { shownMode, shownModelId, effectiveSettings, pickSetting } = useOptimisticSettingPick(state.settings, actions.handleSettingUpdate);
+  const confirmed = effectiveSettings.value;
   const mode = missionActive ? 'mission' : shownMode;
   const modeLabel = t(MODE_OPTIONS.find((option) => option.value === mode)?.label ?? 'Mode');
   const override = confirmed?.interactionMode === 'spec' ? confirmed.specModeModelId : null;
   const model = getModelName(override ?? shownModelId, state.modelCatalog);
-  const effort = override !== null ? confirmed?.specModeReasoningEffort ?? undefined : confirmed?.reasoningEffort;
+  const effort = confirmed?.interactionMode === 'spec'
+    ? (confirmed.specModeReasoningEffort ?? confirmed.reasoningEffort)
+    : confirmed?.reasoningEffort;
   const percent = getContextPercent(state.context);
   const open = (next: Panel) => {
     setView('root'); setPanel(next);
@@ -80,63 +82,70 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
       else actions.handlePluginsRefresh();
     }
   }, [page, navigationId]);
-  const button = (kind: Panel, label: string, children: React.ReactNode, className = '') => {
+  const button = (kind: 'settings' | 'mode' | 'model', label: string, children: React.ReactNode, className = '') => {
     return <Popover open={panel === kind} onOpenChange={(value) => value ? open(kind) : close()}>
-      {!editorOwner && kind === 'context' ? <PopoverAnchor virtualRef={composer} /> : null}
+      {!editorOwner && kind === 'model' ? <PopoverAnchor virtualRef={composer} /> : null}
       <PopoverTrigger asChild><Button variant="ghost" size="sm"
         aria-label={label} title={label} disabled={disabled || ((kind === 'mode' || kind === 'model') && confirmed === null)}
         className={`h-6 min-w-0 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent data-[state=open]:text-foreground ${className}`}>
         {children}
       </Button></PopoverTrigger>
       <PopoverContent side="top"
-        align={!editorOwner && kind === 'context' ? 'center' : (kind === 'model' || kind === 'context' || (kind === 'mode' && editorOwner) ? 'end' : 'start')}
+        align={!editorOwner && kind === 'model' ? 'center' : (kind === 'model' || (kind === 'mode' && editorOwner) ? 'end' : 'start')}
         sideOffset={editorOwner ? 12 : 16}
         className={`v2-composer-panel overflow-y-auto rounded-[16px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))] ${
           kind === 'mode' ? 'w-max min-w-[164px]'
-          : kind === 'model' ? 'w-[356px] max-w-[calc(100vw-24px)]'
-          : kind === 'context' ? 'w-[min(452px,calc(100vw-24px))]'
-          : 'w-[316px] max-w-[calc(100vw-24px)]'
+          : kind === 'model' ? 'w-[min(372px,calc(100vw-24px))]'
+          : 'w-[min(324px,calc(100vw-24px))]'
         }`}
         data-editor-popup-owner={editorOwner}>
-        {kind === 'settings' ? <SettingsPopover id={`${id}-settings`} view={view} settings={state.settings} skills={state.skills} mcp={state.mcp} plugins={state.plugins} showModeControl={false}
+        {kind === 'settings' ? <SettingsPopover id={`${id}-settings`} view={view} settings={effectiveSettings} skills={state.skills} mcp={state.mcp} plugins={state.plugins} showModeControl={false}
           disabled={settingsDisabled} attachDisabled={disabled || state.interactions.length > 0} onViewChange={setView} onUpdate={pickSetting}
           onSkillsRefresh={actions.handleSkillsRefresh} onSkillToggle={actions.handleSkillToggle}
           onMcpRefresh={actions.handleMcpRefresh} onMcpServerToggle={actions.handleMcpServerToggle} onMcpServerAdd={actions.handleMcpServerAdd}
           onMcpServerRemove={actions.handleMcpServerRemove} mcpAuth={state.mcpAuth} onMcpServerAuthenticate={actions.handleMcpServerAuthenticate}
           onPluginsRefresh={actions.handlePluginsRefresh} onNewSession={onNewSession}
           onAttach={(source) => { close(); ({ files: attachments.handleAttachFiles, editor: attachments.handleAttachEditor, selection: attachments.handleAttachSelection, problems: attachments.handleAttachProblems, 'git-changes': attachments.handleAttachGitChanges })[source](); }} /> : null}
-        {kind === 'context' ? <ContextPopover id={`${id}-context`} context={state.context} tokenUsage={state.tokenUsage}
-          disabled={disabled || state.context.status === 'loading'} compactPending={compactPending ?? false}
-          onRefresh={actions.handleContextRefresh} onCompact={onCompact} onClose={close} /> : null}
-        {kind === 'mode' ? <ModePopover id={`${id}-mode`} settings={state.settings} shownMode={mode ?? 'auto'} disabled={settingsDisabled} allowMission={onMissionOpen !== undefined}
+        {kind === 'mode' ? <ModePopover id={`${id}-mode`} settings={effectiveSettings} shownMode={mode ?? 'auto'} disabled={settingsDisabled} allowMission={onMissionOpen !== undefined}
           onSelect={(value) => { close(); if (value === 'mission') onMissionOpen?.(); else if (value !== confirmed?.interactionMode) pickSetting({ field: 'interactionMode', value }); }} /> : null}
-        {kind === 'model' ? <ModelPopover id={`${id}-model`} settings={state.settings} modelCatalog={state.modelCatalog} disabled={settingsDisabled}
+        {kind === 'model' ? <ModelPopover id={`${id}-model`} settings={effectiveSettings} modelCatalog={state.modelCatalog} disabled={settingsDisabled}
           refreshDisabled={disabled} onRefresh={actions.handleModelCatalogRefresh}
-          onUpdate={(update) => { pickSetting(update); close(); }} onManageModels={close} onOpenModels={() => port.postMessage({ type: 'models.open' })} /> : null}
+          onUpdate={(update) => { pickSetting(update); if (update.field === 'modelId') close(); }} onManageModels={close} onOpenModels={() => port.postMessage({ type: 'models.open' })} /> : null}
       </PopoverContent>
     </Popover>;
   };
   return <ThemeContext.Provider value={theme}><div ref={frame} className={editorOwner ? 'flex min-w-0 flex-1 items-center gap-1' : 'v2-composer-input-row'}>
-    {/* `/limits` shares the Context Usage panel form and anchor: it reads as
-        the same surface above the Composer, not a separate dialog. */}
-    {editorOwner ? null : <Popover open={panel === 'limits'} onOpenChange={(value) => value ? open('limits') : close()}>
-      <PopoverAnchor virtualRef={composer} />
-      <PopoverContent side="top" align="center" sideOffset={16}
-        className="v2-composer-panel w-[min(452px,calc(100vw-24px))] overflow-y-auto rounded-[16px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))]">
+    {/* `/limits` shares the centered Context Usage dialog form */}
+    {editorOwner ? null : <Dialog open={panel === 'limits'} onOpenChange={(value) => value ? open('limits') : close()}>
+      <DialogContent centered hideClose overlayClassName="bg-black/20 backdrop-blur-[3px]" className="v2-composer-panel" aria-describedby={undefined}>
+        <DialogTitle className="sr-only">{t('Usage Limits')}</DialogTitle>
         <LimitsPopover id={`${id}-limits`} account={state.account}
-          disabled={state.account?.status === 'loading'} onRefresh={actions.handleLimitsRefresh} onClose={close} />
-      </PopoverContent>
-    </Popover>}
+          disabled={state.account?.status === 'loading'} onRefresh={actions.handleLimitsRefresh} onClose={close} embedded />
+      </DialogContent>
+    </Dialog>}
     {!editorOwner ? button('settings', t('Session controls'), <Plus />, 'v2-composer-add w-6 shrink-0 p-0') : null}
     {input}
     {button('mode', t('Mode: {mode}', { mode: modeLabel }), <><span>{modeLabel}</span><ChevronDown className="dvx-select-icon size-3" aria-hidden="true" /></>, editorOwner ? 'ml-auto shrink-0' : 'v2-composer-mode shrink-0')}
     <div className={editorOwner ? 'contents' : 'v2-composer-actions'}>
-    {!editorOwner ? button('context', getContextLabel(state.context, t),
-      <svg className="block" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" opacity=".25" />
-        {state.context.value && hasUsableContextRatio(state.context.value) ? <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2"
-          pathLength="100" strokeDasharray={`${percent} 100`} transform="rotate(-90 12 12)" /> : null}
-      </svg>, 'v2-composer-context w-[22px] shrink-0 p-0 [&_svg]:size-[18px]') : null}
+    {!editorOwner ? <Dialog open={panel === 'context'} onOpenChange={(value) => value ? open('context') : close()}>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm"
+          aria-label={getContextLabel(state.context, t)} title={getContextLabel(state.context, t)} disabled={disabled}
+          className="h-6 min-w-0 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent data-[state=open]:text-foreground v2-composer-context w-[22px] shrink-0 p-0 [&_svg]:size-[18px]">
+          <svg className="block" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" opacity=".25" />
+            {state.context.value && hasUsableContextRatio(state.context.value) ? <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2"
+              pathLength="100" strokeDasharray={`${percent} 100`} transform="rotate(-90 12 12)" /> : null}
+          </svg>
+        </Button>
+      </DialogTrigger>
+      <DialogContent centered hideClose overlayClassName="bg-black/20 backdrop-blur-[3px]" className="v2-composer-panel" aria-describedby={undefined}>
+        <DialogTitle className="sr-only">{t('Context Usage')}</DialogTitle>
+        <ContextPopover id={`${id}-context`} context={state.context} tokenUsage={state.tokenUsage}
+          disabled={disabled || state.context.status === 'loading'} compactPending={compactPending ?? false}
+          onRefresh={actions.handleContextRefresh} onCompact={onCompact} onClose={close} embedded />
+      </DialogContent>
+    </Dialog> : null}
     {button('model', t('Model: {model}', { model: `${model}${effort ? `, ${t(formatReasoningLabel(effort))}` : ''}${override ? `, ${t('Spec drafting')}` : ''}` }),
       <><span className="truncate">{model}{effort ? <span> {t(formatReasoningLabel(effort))}</span> : null}{override ? ' spec' : ''}</span><ChevronDown className="dvx-select-icon size-3 shrink-0" aria-hidden="true" /></>, editorOwner ? 'max-w-[56%]' : 'v2-composer-model shrink')}
     {action}

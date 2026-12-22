@@ -22,20 +22,22 @@ export function LimitsPopover({
   disabled,
   onRefresh,
   onClose,
+  embedded = false,
 }: {
   readonly id: string;
   readonly account: FactoryAccountState | null;
   readonly disabled: boolean;
   readonly onRefresh: () => void;
   readonly onClose?: () => void;
+  readonly embedded?: boolean;
 }): React.JSX.Element {
   const { t } = useI18n();
   const [pool, setPool] = useState<PoolKind>('standard');
   const loading = account === null || account.status === 'loading';
   const readyLimits = account !== null && account.status === 'ready' ? account.limits : null;
   return (
-    <div id={id} className="dvx-composer-popover dvx-limits-popover" role="dialog"
-      aria-label={t('Usage Limits')} aria-busy={loading}>
+    <div id={id} className="dvx-composer-popover dvx-limits-popover" role={embedded ? undefined : 'dialog'}
+      aria-label={embedded ? undefined : t('Usage Limits')} aria-busy={loading}>
       <div className="dvx-context-head">
         <span className="dvx-context-head-title">{t('Usage Limits')}</span>
         <div className="dvx-context-head-actions">

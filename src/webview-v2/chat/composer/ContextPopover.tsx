@@ -7,7 +7,7 @@ import { useI18n } from '@droidvisx/chat-ui/i18n';
 // Remaining/Source stat pair and two-scope table retired; per-turn
 // detail lives on in each legend row's hover title.
 
-import { LoaderCircle } from 'lucide-react';
+import { LoaderCircle, Minimize2 } from 'lucide-react';
 import { type SessionContextState } from '../../../shared/protocol/settings';
 import { Button } from '../../ui/button';
 import type {
@@ -44,6 +44,7 @@ export function ContextPopover({
   onRefresh,
   onCompact,
   onClose,
+  embedded = false,
 }: {
   readonly id: string;
   readonly context: SessionContextState;
@@ -54,14 +55,15 @@ export function ContextPopover({
   readonly onCompact?: () => void;
   /** Cursor's top-right ×; omitted hosts fall back to Esc/outside. */
   readonly onClose?: () => void;
+  readonly embedded?: boolean;
 }): React.JSX.Element {
   const { t } = useI18n();
   return (
     <div
       id={id}
       className="dvx-composer-popover dvx-context-popover"
-      role="dialog"
-      aria-label={t("Context usage")}
+      role={embedded ? undefined : 'dialog'}
+      aria-label={embedded ? undefined : t("Context usage")}
       aria-busy={context.status === 'loading'}
     >
       <div className="dvx-context-head">
@@ -127,7 +129,10 @@ export function ContextPopover({
                 <>
                   <LoaderCircle className="dvx-compact-spinner size-3.5 shrink-0" aria-hidden="true" />{t("Compacting…")}</>
               ) : (
-                t("Compact conversation")
+                <>
+                  <Minimize2 className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t("Compact conversation")}</span>
+                </>
               )}
             </Button>
           ) : null}

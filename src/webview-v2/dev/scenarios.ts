@@ -67,6 +67,14 @@ function baseSnapshot(
           isFavorite: true,
         },
         {
+          id: 'studio-glass',
+          title: 'Refine glass popovers & reasoning bar',
+          messageCount: 9,
+          modifiedTime: '2026-08-23T11:42:00.000Z',
+          active: false,
+          isFavorite: false,
+        },
+        {
           id: 'studio-reference',
           title: 'Previous design review',
           messageCount: 18,
@@ -120,8 +128,8 @@ function baseSnapshot(
         {
           id: MODEL_ID,
           displayName: 'GPT-5.6',
-          supportedReasoningEfforts: ['low', 'medium', 'high'],
-          defaultReasoningEffort: 'low', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
+          supportedReasoningEfforts: ['low', 'medium', 'high', 'xhigh'],
+          defaultReasoningEffort: 'medium', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
           tokenMultiplier: 1.3,
         },
         {
@@ -137,6 +145,13 @@ function baseSnapshot(
           supportedReasoningEfforts: ['low', 'medium', 'high'],
           defaultReasoningEffort: 'medium', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
           tokenMultiplier: 0.5,
+        },
+        {
+          id: 'factory/grok-4',
+          displayName: 'Grok 4',
+          supportedReasoningEfforts: ['low', 'medium', 'high'],
+          defaultReasoningEffort: 'medium', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
+          tokenMultiplier: 1,
         },
         {
           id: 'factory/kimi-k2-5',

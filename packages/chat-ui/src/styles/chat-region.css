@@ -62,9 +62,9 @@
   .v2-composer-panels {
     min-height: 0; max-height: min(240px, 30vh); overflow-y: auto; overscroll-behavior-y: contain;
     margin-inline: 18px; border: 1px solid var(--glass-edge, var(--chat-edge)); border-bottom: 0; border-radius: 12px 12px 0 0;
-    background: var(--glass-surface, var(--overlay-surface));
-    backdrop-filter: var(--glass-filter, blur(24px) saturate(165%));
-    -webkit-backdrop-filter: var(--glass-filter, blur(24px) saturate(165%));
+    background: var(--glass-sheen, none), var(--glass-surface, var(--overlay-surface));
+    backdrop-filter: var(--glass-filter, blur(28px) saturate(185%));
+    -webkit-backdrop-filter: var(--glass-filter, blur(28px) saturate(185%));
   }
   .v2-composer-panels:has(> .dvx-subagent-sheet) {
     display: flex; flex-direction: column; max-height: min(560px, 68vh); overflow: hidden;
@@ -101,15 +101,15 @@
     min-width: 0;
     border: 0;
     border-radius: 16px;
-    background: var(--chat-composer-surface, var(--composer-surface));
-    backdrop-filter: var(--composer-filter, blur(24px) saturate(165%));
-    -webkit-backdrop-filter: var(--composer-filter, blur(24px) saturate(165%));
+    background: var(--glass-sheen, none), var(--chat-composer-surface, var(--composer-surface));
+    backdrop-filter: var(--composer-filter, blur(26px) saturate(185%));
+    -webkit-backdrop-filter: var(--composer-filter, blur(26px) saturate(185%));
     box-shadow: var(--composer-shadow);
     transition: box-shadow var(--motion-fast) var(--motion-ease);
   }
   .v2-chat-composer:hover { box-shadow: 0 0 0 1px var(--control-border-hover), var(--composer-shadow); }
   .v2-chat-composer:focus-within {
-    box-shadow: 0 0 0 1px var(--control-border-focus), 0 0 0 3px color-mix(in srgb, var(--accent, var(--focus)) 14%, transparent), var(--composer-shadow);
+    box-shadow: 0 0 0 1px var(--control-border-focus), 0 6px 20px -8px color-mix(in srgb, var(--accent, var(--focus)) 18%, transparent), var(--composer-shadow);
   }
   .v2-composer-input-row {
     display: flex;

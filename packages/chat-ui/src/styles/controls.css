@@ -52,9 +52,9 @@
   }
   .dvx-tab { border-radius: var(--control-radius) var(--control-radius) 0 0; }
   .dvx-overlay-surface {
-    background: var(--overlay-surface);
-    backdrop-filter: var(--glass-blur, blur(28px) saturate(185%));
-    -webkit-backdrop-filter: var(--glass-blur, blur(28px) saturate(185%));
+    background: var(--glass-sheen, none), var(--overlay-surface);
+    backdrop-filter: var(--glass-blur, blur(30px) saturate(190%));
+    -webkit-backdrop-filter: var(--glass-blur, blur(30px) saturate(190%));
     border: 0;
     box-shadow: var(--shadow-popover, var(--overlay-shadow));
   }

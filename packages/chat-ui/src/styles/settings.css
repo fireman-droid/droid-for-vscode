@@ -7,7 +7,7 @@
   }
   .dvx-settings-section + .dvx-settings-section { margin-top: 28px; }
   .dvx-settings-title { margin: 0 0 10px 4px; color: var(--muted-ink); font-size: 12px; font-weight: 500; line-height: 20px; }
-  .dvx-settings-group { padding-inline: var(--settings-inset); border: 1px solid var(--settings-border); border-radius: var(--settings-radius); background: var(--card-surface, var(--surface)); box-shadow: var(--card-shadow); }
+  .dvx-settings-group { padding-inline: var(--settings-inset); border: 1px solid var(--settings-border); border-radius: var(--settings-radius); background: var(--card-surface, var(--surface)); box-shadow: var(--card-shadow), inset 0 1px 0 light-dark(rgb(255 255 255 / 72%), rgb(255 255 255 / 5%)); }
   .dvx-settings-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 56px; padding-block: 14px; }
   .dvx-settings-row + .dvx-settings-row { border-top: 1px solid var(--settings-divider, var(--panel-edge)); }
   .dvx-settings-label { flex: 1 1 0%; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }
