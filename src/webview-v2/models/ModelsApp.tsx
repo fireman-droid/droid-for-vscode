@@ -72,7 +72,7 @@ export function ModelsPage({ transport }: { readonly transport: ModelsTransport 
           </SelectContent></Select>
         </ListToolbar>
         {!snapshot.canApply && snapshot.applyMessage && <p data-ui-notice="" id="models-apply-status" className="management-caption">{snapshot.applyMessage === 'Connect a chat before selecting a model here.' ? t("连接聊天后可切换当前模型。") : t("当前聊天暂时不能切换模型；仍可管理渠道和模型配置。")}</p>}
-        <div className="models-connection-list">
+        <div className={connections.length ? 'models-connection-list management-list-card' : 'models-connection-list'}>
         {connections.map(c => {
           const models = snapshot.models.filter(m => m.connectionId === c.id);
           return <Button key={c.id} variant="plain" size="none" className="models-connection-row"

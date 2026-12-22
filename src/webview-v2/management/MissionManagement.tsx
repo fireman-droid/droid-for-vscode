@@ -2,7 +2,7 @@ import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useEffect, useState } from 'react';
 import { Plus, RefreshCw } from 'lucide-react';
 import type { MissionControlCatalogFilter, MissionControlCatalogRow } from '../../shared/protocol/missionControlPanelProtocol';
-import { formatLifecycle, matchesFilter } from '../mission/catalogPresentation';
+import { formatLifecycle, lifecycleTone, matchesFilter } from '../mission/catalogPresentation';
 import { Button } from '../ui/button';
 import { Progress } from '../ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/selection';
@@ -15,6 +15,8 @@ import { ListToolbar } from '@droidvisx/chat-ui/ui/list-toolbar';
 import { Pagination } from '@droidvisx/chat-ui/ui/pagination';
 
 const createdTime = new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+
+const toneMap = { active: 'running', attention: 'paused', paused: 'paused', done: 'completed', muted: 'idle' } as const;
 
 export function MissionManagement({ state, active }: { state: ManagementState; active: boolean }) {
   const { t } = useI18n();
@@ -46,7 +48,7 @@ export function MissionManagement({ state, active }: { state: ManagementState; a
     <Button variant="outline" size="sm" disabled={state.busy} onClick={() => void state.run({ kind: 'missions.new' })}><Plus />{t("新建任务")}</Button>
   </div>}</header>
     <Tabs value={section} onValueChange={value => { setSection(value); state.setNotice(null); }} className="management-page-tabs">
-      <TabsList animatedIndicator aria-label={t("Missions 页面")}><TabsTrigger value="history">{t("任务列表")}</TabsTrigger><TabsTrigger value="defaults">{t("默认设置")}</TabsTrigger></TabsList>
+      <TabsList animatedIndicator indicatorVariant="surface" aria-label={t("Missions 页面")}><TabsTrigger value="history">{t("任务列表")}</TabsTrigger><TabsTrigger value="defaults">{t("默认设置")}</TabsTrigger></TabsList>
       <TabsContent value="defaults" forceMount hidden={section !== 'defaults'}><DefaultsSettings state={state} scope="missions" active={active && section === 'defaults'} /></TabsContent>
       <TabsContent value="history" forceMount hidden={section !== 'history'}>
     <ListToolbar label={t('搜索任务')} placeholder={t('搜索标题或仓库')} value={query} onChange={value => { setQuery(value); setPage(0); }}>
@@ -54,6 +56,7 @@ export function MissionManagement({ state, active }: { state: ManagementState; a
     </ListToolbar>
     {error && <p role="alert" className="management-caption text-destructive">{t(error)}</p>}
     {pending && <p role="status" className="sr-only">{t("正在读取任务…")}</p>}
+    <div className="management-list-card">
     <ScrollArea className="management-mission-scroll" orientation="horizontal" nonce={document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce} role="region" aria-label={t("任务列表")}>
       <table className="management-mission-table" aria-busy={pending}>
         <colgroup><col className="management-mission-title-col" /><col className="management-mission-repository-col" /><col className="management-mission-computer-col" /><col className="management-mission-progress-col" /><col className="management-mission-created-col" /></colgroup>
@@ -61,11 +64,13 @@ export function MissionManagement({ state, active }: { state: ManagementState; a
         <tbody>{!loaded && <MissionListLoading />}{pageRows.map(row => <tr key={row.catalogId}>
           <td><Button variant="plain" size="none" className="management-mission-title" title={row.title} disabled={state.busy}
             onClick={() => void state.run({ kind: 'missions.open', id: row.catalogId })}>{row.title}</Button>
-            <small className="management-mission-status">{t(formatLifecycle(row.lifecycle))}</small></td>
+            <div className="mt-1"><span data-ui-notice="" className="management-status-pill" data-tone={toneMap[lifecycleTone(row.lifecycle)]}>{t(formatLifecycle(row.lifecycle))}</span></div></td>
           <td><span className="management-mission-label" title={row.workspaceLabel}>{row.workspaceLabel}</span></td>
           <td><span className="management-mission-label" title={row.computerLabel}>{row.computerLabel}</span></td>
           <td>{row.progress ? <div className="management-mission-progress">
-            <Progress value={row.progress.completed} max={Math.max(1, row.progress.total)} aria-label={t("{p0}的进度", { p0: row.title })}
+            <Progress value={row.progress.completed} max={Math.max(1, row.progress.total)}
+              data-complete={row.progress.total > 0 && row.progress.completed >= row.progress.total ? 'true' : undefined}
+              aria-label={t("{p0}的进度", { p0: row.title })}
               aria-valuetext={row.progress.total === 0 ? '尚未生成任务计划' : `已完成 ${row.progress.completed} 项，共 ${row.progress.total} 项`} />
             <span>{row.progress.completed}/{row.progress.total}</span>
           </div> : <span className="management-mission-unknown" aria-label={t("暂无进度")}>—</span>}</td>
@@ -74,6 +79,7 @@ export function MissionManagement({ state, active }: { state: ManagementState; a
         </tr>)}</tbody>
       </table>
     </ScrollArea>
+    </div>
     {!pending && !error && visible.length === 0 && <p data-ui-notice="" className="management-empty">{t("没有匹配的任务")}</p>}
     {loaded && visible.length > 0 && <Pagination label={t('任务分页')} page={currentPage} pageSize={pageSize} count={visible.length} complete
       loading={loading} disabled={state.busy || pending} onPage={setPage} onPageSize={size => { setPageSize(size); setPage(0); }} />}

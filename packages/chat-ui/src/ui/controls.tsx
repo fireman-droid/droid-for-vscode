@@ -38,7 +38,7 @@ export function Slider({ className, 'aria-label': label, ...props }: ComponentPr
 }
 
 export function Switch({ className, ...props }: ComponentProps<typeof SwitchPrimitive.Root>) {
-  return <SwitchPrimitive.Root className={cn('dvx-control dvx-choice inline-flex h-[17px] w-[29px] shrink-0 items-center rounded-full border bg-muted px-0.5 disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary', className)} {...props}>
-    <SwitchPrimitive.Thumb className="dvx-switch-thumb block size-[11px] rounded-full bg-muted-foreground shadow-sm data-[state=checked]:translate-x-3 data-[state=checked]:bg-primary-foreground" />
+  return <SwitchPrimitive.Root className={cn('dvx-control dvx-choice inline-flex h-[18px] w-[32px] shrink-0 items-center rounded-full border-0 bg-[var(--fill-3)] p-[2px] disabled:opacity-50 data-[state=checked]:bg-[var(--accent)]', className)} {...props}>
+    <SwitchPrimitive.Thumb className="dvx-switch-thumb block size-[14px] rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/28%)] data-[state=checked]:translate-x-[14px]" />
   </SwitchPrimitive.Root>;
 }

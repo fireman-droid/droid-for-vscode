@@ -116,7 +116,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay
         data-webview-overlay=""
         data-slot="dialog-overlay"
-        className={cn('v2-dialog-overlay fixed inset-0 z-40 bg-black/32 backdrop-blur-[6px]', overlayClassName)}
+        className={cn('v2-dialog-overlay fixed inset-0 z-40 bg-transparent', overlayClassName)}
       />
       <DialogPrimitive.Content
         data-webview-overlay=""

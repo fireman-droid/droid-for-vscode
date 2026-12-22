@@ -10,7 +10,7 @@ export function ListToolbar({ label, placeholder, value, onChange, children, cla
 }) {
   return <div className={cn('dvx-list-toolbar', className)}>
     <div className="dvx-list-search"><Search aria-hidden="true" />
-      <Input type="search" aria-label={label} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)} />
+      <Input className="h-[30px] rounded-[8px] border-0 bg-[var(--fill-1)] pl-[30px] text-xs hover:bg-[var(--fill-2)] focus:bg-[var(--fill-2)] focus-visible:outline-none" type="search" aria-label={label} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)} />
     </div>
     {children && <div className="dvx-list-filters">{children}</div>}
   </div>;

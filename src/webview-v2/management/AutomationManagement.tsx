@@ -14,6 +14,14 @@ import { AutomationDetail, AutomationScheduleSummary } from './AutomationDetail'
 import { AutomationActions } from './AutomationActions';
 import { MissionListLoading as AutomationListLoading } from './ManagementListLoading';
 
+function statusTone(row: ManagedAutomation): 'active' | 'running' | 'paused' | 'failed' | 'idle' {
+  if (!row.valid) return 'failed';
+  if (row.status === 'running') return 'running';
+  if (row.status === 'active') return 'active';
+  if (row.status === 'paused') return 'paused';
+  return 'idle';
+}
+
 export function AutomationManagement({ state, active }: { state: ManagementState; active: boolean }) {
   const { t, locale } = useI18n();
   const [rows, setRows] = useState<readonly ManagedAutomation[]>([]);
@@ -76,12 +84,13 @@ export function AutomationManagement({ state, active }: { state: ManagementState
             onClick={() => void load()}><RefreshCw className={loading ? 'animate-spin motion-reduce:animate-none' : undefined} /></Button>
           <Button variant="outline" size="sm" disabled={disabled || !available} onClick={() => setEditor({ row: null })}><Plus />{t('New automation')}</Button>
         </div></header>
-        <p data-ui-notice="" className="management-caption">{t('Local schedules need this computer awake, online, and running Droid. Closing this page does not pause them.')}</p>
+        <p data-ui-notice="" className="management-info-strip">{t('Local schedules need this computer awake, online, and running Droid. Closing this page does not pause them.')}</p>
         <ListToolbar label={t('Search automations')} placeholder={t('Search name or description')} value={query} onChange={value => { setQuery(value); setPage(0); }}>
           <ManagementChoice label={t('Automation status')} value={filter} onChange={value => { setFilter(value); setPage(0); }}
             options={[['all', t('All')], ['active', t('Enabled')], ['paused', t('Paused')]]} />
         </ListToolbar>
         {loading && <p role="status" data-ui-notice="" className="sr-only">{t('Loading automations…')}</p>}
+        <div className="management-list-card">
         <ScrollArea orientation="horizontal" nonce={document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce}>
           <table className="management-mission-table management-automation-table" aria-busy={loading}>
             <colgroup><col className="management-automation-name-col" /><col className="management-automation-status-col" /><col className="management-automation-schedule-col" /><col className="management-automation-next-col" /><col className="management-automation-actions-col" /></colgroup>
@@ -89,7 +98,7 @@ export function AutomationManagement({ state, active }: { state: ManagementState
             <tbody>{!loaded && loading && <AutomationListLoading />}{visible.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(row => <tr key={row.id}>
               <td><Button variant="plain" size="none" className="management-mission-title" disabled={disabled} onClick={() => open(row.id)}>{row.name}</Button>
                 <small data-ui-notice="">{t(row.targetSessionId ? 'Deliver to a fixed session' : 'New session for each run')}</small></td>
-              <td data-ui-notice="">{t(row.valid ? row.status : 'Invalid configuration')}
+              <td data-ui-notice=""><span className="management-status-pill" data-tone={statusTone(row)}>{t(row.valid ? row.status : 'Invalid configuration')}</span>
                 {row.blockedReason ? <small>{t('Configuration needs review')}</small> : row.lastRunStatus && <small>{t('Latest run')}: {t(row.lastRunStatus)}</small>}
                 {!row.editable && <small>{t('Managed elsewhere')}</small>}</td>
               <td><AutomationScheduleSummary schedule={row.schedule} /></td>
@@ -99,6 +108,7 @@ export function AutomationManagement({ state, active }: { state: ManagementState
             </tr>)}</tbody>
           </table>
         </ScrollArea>
+        </div>
         {loaded && !visible.length && !error && <p data-ui-notice="" className="management-empty">{t(rows.length ? 'No matching automations' : 'No local automations yet')}</p>}
         {loaded && visible.length > 0 && <Pagination label={t('Automation pages')} page={currentPage} pageSize={pageSize} count={visible.length} complete
           loading={loading} disabled={disabled} onPage={setPage} onPageSize={size => { setPageSize(size); setPage(0); }} />}

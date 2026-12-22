@@ -79,7 +79,7 @@
   .models-check-label:has(:disabled) { cursor: default; }
   .models-advanced-trigger { border-radius: var(--control-radius); background: transparent; }
   .models-advanced-trigger:hover:not(:disabled), .models-advanced-trigger[data-state='open'] { color: var(--ink); }
-  .models-form-actions { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 20px -20px 0; padding: 12px 20px; border-top: 1px solid var(--panel-edge); background: var(--overlay-surface); }
+  .models-form-actions { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 20px -20px 0; padding: 12px 20px; border-top: 1px solid var(--glass-inner-edge, var(--panel-edge)); background: var(--glass-sheen, none), var(--overlay-surface); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
   .models-form-actions > button { min-height: 34px; padding-inline: 12px; }
   .models-form-intro h3 { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
   .models-form > fieldset > .models-form-intro { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--muted-ink); font-size: 12px; line-height: 1.6; }

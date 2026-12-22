@@ -91,7 +91,7 @@ export function SessionManagement({ state, active }: { state: ManagementState; a
   return <section aria-label={t("会话管理")}>
     <header className="management-heading"><h1>{t("会话")}</h1>{section === 'history' && <Button variant="plain" size="icon-sm" aria-label={t("刷新会话")} disabled={disabled} onClick={() => void load()}><RefreshCw className={pending ? 'animate-spin motion-reduce:animate-none' : undefined} /></Button>}</header>
     <Tabs value={section} onValueChange={value => { setSection(value); state.setNotice(null); }} className="management-page-tabs">
-      <TabsList animatedIndicator aria-label={t("会话页面")}><TabsTrigger value="history">{t("历史记录")}</TabsTrigger><TabsTrigger value="defaults">{t("默认设置")}</TabsTrigger></TabsList>
+      <TabsList animatedIndicator indicatorVariant="surface" aria-label={t("会话页面")}><TabsTrigger value="history">{t("历史记录")}</TabsTrigger><TabsTrigger value="defaults">{t("默认设置")}</TabsTrigger></TabsList>
       <TabsContent value="defaults" forceMount hidden={section !== 'defaults'}><DefaultsSettings state={state} scope="sessions" active={active && section === 'defaults'} /></TabsContent>
       <TabsContent value="history" forceMount hidden={section !== 'history'}>
     <ListToolbar label={t('筛选会话')} placeholder={t('搜索标题或文件夹')} value={query} onChange={value => changeFilter(() => setQuery(value))}>
@@ -105,6 +105,7 @@ export function SessionManagement({ state, active }: { state: ManagementState; a
     {state.settings && !state.settings.sessionManagementAvailable ? <p data-ui-notice="" className="management-empty">{t("会话管理需要 daemon 运行模式。")}</p> : <>
       {error && <p role="alert" className="management-caption text-destructive">{t(error)}</p>}
       {pending && <p role="status" className="sr-only">{t("正在读取会话")}</p>}
+      <div className="management-list-card">
       <div className="management-session-table" aria-busy={pending}>
         <div className="management-session-head"><span>{t("标题")}</span><span>{t("消息数")}</span><span>{t("更新时间")}</span><span /></div>
         {!loaded && pending && <SessionListLoading />}
@@ -113,7 +114,7 @@ export function SessionManagement({ state, active }: { state: ManagementState; a
             title={row.kind === 'exec' ? t("查看执行记录") : row.archived ? t("恢复归档后可继续对话") : t("在主聊天中打开")}
             onClick={() => act({ kind: row.kind === 'chat' ? 'session.resume' : 'session.view', id: row.id })} disabled={disabled}>
             <span><span className="management-session-name">{row.title}</span>{row.favorite && <Star aria-label={t("已收藏")} />}</span>
-            <small title={row.cwd}>{row.cwd.split(/[\\/]/).filter(Boolean).at(-1) || row.cwd}{row.kind === 'exec' ? ' · Exec' : row.active ? t("· 当前聊天") : ''}</small>
+            <small title={row.cwd}><span>{row.cwd.split(/[\\/]/).filter(Boolean).at(-1) || row.cwd}</span>{row.kind === 'exec' ? <span className="management-badge-pill">Exec</span> : row.active ? <span className="management-badge-pill">{t("Current chat")}</span> : null}</small>
           </Button>
           <span className="management-count">{row.messageCount}</span><time dateTime={row.modifiedTime} title={new Date(row.modifiedTime).toLocaleString(locale)}>{updatedLabel(row.modifiedTime, locale)}</time>
           <DropdownMenu><DropdownMenuTrigger asChild><Button variant="plain" size="icon-sm" aria-label={t("{p0}的操作", { p0: row.title })} disabled={disabled}><MoreHorizontal /></Button></DropdownMenuTrigger>
@@ -131,6 +132,7 @@ export function SessionManagement({ state, active }: { state: ManagementState; a
             </DropdownMenuContent>
           </DropdownMenu>
         </div>)}
+      </div>
       </div>
       {loaded && !loading && visible.length === 0 && !error && <p data-ui-notice="" className="management-empty">{t("没有匹配的会话")}</p>}
       {loaded && (visible.length > 0 || cursor !== null) && <Pagination label={t('会话分页')} page={currentPage} pageSize={pageSize} count={visible.length}

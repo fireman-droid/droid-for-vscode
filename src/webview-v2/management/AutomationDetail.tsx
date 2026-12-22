@@ -38,7 +38,7 @@ export function AutomationDetail({ row, state, active, loading, tab, onTab, onBa
     {!row.valid && <p data-ui-notice="" role="alert" className="mb-4 text-destructive">{t('Invalid configuration')}</p>}
     {!row.editable && <p data-ui-notice="" className="mb-4 management-caption">{t('This automation is managed elsewhere or has unsupported settings.')}</p>}
     <Tabs value={tab} onValueChange={onTab} className="management-page-tabs">
-      <TabsList aria-label={t('Automation details')} animatedIndicator>
+      <TabsList aria-label={t('Automation details')} animatedIndicator indicatorVariant="surface">
         <TabsTrigger value="overview">{t('Overview')}</TabsTrigger>
         <TabsTrigger value="history">{t('Run history')}</TabsTrigger>
         <TabsTrigger value="visual">{t('Result dashboard')}</TabsTrigger>
