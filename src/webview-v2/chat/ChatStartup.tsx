@@ -59,7 +59,7 @@ export function ChatStartup({ state, blocked, port, onDraftSuggestion }: {
       <Folder aria-hidden="true" />
       <span>{workspaceName || t("Your workspace")}</span>
     </p>
-    <h2>{ready ? t("What can I help with?") : t("Getting your session ready")}</h2>
+    <h2 data-ui-notice="">{ready ? t("What can I help with?") : t("Getting your session ready")}</h2>
     <p data-ui-notice="" className="v2-startup-description">{state.historyStatus === 'unavailable'
       ? t("Earlier messages are unavailable here. You can continue this session.")
       : t("Ask about your code, or describe a change.")}</p>

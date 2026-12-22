@@ -178,11 +178,13 @@
   .v2-composer-panel .dvx-model-popover .dvx-model-spec-link:hover:not(:disabled) { color: var(--strong-ink); }
   .v2-composer-panel .dvx-model-popover .dvx-panel-head { @apply px-2.5; }
   .v2-composer-panel label.dvx-option-row:has(button:disabled) { @apply cursor-default opacity-50; }
-  .v2-composer-panel .dvx-popover-heading { @apply px-4 pt-3 text-[11px]; }
-  .v2-composer-panel .dvx-current-model { @apply grid grid-cols-2 gap-1.5 p-1.5 text-xs; }
-  .v2-composer-panel .dvx-current-model > div { @apply min-w-0 px-2 py-1; }
-  .v2-composer-panel .dvx-current-model dt { @apply text-muted-foreground; }
-  .v2-composer-panel .dvx-current-model dd { @apply truncate; }
+  .v2-composer-panel .dvx-model-status { @apply p-1; }
+  .v2-composer-panel .dvx-model-status > .dvx-popover-message { @apply mx-3 mt-1.5 mb-2.5 leading-relaxed; }
+  .v2-composer-panel .dvx-popover-heading { @apply px-3 pt-2.5 text-[11px] text-muted-foreground; }
+  .v2-composer-panel .dvx-current-model { @apply mx-2.5 mt-2 mb-1 grid grid-cols-2 gap-1.5 rounded-[10px] p-2 text-xs; background: var(--glass-well, var(--fill-1)); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline)); }
+  .v2-composer-panel .dvx-current-model > div { @apply min-w-0 px-1.5 py-0.5; }
+  .v2-composer-panel .dvx-current-model dt { @apply text-[11px] text-muted-foreground; }
+  .v2-composer-panel .dvx-current-model dd { @apply truncate font-medium text-foreground; }
   .v2-composer-panel .dvx-context-head { @apply flex min-h-9 items-center justify-between gap-2 px-3.5 pt-2.5 pb-1; }
   .v2-composer-panel .dvx-context-head-title { @apply text-[13px] font-medium leading-5 text-foreground; }
   .v2-composer-panel .dvx-context-head-actions { @apply inline-flex items-center gap-0.5; }

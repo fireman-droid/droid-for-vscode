@@ -98,7 +98,7 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
         </Button></PopoverTrigger>
       </Tooltip>
       <PopoverContent side="top"
-        align={!editorOwner && kind === 'model' ? 'center' : (kind === 'model' ? 'end' : 'start')}
+        align={kind === 'model' ? 'end' : 'start'}
         sideOffset={editorOwner ? 12 : 16}
         className={`v2-composer-panel overflow-y-auto rounded-[16px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))] ${
           kind === 'model' ? 'w-[min(372px,calc(100vw-24px))]' : 'w-[min(324px,calc(100vw-24px))]'

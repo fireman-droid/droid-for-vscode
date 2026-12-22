@@ -21,6 +21,7 @@ import {
   RUNTIME_REASONING_EFFORTS,
   type RuntimeAttachment,
   type RuntimeModelCatalogItem,
+  type RuntimeReasoningEffort,
   type RuntimeSessionSettingUpdate,
   type RuntimeSessionSettings,
   type RuntimeSessionWorkingState,
@@ -73,63 +74,56 @@ export function projectModelCatalog(
     throw new Error('Invalid model catalog.');
   }
   const ids = new Set<string>();
-  const projected = models.map((model) => {
-    if (
-      !isSafeModelId(model.id) ||
-      ids.has(model.id) ||
-      !isSafeModelDisplayName(model.displayName)
-    ) {
+  return models.map((model) => {
+    if (!isSafeModelId(model.id) || ids.has(model.id)) {
       throw new Error('Invalid model catalog item.');
     }
-    const efforts = model.supportedReasoningEfforts;
-    if (
-      !Array.isArray(efforts) ||
-      efforts.length > RUNTIME_REASONING_EFFORTS.length
-    ) {
-      throw new Error('Invalid model reasoning efforts.');
-    }
-    const projectedEfforts = efforts.map((effort) =>
-      projectEnum(effort, RUNTIME_REASONING_EFFORTS),
-    );
-    if (
-      projectedEfforts.some((effort) => effort === undefined) ||
-      new Set(projectedEfforts).size !== projectedEfforts.length
-    ) {
-      throw new Error('Invalid model reasoning efforts.');
-    }
-    const defaultEffort = projectEnum(model.defaultReasoningEffort, RUNTIME_REASONING_EFFORTS);
-    if (defaultEffort === undefined || (efforts.length > 0 && !efforts.includes(model.defaultReasoningEffort)) ||
-        typeof model.isCustom !== 'boolean' ||
-        (model.disabled !== undefined && typeof model.disabled !== 'boolean') ||
-        (model.noImageSupport !== undefined && typeof model.noImageSupport !== 'boolean') ||
-        (model.supportsImageGeneration !== undefined && typeof model.supportsImageGeneration !== 'boolean') ||
-        (model.tokenMultiplier !== undefined &&
-          (typeof model.tokenMultiplier !== 'number' ||
-            !Number.isFinite(model.tokenMultiplier) ||
-            model.tokenMultiplier < 0 ||
-            model.tokenMultiplier > 1000)) ||
-        (model.disabled === true && (typeof model.disabledReason !== 'string' || !model.disabledReason.trim()))) {
+    if (typeof model.isCustom !== 'boolean') {
       throw new Error('Invalid model capabilities.');
     }
+    const displayName = sanitizeModelDisplayName(model.displayName, model.id);
+    const rawEfforts: readonly unknown[] = Array.isArray(model.supportedReasoningEfforts)
+      ? model.supportedReasoningEfforts
+      : [];
+    const projectedEfforts: RuntimeReasoningEffort[] = [];
+    for (const effort of rawEfforts) {
+      const projected = projectEnum(effort, RUNTIME_REASONING_EFFORTS);
+      if (projected !== undefined && !projectedEfforts.includes(projected)) {
+        projectedEfforts.push(projected);
+      }
+    }
+    const defaultEffort: RuntimeReasoningEffort =
+      projectEnum(model.defaultReasoningEffort, RUNTIME_REASONING_EFFORTS) ??
+      projectedEfforts[0] ??
+      'medium';
+    const disabled = model.disabled === true;
+    const disabledReason = disabled
+      ? (typeof model.disabledReason === 'string'
+          ? model.disabledReason.replace(/[\u0000-\u001f\u007f-\u009f]/gu, ' ').trim().slice(0, 512).trim()
+          : '') || 'Unavailable for this account.'
+      : undefined;
+    const tokenMultiplier =
+      !model.isCustom &&
+      typeof model.tokenMultiplier === 'number' &&
+      Number.isFinite(model.tokenMultiplier) &&
+      model.tokenMultiplier >= 0 &&
+      model.tokenMultiplier <= 1000
+        ? model.tokenMultiplier
+        : undefined;
     ids.add(model.id);
     return {
       id: model.id,
-      displayName: model.displayName,
-      supportedReasoningEfforts: projectedEfforts as RuntimeModelCatalogItem['supportedReasoningEfforts'],
+      displayName,
+      supportedReasoningEfforts: projectedEfforts,
       defaultReasoningEffort: defaultEffort,
       isCustom: model.isCustom,
       supportsImages: model.noImageSupport !== true,
       supportsImageGeneration: model.supportsImageGeneration === true,
-      disabled: model.disabled === true,
-      ...(model.disabled === true ? {
-        disabledReason: model.disabledReason.replace(/[\u0000-\u001f\u007f-\u009f]/gu, ' ').trim().slice(0, 512),
-      } : {}),
-      ...(!model.isCustom && model.tokenMultiplier !== undefined
-        ? { tokenMultiplier: model.tokenMultiplier }
-        : {}),
+      disabled,
+      ...(disabledReason === undefined ? {} : { disabledReason }),
+      ...(tokenMultiplier === undefined ? {} : { tokenMultiplier }),
     };
   });
-  return projected;
 }
 
 export function projectSettingsUpdate(
@@ -212,6 +206,20 @@ export function isSafeModelDisplayName(value: unknown): value is string {
     value.trim() === value &&
     !/[\u0000-\u001f\u007f-\u009f]/.test(value)
   );
+}
+
+function sanitizeModelDisplayName(value: unknown, fallbackId: string): string {
+  if (typeof value !== 'string') {
+    throw new Error('Invalid model catalog item.');
+  }
+  const cleaned = value
+    .replace(/[\u0000-\u001f\u007f-\u009f]/gu, ' ')
+    .trim()
+    .slice(0, MAX_RUNTIME_MODEL_DISPLAY_NAME_LENGTH)
+    .trim();
+  return cleaned.length > 0
+    ? cleaned
+    : fallbackId.slice(0, MAX_RUNTIME_MODEL_DISPLAY_NAME_LENGTH);
 }
 
 /**

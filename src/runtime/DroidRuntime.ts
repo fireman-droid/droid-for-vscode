@@ -25,7 +25,7 @@ export type RuntimeReasoningEffort = (typeof RUNTIME_REASONING_EFFORTS)[number];
 
 export const MAX_RUNTIME_MODEL_ID_LENGTH = 256;
 export const MAX_RUNTIME_MODEL_DISPLAY_NAME_LENGTH = 128;
-export const MAX_RUNTIME_MODEL_CATALOG_ITEMS = 100;
+export const MAX_RUNTIME_MODEL_CATALOG_ITEMS = 250;
 
 export interface RuntimeSessionSettings {
   readonly interactionMode: RuntimeInteractionMode;

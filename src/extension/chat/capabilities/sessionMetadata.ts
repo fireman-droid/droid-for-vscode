@@ -95,19 +95,25 @@ async function refreshModelCatalog(
   ctl.metadata.modelCatalog = loading;
   ctl.effects.emitModelCatalog(sessionId);
   let catalog: ModelCatalogState;
+  let failureReason: string | undefined;
   try {
     catalog = projectModelCatalog(await runtime.readModelCatalog());
     if (catalog.status === 'ready' && ctl.modelAvailability) {
       catalog = { ...catalog, items: await ctl.modelAvailability.projectCatalog(catalog.items) };
     }
-  } catch {
+  } catch (error) {
+    failureReason = error instanceof Error ? error.message.slice(0, 120) : 'unknown';
     catalog = { status: 'error', items: [], message: MODEL_CATALOG_FAILED_MESSAGE };
   }
   if (ctl.metadata.modelCatalog !== loading ||
       !ctl.isCurrentSessionOperation(runtime, generation, sessionId, cwd)) return;
   ctl.metadata.modelCatalog = catalog;
   if (catalog.status === 'error') {
-    ctl.recordHost({ level: 'warn', name: 'host.model-catalog.read-failed', attributes: { sessionId } });
+    ctl.recordHost({
+      level: 'warn',
+      name: 'host.model-catalog.read-failed',
+      attributes: { sessionId, reason: failureReason ?? catalog.message },
+    });
   }
   ctl.effects.emitModelCatalog(sessionId);
 }

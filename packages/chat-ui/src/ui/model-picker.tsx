@@ -34,14 +34,15 @@ export function ModelPicker({ label, models, modelId, reasoningEffort, placehold
   const model = models.find(item => item.id === (modelId ?? inherit?.modelId));
   const inherited = modelId == null && inherit !== undefined;
   const title = inherited ? inherit.label : model?.label ?? (modelId ? t('{name} (unavailable)', { name: modelId }) : placeholder ?? t('选择模型'));
-  const effortName = (effort: string) => t(effort.charAt(0).toUpperCase() + effort.slice(1));
+  const effortName = (effort: string) =>
+    t(effort === 'xhigh' ? 'Extra High' : effort === 'max' ? 'Maximum' : effort.charAt(0).toUpperCase() + effort.slice(1));
   const effort = reasoningEffort ? effortName(reasoningEffort) : defaultEffortLabel ? t(defaultEffortLabel) : model?.defaultReasoning ? effortName(model.defaultReasoning) : '';
   const showEffort = Boolean(onEffortChange && model?.reasoning?.length);
   const showInheritance = Boolean(inherit && !query.trim());
   const filtered = models.filter(item => (visibleModelIds === undefined || visibleModelIds.includes(item.id))
     && `${item.label} ${item.id}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const groups = [...new Set(filtered.map(item => item.source ?? ''))];
-  const listHeight = Math.min(260, Math.max(44, filtered.length * 34 + groups.filter(Boolean).length * 29 + (showInheritance ? 34 : 0) + 10));
+  const listHeight = Math.min(260, Math.max(44, filtered.length * 30 + groups.filter(Boolean).length * 29 + (showInheritance ? 30 : 0) + 10));
   const inheritanceValue = `${id}-inherit`;
   const defaultValue = `${id}-default`;
   const listVisible = showEffort ? modelsOpen : open;

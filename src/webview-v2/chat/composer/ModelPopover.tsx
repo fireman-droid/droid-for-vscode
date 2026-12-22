@@ -359,12 +359,12 @@ function ModelCatalogStatus({
       ? 'Loading available models…'
       : modelCatalog.message;
   return (
-    <>
-      <div className="dvx-popover-heading">
+    <div className="dvx-model-status">
+      <div className="dvx-popover-heading" data-ui-notice="">
         <strong>{t("Current model")}</strong>
       </div>
       {current !== null ? (
-        <dl className="dvx-current-model">
+        <dl className="dvx-current-model" data-ui-notice="">
           <Stat label={t("Model")} value={formatModelId(current.modelId)} />
           <Stat label={t("Reasoning")} value={t(formatReasoningLabel(current.reasoningEffort))} />
         </dl>
@@ -375,15 +375,15 @@ function ModelCatalogStatus({
         }`}
         role={modelCatalog.status === 'error' ? 'alert' : 'status'}
       >
-        {message}
+        {t(message)}
       </p>
       {onRefresh !== undefined ? (
-        <Button variant="ghost" size="sm" className="mx-2 mb-2"
+        <Button variant="outline" size="sm" className="mx-3 mb-3 gap-1.5"
           disabled={disabled || modelCatalog.status === 'loading'}
           onClick={onRefresh}>
-          <RefreshCw aria-hidden="true" />{t("Retry models")}</Button>
+          <RefreshCw aria-hidden="true" className="size-3.5" />{t("Retry models")}</Button>
       ) : null}
-    </>
+    </div>
   );
 }
 

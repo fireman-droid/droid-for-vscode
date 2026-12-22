@@ -151,7 +151,7 @@
     --code-header: #edf1f7;
     --field-surface: #ffffff;
     --fig-paper: #f8f9fc;
-    --overlay-surface: rgb(242 246 254 / 42%);
+    --overlay-surface: rgb(244 247 254 / 76%);
     --modal-surface: rgb(244 247 253 / 74%);
     --modal-backdrop: rgb(18 26 42 / 18%);
     --glass-well: rgb(226 233 245 / 46%);
@@ -185,9 +185,9 @@
     --hover-surface: var(--control-surface-hover);
     --control-border-hover: rgb(46 52 64 / 19%);
     --control-border-focus: rgb(59 111 212 / 44%);
-    --glass-surface: rgb(242 246 254 / 42%);
+    --glass-surface: rgb(244 247 254 / 76%);
     --glass-sheen: linear-gradient(160deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 4%) 42%, transparent 100%);
-    --glass-blur: blur(14px) saturate(195%);
+    --glass-blur: blur(24px) saturate(190%);
     --glass-filter: var(--glass-blur);
     --glass-edge: rgb(46 52 64 / 8%);
     --shadow-popover:
@@ -241,7 +241,7 @@
     --code-header: #171c26;
     --field-surface: #1e2432;
     --fig-paper: #191f2a;
-    --overlay-surface: rgb(20 26 38 / 44%);
+    --overlay-surface: rgb(22 27 38 / 78%);
     --modal-surface: rgb(24 29 40 / 76%);
     --modal-backdrop: rgb(3 7 16 / 48%);
     --glass-well: rgb(11 15 23 / 40%);
@@ -275,9 +275,9 @@
     --hover-surface: var(--control-surface-hover);
     --control-border-hover: rgb(210 224 250 / 21%);
     --control-border-focus: rgb(72 184 255 / 44%);
-    --glass-surface: rgb(20 26 38 / 44%);
+    --glass-surface: rgb(22 27 38 / 78%);
     --glass-sheen: linear-gradient(160deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 2%) 42%, transparent 100%);
-    --glass-blur: blur(14px) saturate(200%) brightness(1.08);
+    --glass-blur: blur(24px) saturate(195%) brightness(1.06);
     --glass-filter: var(--glass-blur);
     --glass-edge: rgb(210 226 255 / 12%);
     --shadow-popover:

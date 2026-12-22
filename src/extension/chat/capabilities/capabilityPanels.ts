@@ -595,7 +595,6 @@ export function projectModelCatalog(catalog: RuntimeModelCatalog): ModelCatalogS
         (effort) => !isEnumValue(effort, SESSION_REASONING_EFFORTS),
       ) ||
       !isEnumValue(item.defaultReasoningEffort, SESSION_REASONING_EFFORTS) ||
-      (efforts.size > 0 && !efforts.has(item.defaultReasoningEffort)) ||
       typeof item.isCustom !== 'boolean' || typeof item.supportsImages !== 'boolean' ||
       typeof item.supportsImageGeneration !== 'boolean' || typeof item.disabled !== 'boolean' ||
       (item.isCustom

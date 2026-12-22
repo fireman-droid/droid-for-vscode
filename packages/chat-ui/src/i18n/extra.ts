@@ -329,4 +329,11 @@ export const extraMessages: readonly MessageTranslations[] = [
   ["{count} msgs","{count} 条消息","{count} 則訊息"],
   ["No plan yet","待规划","待規劃"],
   ["Schedule paused","已暂停调度","已暫停排程"],
+  ["Model catalog refreshed.","模型目录已刷新。","模型目錄已重新整理。"],
+  ["Could not load models. Retry to load the list.","无法加载模型列表，请重试。","無法載入模型清單，請重試。"],
+  ["Droid did not provide a model list for this session.","Droid 未为此会话提供模型列表。","Droid 未為此會話提供模型清單。"],
+  ["Empty connection removed.","已移除空渠道。","已移除空渠道。"],
+  ["Model removed from Droid configuration.","已从 Droid 配置中移除此模型。","已從 Droid 設定中移除此模型。"],
+  ["Droid confirmed this model in the current chat.","Droid 已在当前聊天确认此模型。","Droid 已在目前聊天確認此模型。"],
+  ["Model saved. Droid loading and verification are shown separately.","模型已保存，Droid 加载与验证状态将单独显示。","模型已儲存，Droid 載入與驗證狀態將單獨顯示。"],
 ];

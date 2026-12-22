@@ -6,7 +6,7 @@ export function SettingsSection({ title, children, className, ...props }: Omit<C
 }) {
   const headingId = useId();
   return <section aria-labelledby={title ? headingId : undefined} className={cn('dvx-settings-section', className)} {...props}>
-    {title && <h2 id={headingId} className="dvx-settings-title">{title}</h2>}
+    {title && <h2 id={headingId} data-ui-notice="" className="dvx-settings-title">{title}</h2>}
     <div className="dvx-settings-group">{children}</div>
   </section>;
 }

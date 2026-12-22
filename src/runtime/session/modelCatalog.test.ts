@@ -20,6 +20,46 @@ describe('official model catalog projection', () => {
     );
   });
 
+  it('normalizes forward-compatible efforts, whitespace names, blank disabled reasons, and out-of-range multipliers', () => {
+    const models: ModelInfo[] = [
+      {
+        ...availableModel('custom:ws', '  Trimmed\tName  ', ['low', 'low', 'future_effort' as ReasoningEffort] as ReasoningEffort[]),
+        defaultReasoningEffort: 'future_default' as ReasoningEffort,
+        tokenMultiplier: Number.NaN,
+      },
+      {
+        ...availableModel('disabled-blank', 'Disabled Model', [ReasoningEffort.High]),
+        defaultReasoningEffort: ReasoningEffort.Medium,
+        disabled: true,
+        disabledReason: '   ',
+        tokenMultiplier: -1,
+      },
+    ];
+    expect(projectModelCatalog(models)).toEqual([
+      {
+        id: 'custom:ws',
+        displayName: 'Trimmed Name',
+        supportedReasoningEfforts: ['low'],
+        defaultReasoningEffort: 'low',
+        isCustom: true,
+        supportsImages: true,
+        supportsImageGeneration: false,
+        disabled: false,
+      },
+      {
+        id: 'disabled-blank',
+        displayName: 'Disabled Model',
+        supportedReasoningEfforts: ['high'],
+        defaultReasoningEffort: 'medium',
+        isCustom: false,
+        supportsImages: true,
+        supportsImageGeneration: false,
+        disabled: true,
+        disabledReason: 'Unavailable for this account.',
+      },
+    ]);
+  });
+
 });
 
 function availableModel(id: string, displayName: string, efforts: ReasoningEffort[]): ModelInfo {

@@ -75,7 +75,14 @@ export async function readModelCatalog(
       status: 'available',
       items: projectModelCatalog(models),
     };
-  } catch {
+  } catch (error) {
+    context.recordDiagnostic({
+      level: 'warn',
+      name: 'runtime.models.projection-failed',
+      attributes: {
+        reason: error instanceof Error ? error.message.slice(0, 120) : 'unknown',
+      },
+    });
     throw new Error('Droid returned an invalid model catalog.');
   }
 }

@@ -25,7 +25,7 @@ export const MAX_MODEL_ID_LENGTH = 256;
 
 export const MAX_MODEL_DISPLAY_NAME_LENGTH = 128;
 
-export const MAX_MODEL_CATALOG_ITEMS = 100;
+export const MAX_MODEL_CATALOG_ITEMS = 250;
 
 export const MAX_SKILL_ITEMS = 200;
 
