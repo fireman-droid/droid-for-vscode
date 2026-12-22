@@ -15,13 +15,14 @@ export interface CommandCardProps {
 export function CommandCard({ title, target, chips, running, failed, statusLabel, command, output, open, onOpenChange, fileActions, buttonRef, contentRef }: CommandCardProps) {
   const bodyId = useId();
   const inline = useContext(ProcessGroupContext);
+  const hideDuplicateTarget = open && target !== undefined && target.trim() === command.trim();
   const heading = <>
         <span className="v2-command-leading" data-running={running || undefined} data-failed={failed || undefined} aria-hidden="true">
           <Terminal className="v2-command-icon" />
         </span>
         <span className="v2-command-labels">
           <span className="v2-command-title" title={title}>{title}</span>
-          {target && target !== title ? <span className="v2-command-target" title={target}>{target}</span> : null}
+          {target && target !== title && !hideDuplicateTarget ? <span className="v2-command-target" title={target}>{target}</span> : null}
           {chips.length ? <span className="v2-command-chips" title={chips.join(', ')}>{chips.join(', ')}</span> : null}
         </span>
         {statusLabel ? <span className="v2-command-state" data-failed={failed || undefined}>

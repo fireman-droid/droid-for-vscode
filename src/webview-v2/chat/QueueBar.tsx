@@ -1,6 +1,5 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
-import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronRight, CornerDownLeft, Pencil, Trash2 } from 'lucide-react';
+import { CornerDownLeft, Pencil, Send, X } from 'lucide-react';
 import { QuoteChips } from '@droidvisx/chat-ui/chat/QuoteChips';
 import { MAX_QUEUED_MESSAGES, type QueuePausedReason, type SessionQueueState } from '../../shared/protocol/queueProtocol';
 import type { useComposerFlow } from './composer/useComposerFlow';
@@ -8,7 +7,6 @@ import { parseSelectionQuotes } from '@droidvisx/chat-ui/chat/selectionQuote';
 import { parseCodeReferences } from '@droidvisx/chat-ui/chat/codeReferences';
 import { ReferencedText } from '@droidvisx/chat-ui/chat/CodeReferenceChips';
 import { Button } from '../ui/button';
-import { Collapsible, CollapsibleTrigger, AnimatedCollapsibleContent } from '../ui/collapsible';
 
 const pausedCopy: Record<QueuePausedReason, string> = {
   stopped: 'paused after stop',
@@ -19,62 +17,70 @@ const pausedCopy: Record<QueuePausedReason, string> = {
 export function QueueBar({ queue, flow }: {
   readonly queue: SessionQueueState;
   readonly flow: Pick<ReturnType<typeof useComposerFlow>,
-    'queueEditingId' | 'handleQueueEditBegin' | 'handleQueuePromote' | 'handleQueueRemove' | 'handleQueueResume' | 'handleQueueClear'>;
+    'queueEditingId' | 'handleQueueEditBegin' | 'handleQueueEditCancel' | 'handleQueuePromote' | 'handleQueueRemove' | 'handleQueueResume' | 'handleQueueClear'>;
 }) {
   const { t } = useI18n();
-  const [expanded, setExpanded] = useState(true);
-  const id = useId();
-  const previousPause = useRef(queue.paused);
-  useEffect(() => {
-    if (queue.paused !== null && previousPause.current === null) setExpanded(true);
-    previousPause.current = queue.paused;
-  }, [queue.paused]);
   if (queue.items.length === 0) return null;
   const meta = t(queue.paused !== null ? pausedCopy[queue.paused] : queue.items.length >= MAX_QUEUED_MESSAGES ? 'Queue full' : '');
   const label = t(queue.items.length === 1 ? '{count} Queued Message' : '{count} Queued Messages', { count: queue.items.length });
   const markers = { image: '[image]', pdf: '[pdf]', text: '[file]', editor: '[editor]', selection: '[selection]' };
   return (
-    <Collapsible open={expanded} onOpenChange={setExpanded} asChild><section aria-label={t("Queued messages")} className="v2-composer-queue">
+    <section aria-label={t("Queued messages")} className="v2-composer-queue">
       <span aria-live="polite" className="sr-only">{label}{meta ? `, ${meta}` : ''}</span>
-      <div className="v2-queue-heading">
-        <CollapsibleTrigger asChild><Button variant="plain" size="none" aria-controls={id} className="v2-queue-toggle"
-          title={meta || t("Sends after the current turn. Queued text restores after reload.")}>
-          <ChevronRight aria-hidden="true" className="v2-queue-chevron" />
-          <span>{label}</span>
-          {meta ? <span className="v2-queue-status">{meta}</span> : null}
-        </Button></CollapsibleTrigger>
-        <Button variant="ghost" size="icon-sm" className="v2-queue-menu" aria-label={t("Clear queued messages")} title={t("Clear queued messages")}
-          disabled={queue.items.some(item => item.steering)} onClick={flow.handleQueueClear}>
-          <Trash2 aria-hidden="true" className="size-3.5" />
-        </Button>
-      </div>
-      <AnimatedCollapsibleContent id={id} open={expanded}>
-        <div className="v2-queue-list" role="list">
-          {queue.items.map((item, index) => {
-            const parsed = parseSelectionQuotes(item.text);
-            const { body } = parseCodeReferences(parsed?.body ?? item.text);
-            return <div key={item.queueId} role="listitem" className="v2-queue-item" data-editing={flow.queueEditingId === item.queueId || undefined} data-steering={item.steering || undefined}>
-              <span aria-hidden="true" className="v2-queue-index" data-steering={item.steering || undefined}>{item.steering ? null : index + 1}</span>
-              <div className="v2-queue-message">
-                <div className="v2-queue-preview" title={body}>
-                  {item.attachments.map((attachment, index) => <span key={index} title={attachment.name} className="v2-queue-attachment">{markers[attachment.kind]}</span>)}
-                  <ReferencedText text={parsed?.body ?? item.text} />
-                </div>
-                {parsed ? <QuoteChips quotes={parsed.quotes} /> : null}
+      <div className="v2-queue-list" role="list">
+        {queue.items.map((item, index) => {
+          const parsed = parseSelectionQuotes(item.text);
+          const { body } = parseCodeReferences(parsed?.body ?? item.text);
+          const editing = flow.queueEditingId === item.queueId;
+          return <div key={item.queueId} role="listitem" className="v2-queue-item"
+            data-editing={editing || undefined} data-steering={item.steering || undefined}>
+            <Send aria-hidden="true" className="v2-queue-icon" data-steering={item.steering || undefined} />
+            <div className="v2-queue-message">
+              <div className="v2-queue-preview" title={body}>
+                {item.attachments.map((attachment, attachmentIndex) => <span key={attachmentIndex} title={attachment.name} className="v2-queue-attachment">{markers[attachment.kind]}</span>)}
+                <ReferencedText text={parsed?.body ?? item.text} />
               </div>
-              {item.steering ? <span className="v2-queue-editing" role="status">{t('Steering…')}</span> : flow.queueEditingId === item.queueId ? <span className="v2-queue-editing">{t("Editing")}</span> : <div className="v2-queue-actions">
-                <Button variant="ghost" size="sm" className="v2-queue-send" aria-label={t("Send queued message now")} onClick={() => flow.handleQueuePromote(item.queueId)}><span>{t("Send Now")}</span><CornerDownLeft aria-hidden="true" /></Button>
-                <Button variant="ghost" size="icon-sm" aria-label={t("Edit queued message")} onClick={() => flow.handleQueueEditBegin(item.queueId)}><Pencil aria-hidden="true" /></Button>
-                <Button variant="ghost" size="icon-sm" aria-label={t("Remove queued message")} onClick={() => flow.handleQueueRemove(item.queueId)}><Trash2 aria-hidden="true" /></Button>
-              </div>}
-            </div>;
-          })}
+              {parsed ? <QuoteChips quotes={parsed.quotes} /> : null}
+            </div>
+            {item.steering ? (
+              <span className="v2-queue-status-pill" data-steering="true" role="status">{t('Steering…')}</span>
+            ) : editing ? (
+              <div className="v2-queue-edit-state" data-ui-notice="">
+                <span className="v2-queue-status-pill">{t("Editing")}</span>
+                <Button variant="plain" size="none" className="v2-queue-chip" onClick={flow.handleQueueEditCancel}>{t("Cancel")}</Button>
+              </div>
+            ) : (
+              <div className="v2-queue-actions" data-ui-notice="">
+                <Button variant="plain" size="none" className="v2-queue-act-btn"
+                  aria-label={t("Send queued message now")} title={t("Send Now")}
+                  onClick={() => flow.handleQueuePromote(item.queueId)}>
+                  <CornerDownLeft aria-hidden="true" />
+                </Button>
+                <Button variant="plain" size="none" className="v2-queue-edit-btn"
+                  data-primary={index === 0 ? 'true' : undefined}
+                  aria-label={t("Edit queued message")} title={t("Edit queued message")}
+                  onClick={() => flow.handleQueueEditBegin(item.queueId)}>
+                  <Pencil aria-hidden="true" /><span>{t("Edit")}</span>
+                </Button>
+                <Button variant="plain" size="none" className="v2-queue-act-btn v2-queue-remove-btn"
+                  aria-label={t("Remove queued message")} title={t("Remove queued message")}
+                  onClick={() => flow.handleQueueRemove(item.queueId)}>
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
+            )}
+          </div>;
+        })}
+      </div>
+      {queue.paused !== null || queue.items.length >= MAX_QUEUED_MESSAGES ? (
+        <div data-ui-notice="" className="v2-queue-paused" data-paused={queue.paused !== null || undefined}>
+          <span>{queue.paused !== null ? t("Automatic sending is paused") : t("Queue full")}</span>
+          <div className="v2-queue-paused-actions">
+            {queue.paused !== null ? <Button variant="plain" size="none" className="v2-queue-chip" onClick={flow.handleQueueResume}>{t("Resume")}</Button> : null}
+            {!queue.items.some(item => item.steering) ? <Button variant="plain" size="none" className="v2-queue-chip" aria-label={t("Clear queued messages")} onClick={flow.handleQueueClear}>{t("Clear")}</Button> : null}
+          </div>
         </div>
-        {queue.paused !== null ? <div className="v2-queue-paused">
-          <span>{t("Automatic sending is paused")}</span>
-          <Button variant="ghost" size="sm" onClick={flow.handleQueueResume}>{t("Resume")}</Button>
-        </div> : null}
-      </AnimatedCollapsibleContent>
-    </section></Collapsible>
+      ) : null}
+    </section>
   );
 }

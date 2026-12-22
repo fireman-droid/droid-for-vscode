@@ -150,7 +150,7 @@ export const ReviewFiles = memo(function ReviewFiles({ files, selected, onSelect
     </div> : null}
     <div className="review-files-search-bar">
       <div className="review-file-search"><Search aria-hidden="true" />
-        <Input className="h-[26px] pl-7 text-xs" type="search" aria-label={t("Filter files")} placeholder={t("Filter files")} value={filter} onChange={(event) => setFilter(event.target.value)} />
+        <Input className="h-[26px] rounded-[6px] border-0 bg-[var(--fill-1)] pl-7 text-xs hover:bg-[var(--fill-2)] focus:bg-[var(--fill-2)] focus-visible:outline-none" type="search" aria-label={t("Filter files")} placeholder={t("Filter files")} value={filter} onChange={(event) => setFilter(event.target.value)} />
       </div>
     </div>
     <ScrollArea className="review-file-scroll" viewportClassName="review-file-list" viewportRef={list.viewport}

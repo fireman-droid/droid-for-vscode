@@ -7,6 +7,7 @@ import { initialAssistantWebviewState } from '../state/initialState';
 import type { AssistantWebviewState } from '../state/types';
 import { useComposerFlow } from './composer/useComposerFlow';
 import { Composer } from './Composer';
+import { ComposerHud } from './ComposerHud';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -24,7 +25,10 @@ const port = { postMessage: vi.fn(), getState: () => ({}), setState: vi.fn() };
 const routes = { blocked: false, compact: vi.fn(), navigate: vi.fn(), openBtw: vi.fn(), askBtw: vi.fn() };
 function Harness({ value }: { readonly value: AssistantWebviewState }) {
   const flow = useComposerFlow(port, value, vi.fn(), routes);
+  const running = value.turn?.status === 'submitting' || value.turn?.status === 'streaming';
+  const turnBusy = running || value.turn?.status === 'stopping';
   return <UiEnvironmentProvider value={{ assistantName: 'Droid', copyText: async () => undefined }}>
+    <ComposerHud state={value} running={running} turnBusy={turnBusy} />
     <Composer state={value} port={port} flow={flow} blocked={false} onFileSearch={vi.fn()} onNavigate={vi.fn()} onBtwOpen={vi.fn()}
       renderInputRow={(input, action) => <div className="v2-composer-input-row">{input}{action}</div>} />
   </UiEnvironmentProvider>;

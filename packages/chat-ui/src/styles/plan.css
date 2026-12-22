@@ -44,16 +44,16 @@
   .dvx-question-plan-card > .v2-user-message { padding: 8px 10px; }
   .dvx-question-plan-card > .dvx-plan { margin: 0; padding: 0 5px; }
 
-  /* Composer HUD strip (working timer + active tool on left, floating task plan trigger on right). */
+  /* Composer HUD strip (working timer + active status on left, floating task plan trigger on right). */
   .dvx-composer-hud {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     min-width: 0;
-    min-height: 24px;
-    padding: 0 10px 4px;
-    font-size: 11.5px;
-    line-height: 16px;
+    min-height: 26px;
+    padding: 0 8px 4px 14px;
+    font-size: 12.5px;
+    line-height: 26px;
     color: var(--muted-ink);
     user-select: none;
   }
@@ -62,34 +62,40 @@
     flex: 1 1 0;
     min-width: 0;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
-  .dvx-hud-pulse {
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
-    animation: dvx-hud-breathe 1.6s ease-in-out infinite;
+  .dvx-hud-spinner {
+    width: 13px;
+    height: 13px;
+    gap: 2px;
+    color: var(--accent-ink);
   }
   .dvx-hud-timer {
     flex: none;
+    font: 400 12px/26px var(--font-sans);
     font-variant-numeric: tabular-nums;
-    color: var(--secondary-ink);
+    letter-spacing: -0.003em;
+    color: var(--muted-ink);
   }
   .dvx-hud-sep {
     flex: none;
     width: 1px;
-    height: 10px;
-    background: var(--hairline);
+    height: 13px;
+    margin: 0 1px;
+    background: var(--edge);
   }
   .dvx-hud-activity {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--muted-ink);
+    font: 400 12.5px/26px var(--font-sans);
+    letter-spacing: -0.003em;
+    background: linear-gradient(100deg, var(--muted-ink) 38%, var(--strong-ink) 50%, var(--muted-ink) 62%) 100% 0 / 260% 100% no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: dvx-hud-shimmer 2.4s linear infinite;
   }
   .dvx-hud-plan-trigger {
     display: inline-flex;
@@ -246,18 +252,24 @@
   }
   .dvx-hud-step-text { min-width: 0; overflow-wrap: anywhere; }
 
-  /* Subtle top-edge context hairline + running comet along composer roof. */
+  /* Subtle 1px top-edge context hairline + tabular % label + running monochrome comet along composer roof. */
   .dvx-composer-hairline {
     position: absolute;
     top: 0;
     left: 16px;
     right: 16px;
     z-index: 2;
-    height: 1.5px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .dvx-composer-hairline-track {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 1px;
     overflow: hidden;
     border-radius: 999px;
     background: color-mix(in srgb, var(--ink) 8%, transparent);
-    pointer-events: none;
   }
   .dvx-composer-hairline-fill {
     display: block;
@@ -267,20 +279,43 @@
     transition: width 240ms var(--motion-ease), background-color 180ms var(--motion-ease);
   }
   .dvx-composer-hairline[data-warn='true'] .dvx-composer-hairline-fill { background: var(--warn-ink); }
-  .dvx-composer-hairline[data-running='true']::after {
+  .dvx-composer-hairline[data-running='true'] .dvx-composer-hairline-track::after {
     content: '';
     position: absolute;
     inset-block: 0;
     left: 0;
-    width: 26%;
-    background: linear-gradient(90deg, transparent, var(--accent) 55%, transparent);
-    opacity: .9;
-    animation: dvx-composer-comet 2s cubic-bezier(.4, 0, .6, 1) infinite;
+    width: 24%;
+    background: linear-gradient(90deg, transparent, var(--ink) 65%, transparent);
+    opacity: .72;
+    animation: dvx-composer-comet 2.1s cubic-bezier(.4, 0, .6, 1) infinite;
   }
-  @keyframes dvx-hud-breathe { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.86); } }
+  .dvx-composer-hairline-label {
+    position: absolute;
+    bottom: 2px;
+    transform: translateX(-50%);
+    font: 400 10.5px/12px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-ink);
+    white-space: nowrap;
+  }
+  .dvx-composer-hairline[data-warn='true'] .dvx-composer-hairline-label { color: var(--warn-ink); }
+  .v2-chat-composer:has(> .dvx-composer-hairline > .dvx-composer-hairline-label) { margin-top: 10px; }
+  .v2-composer-panels:not(:empty) + .v2-chat-composer { margin-top: 0; }
+  .v2-composer-panels:not(:empty) + .v2-chat-composer > .dvx-composer-hairline > .dvx-composer-hairline-label { display: none; }
+  @keyframes dvx-hud-shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: 0% 0; }
+  }
   @keyframes dvx-composer-comet { from { transform: translateX(-110%); } to { transform: translateX(420%); } }
   @media (prefers-reduced-motion: reduce) {
-    .dvx-hud-pulse, .dvx-composer-hairline[data-running='true']::after, .dvx-hud-plan-trigger[data-live='true'] .dvx-hud-plan-marker::before { animation: none !important; }
+    .dvx-hud-activity {
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      color: var(--muted-ink);
+      animation: none !important;
+    }
+    .dvx-composer-hairline[data-running='true'] .dvx-composer-hairline-track::after, .dvx-hud-plan-trigger[data-live='true'] .dvx-hud-plan-marker::before { animation: none !important; }
     .dvx-hud-plan-trigger, .dvx-hud-plan-chevron, .dvx-composer-hairline-fill { transition: none; }
   }
 }

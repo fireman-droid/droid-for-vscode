@@ -1,19 +1,22 @@
-import { useI18n } from '@droidvisx/chat-ui/i18n';
+import { useI18n, type UiLocale } from '@droidvisx/chat-ui/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronUp } from 'lucide-react';
 import type { AssistantWebviewState } from '../state/types';
 import { Button } from '../ui/button';
+import { DroidActivity } from '../ui/droid-motion';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/overlays';
-import { resolveToolAction } from '../../shared/transcript/toolActivity';
-import { classifyExploreTool } from './transcript/activityGrouping';
-import { compactExploreTarget } from './transcript/compactTarget';
 import { createPlanAnchorSelector, isPlanLive, latestPlanFromAnchors } from './transcript/planAnchor';
 
-function formatElapsed(seconds: number): string {
-  if (seconds < 60) return `${seconds}s`;
-  const minutes = Math.floor(seconds / 60);
-  const remainder = seconds % 60;
-  return `${minutes}m ${String(remainder).padStart(2, '0')}s`;
+function formatElapsed(tenths: number, locale: UiLocale): string {
+  const zh = locale === 'zh-CN' || locale === 'zh-TW';
+  if (tenths < 600) {
+    const value = (tenths / 10).toFixed(1);
+    return zh ? `${value}秒` : `${value}s`;
+  }
+  const totalSeconds = Math.floor(tenths / 10);
+  const minutes = Math.floor(totalSeconds / 60);
+  const remainder = String(totalSeconds % 60).padStart(2, '0');
+  return zh ? `${minutes}分${remainder}秒` : `${minutes}m ${remainder}s`;
 }
 
 export function ComposerHud({ state, running, turnBusy }: {
@@ -21,7 +24,7 @@ export function ComposerHud({ state, running, turnBusy }: {
   readonly running: boolean;
   readonly turnBusy: boolean;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [planOpen, setPlanOpen] = useState(false);
   const selectPlans = useMemo(() => createPlanAnchorSelector(), []);
   const latestPlan = useMemo(
@@ -33,37 +36,50 @@ export function ComposerHud({ state, running, turnBusy }: {
     setPlanOpen(false);
   }, [state.conversationId]);
 
-  const turnKey = turnBusy ? (state.turn?.turnId ?? 'active') : null;
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const liveVisible = turnBusy && state.interactions.length === 0;
+  const turnKey = liveVisible ? (state.turn?.turnId ?? 'active') : null;
+  const [elapsedTenths, setElapsedTenths] = useState(0);
   useEffect(() => {
-    setElapsedSeconds(0);
+    setElapsedTenths(0);
     if (turnKey === null) return;
     const startedAt = Date.now();
     const timer = setInterval(() => {
-      setElapsedSeconds(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
-    }, 1000);
+      const rawTenths = Math.max(0, Math.floor((Date.now() - startedAt) / 100));
+      const next = rawTenths < 600 ? rawTenths : Math.floor(rawTenths / 10) * 10;
+      setElapsedTenths((prev) => (prev === next ? prev : next));
+    }, 100);
     return () => clearInterval(timer);
   }, [turnKey]);
 
+  const activeTools = useMemo(
+    () => (liveVisible && state.turn?.status !== 'stopping'
+      ? state.transcript.filter((item) =>
+        item.kind === 'tool' && item.status === 'running'
+        && (!state.turn?.turnId || item.turnId === state.turn?.turnId))
+      : []),
+    [liveVisible, state.transcript, state.turn?.status, state.turn?.turnId],
+  );
+  const waitingForSubagents = activeTools.length > 0 && activeTools.every((item) =>
+    item.kind === 'tool' && item.subagent !== undefined
+    && (item.subagent.status === undefined || item.subagent.status === 'running' || item.subagent.status === 'pending'));
+  const activityPhase = state.turn?.status === 'stopping' || state.turn?.compacting
+    ? 'loading'
+    : activeTools.length > 0 ? 'working' : 'thinking';
+
   const liveActivity = useMemo(() => {
-    if (!turnBusy) return null;
+    if (!liveVisible) return null;
     if (state.turn?.status === 'stopping') return t('Stopping…');
     if (state.turn?.compacting) return t('Compacting conversation…');
-    const activeTurnId = state.turn?.turnId;
-    for (let index = state.transcript.length - 1; index >= 0; index -= 1) {
-      const item = state.transcript[index]!;
-      if (item.kind !== 'tool' || item.status !== 'running') continue;
-      if (activeTurnId && item.turnId !== activeTurnId) continue;
-      const action = t(resolveToolAction(item.toolName, item.action));
-      const rawTarget = item.filePath ?? item.target;
-      const target = rawTarget ? compactExploreTarget(rawTarget, classifyExploreTool(item.toolName)).label : undefined;
-      return target ? `${action} · ${target}` : action;
+    if (waitingForSubagents) {
+      return activeTools.length === 1
+        ? t('Waiting for subagent…')
+        : t('Waiting for {count} subagents…', { count: activeTools.length });
     }
-    if (planLive && latestPlan) return latestPlan.title;
-    return t(state.turn?.activity === 'working' ? 'Working…' : 'Responding…');
-  }, [turnBusy, state.turn?.status, state.turn?.compacting, state.turn?.turnId, state.turn?.activity, state.transcript, planLive, latestPlan, t]);
+    if (state.turn?.activity === 'working' || activeTools.length > 0) return t('Droid is working');
+    return t('Droid is responding');
+  }, [liveVisible, state.turn?.status, state.turn?.compacting, state.turn?.activity, waitingForSubagents, activeTools.length, t]);
 
-  if (!turnBusy && latestPlan === null) return null;
+  if (!liveVisible && latestPlan === null) return null;
 
   const planSummary = latestPlan
     ? (latestPlan.allCompleted
@@ -76,16 +92,12 @@ export function ComposerHud({ state, running, turnBusy }: {
 
   return (
     <div className="dvx-composer-hud" data-ui-notice="">
-      {turnBusy ? (
-        <div className="dvx-hud-live">
-          <span aria-hidden="true" className="dvx-hud-pulse" />
-          <span className="dvx-hud-timer">{formatElapsed(elapsedSeconds)}</span>
-          {liveActivity ? (
-            <>
-              <span aria-hidden="true" className="dvx-hud-sep" />
-              <span className="dvx-hud-activity" title={liveActivity}>{liveActivity}</span>
-            </>
-          ) : null}
+      {liveVisible && liveActivity ? (
+        <div className="dvx-hud-live" role="status" aria-label={t('Droid status')} aria-live="polite">
+          <DroidActivity phase={activityPhase} className="dvx-hud-spinner" />
+          <span className="dvx-hud-timer">{formatElapsed(elapsedTenths, locale)}</span>
+          <span aria-hidden="true" className="dvx-hud-sep" />
+          <span className="dvx-hud-activity" title={liveActivity}>{liveActivity}</span>
         </div>
       ) : null}
       {latestPlan !== null ? (

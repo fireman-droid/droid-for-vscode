@@ -50,7 +50,10 @@
   .review-files-search-bar { flex: none; padding: 5px 8px; border-bottom: 1px solid var(--hairline); }
   .review-file-search { position: relative; flex: 1; min-width: 0; }
   .review-file-search > svg { position: absolute; top: 50%; left: 8px; width: 12px; height: 12px; transform: translateY(-50%); color: var(--muted-ink); pointer-events: none; }
-  .review-file-search input { width: 100%; height: 26px; min-height: 26px; border: 0; border-radius: 6px; padding-left: 27px; background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .review-file-search input { width: 100%; height: 26px; min-height: 26px; box-shadow: inset 0 0 0 1px var(--hairline); }
+  .review-file-search input:hover:not(:focus) { box-shadow: inset 0 0 0 1px var(--edge); }
+  .review-file-search input:focus,
+  .review-file-search input:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--control-border-focus); }
   .review-file-options { width: max-content; min-width: 128px; border-radius: 6px; }
   .review-unreviewed { display: flex; align-items: center; gap: 6px; padding: 4px 8px; color: var(--muted-ink); font-size: 12px; line-height: 18px; white-space: nowrap; cursor: pointer; user-select: none; }
   .review-unreviewed:has([data-state='checked']) { color: var(--ink); }

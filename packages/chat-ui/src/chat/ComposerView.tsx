@@ -143,18 +143,27 @@ export function ComposerView({
       {inputField}
       {showPlaceholderContent ? <div data-ui-notice="" className="v2-composer-placeholder">{placeholderContent}</div> : null}
     </div>;
+  const clampedPercent = contextPercent !== null ? Math.min(100, Math.max(0, contextPercent)) : null;
   const action = running && onStop ? <Button size="icon-sm" variant="plain" className="v2-composer-send" aria-label={t(stopLabel)} title={t(stopLabel)} onClick={onStop}><Square className="size-3 fill-current" /></Button>
     : <Button size="icon-sm" variant="plain" className="v2-composer-send" type="submit" aria-label={t(sendLabel)} title={t(sendLabel)} disabled={sendDisabled}><ArrowUp className="size-3.5" /></Button>;
   return <Popover open={suggestionsOpen} onOpenChange={onSuggestionsOpenChange}>
     <PopoverAnchor asChild>
       <form ref={surface} data-composer-surface="" className="v2-chat-composer" onDrop={onDrop} onDragEnter={onDragOver} onDragOver={onDragOver}
         onSubmit={(event) => { event.preventDefault(); submit(); }}>
-        {(contextPercent !== null || running) ? (
+        {(clampedPercent !== null || running) ? (
           <div aria-hidden="true" className="dvx-composer-hairline"
             data-running={running || undefined}
-            data-warn={(contextPercent !== null && contextPercent >= 85) || undefined}>
-            {contextPercent !== null ? (
-              <span className="dvx-composer-hairline-fill" style={{ width: `${Math.min(100, Math.max(0, contextPercent))}%` }} />
+            data-warn={(clampedPercent !== null && clampedPercent >= 85) || undefined}>
+            <span className="dvx-composer-hairline-track">
+              {clampedPercent !== null ? (
+                <span className="dvx-composer-hairline-fill" style={{ width: `${clampedPercent}%` }} />
+              ) : null}
+            </span>
+            {clampedPercent !== null ? (
+              <span className="dvx-composer-hairline-label"
+                style={{ left: `clamp(14px, ${clampedPercent}%, calc(100% - 14px))` }}>
+                {Math.round(clampedPercent)}%
+              </span>
             ) : null}
           </div>
         ) : null}

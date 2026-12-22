@@ -250,6 +250,7 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
       footer={<>
         {footerInteraction ? interaction : null}
         <div className="v2-composer-dock">
+        {!subagents.inspection ? <QueueBar key={`queue:${state.conversationId ?? 'none'}`} queue={state.queue} flow={composer} /> : null}
         <ComposerHud state={state} running={running} turnBusy={turnBusy} />
         <div className="v2-composer-panels">
         {runningPeer ? <div role="status" data-ui-notice="" className="flex min-w-0 items-baseline gap-1.5 text-xs text-muted-foreground select-none">
@@ -260,15 +261,11 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
         </div> : null}
         {subagents.inspection ? (
           <InlineSubagentOverlay inspection={subagents.inspection} transcript={state.transcript} onClose={subagents.closeInspection} onOpenExternal={subagents.openSubagent} />
-        ) : <>
-          {!childChat && !transition.blocking && state.connection.status !== 'connecting' ? <WorkingSubagents key={state.sessionId ?? 'none'} transcript={state.transcript} flow={subagents} navigation={agentNavigation?.parentSessionId === state.sessionId ? agentNavigation : null} port={port} /> : null}
-          <QueueBar key={state.conversationId ?? 'none'} queue={state.queue} flow={composer} />
-        </>}
-        {composer.queueEditingId === null ? null : <div data-ui-notice="" className="v2-composer-queue-edit flex items-center justify-between text-muted-foreground">
-          <span>{t("Editing queued message")}</span><Button variant="ghost" size="sm" className="h-6 px-1.5 text-[11px]" onClick={composer.handleQueueEditCancel}>{t("Cancel edit")}</Button>
-        </div>}
+        ) : (
+          !childChat && !transition.blocking && state.connection.status !== 'connecting' ? <WorkingSubagents key={state.sessionId ?? 'none'} transcript={state.transcript} flow={subagents} navigation={agentNavigation?.parentSessionId === state.sessionId ? agentNavigation : null} port={port} /> : null
+        )}
         </div>
-        <Composer key={state.conversationId ?? 'none'} state={state} port={port} flow={composer} blocked={operationsBlocked} quoteNotice={quoteNotice}
+        <Composer key={`composer:${state.conversationId ?? 'none'}`} state={state} port={port} flow={composer} blocked={operationsBlocked} quoteNotice={quoteNotice}
           onNoticeChange={reportComposerNotice}
           capabilities={capabilities}
           onFileSearch={workspace.handleFileSearch} onNavigate={setNavigation} onBtwOpen={openBtw}
