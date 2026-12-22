@@ -6,55 +6,71 @@
 
 @layer components {
   .review-diff {
-    --diff-line-height: 21px;
+    --diff-line-height: 20px;
     --diff-code-font-size: 12.5px;
     font: var(--diff-code-font-size)/var(--diff-line-height) var(--font-mono); width: 100%; min-width: 0; outline: none;
     overflow-anchor: none;
     color: var(--ink); background: var(--code-surface);
     --diff-add-ink: var(--ok-ink);
     --diff-remove-ink: var(--error-ink);
-    --diff-add: light-dark(rgb(45 122 78 / 11%), rgb(79 209 139 / 12%));
-    --diff-remove: light-dark(rgb(184 59 70 / 11%), rgb(242 109 120 / 13%));
-    --diff-word-add: light-dark(rgb(45 122 78 / 24%), rgb(79 209 139 / 28%));
-    --diff-word-remove: light-dark(rgb(184 59 70 / 24%), rgb(242 109 120 / 30%));
+    --diff-add: light-dark(rgb(45 122 78 / 9%), rgb(79 209 139 / 10%));
+    --diff-add-gutter: light-dark(rgb(45 122 78 / 15%), rgb(79 209 139 / 17%));
+    --diff-remove: light-dark(rgb(184 59 70 / 9%), rgb(242 109 120 / 11%));
+    --diff-remove-gutter: light-dark(rgb(184 59 70 / 15%), rgb(242 109 120 / 18%));
+    --diff-word-add: light-dark(rgb(45 122 78 / 24%), rgb(79 209 139 / 27%));
+    --diff-word-remove: light-dark(rgb(184 59 70 / 23%), rgb(242 109 120 / 28%));
+    --diff-hunk-bg: light-dark(rgb(59 111 212 / 8.5%), rgb(56 176 245 / 11%));
   }
   .review-diff-content { min-width: 100%; }
+  .review-diff-cols { position: sticky; left: 0; display: flex; align-items: stretch; height: 26px; background: var(--review-canvas, var(--code-surface)); color: var(--muted-ink); border-bottom: 1px solid var(--hairline); font: 11px/26px var(--font-sans); user-select: none; }
+  .review-diff-col { display: flex; align-items: center; flex: 1; min-width: 0; gap: 6px; padding: 0 12px; overflow: hidden; white-space: nowrap; }
+  .review-diff-col.is-before { box-shadow: inset -1px 0 0 var(--hairline); }
+  .review-diff-col-sign { font: 600 12px/1 var(--font-sans); }
+  .review-diff-col.is-before .review-diff-col-sign { color: var(--diff-remove-ink); }
+  .review-diff-col.is-after .review-diff-col-sign { color: var(--diff-add-ink); }
+  .review-diff-col-label { font-weight: 500; color: var(--secondary-ink); }
+  .review-diff-col-count { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted-ink); font-variant-numeric: tabular-nums; }
+  .review-diff-col.is-unified .review-diff-col-count { display: inline-flex; gap: 6px; margin-left: auto; }
+  .review-diff-col-count .is-add { color: var(--diff-add-ink); font-style: normal; font-weight: 500; }
+  .review-diff-col-count .is-del { color: var(--diff-remove-ink); font-weight: 500; }
   .review-diff [data-reference-highlight] { background: color-mix(in srgb, var(--link-ink) 12%, transparent); outline: 1px solid color-mix(in srgb, var(--link-ink) 55%, transparent); outline-offset: -1px; }
   .review-diff[data-layout='unified'] .review-diff-content { min-width: max(100%, calc((var(--diff-code-columns) + 13) * 1ch + 16px)); }
   .review-diff[data-layout='split'] .review-diff-content { width: 100%; }
   .review-diff[data-selection-side='left'] .review-diff-cell[data-side='right'],
   .review-diff[data-selection-side='right'] .review-diff-cell[data-side='left'],
-  .review-diff[data-selection-side] .review-hunk { user-select: none; }
-  .review-workbench .review-diff {
-    --diff-code-font-size: 13px;
-  }
+  .review-diff[data-selection-side] :is(.review-hunk, .review-diff-gap) { user-select: none; }
+  .review-workbench .review-diff { background: var(--review-canvas, var(--code-surface)); --diff-code-font-size: 12.5px; --diff-line-height: 20px; }
   .review-workbench .diff-number { font-size: 11px; }
-  .review-workbench .review-hunk { padding: 3px 12px; font-size: 11.5px; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 11%, var(--code-surface)); }
-  .review-diff .diff-add :is(.diff-sign, .diff-number) { color: var(--diff-add-ink); opacity: 1; }
-  .review-diff .diff-remove :is(.diff-sign, .diff-number) { color: var(--diff-remove-ink); opacity: 1; }
-  .review-hunk { padding: 3px 12px; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 11%, var(--code-surface)); border-block: 1px solid var(--hairline); font-size: 11px; white-space: pre; }
-  .review-diff[data-layout='split'] .review-hunk { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .review-unified-row { display: grid; grid-template-columns: 5ch 5ch 3ch minmax(0, 1fr); width: 100%; height: var(--diff-line-height); }
-  .review-unified-row code, .review-diff-cell code { display: block; white-space: pre; padding: 0 16px 0 0; border: 0; border-radius: 0; color: inherit; background: transparent; font: inherit; }
+  .review-diff .diff-add :is(.diff-sign, .diff-number) { background: var(--diff-add-gutter); color: var(--diff-add-ink); opacity: 1; }
+  .review-diff .diff-remove :is(.diff-sign, .diff-number) { background: var(--diff-remove-gutter); color: var(--diff-remove-ink); opacity: 1; }
+  .review-diff-gap { display: flex; align-items: center; height: var(--diff-line-height); padding: 0 12px 0 calc(7.2ch + 10px); background: var(--fill-1); color: var(--muted-ink); font: 11.5px/var(--diff-line-height) var(--font-mono); font-variant-numeric: tabular-nums; user-select: none; overflow: hidden; white-space: nowrap; }
+  .review-diff[data-layout='unified'] .review-diff-gap { padding-left: calc(12.5ch + 10px); }
+  .review-hunk { display: flex; align-items: center; gap: 10px; min-height: 22px; padding: 0 12px; color: var(--muted-ink); background: var(--diff-hunk-bg); box-shadow: inset 0 1px 0 var(--hairline), inset 0 -1px 0 var(--hairline); font: 11.5px/22px var(--font-mono); white-space: nowrap; overflow: hidden; user-select: none; }
+  .review-hunk-range { flex: none; color: var(--accent-ink); font-weight: 500; }
+  .review-hunk-context { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--secondary-ink); }
+  .review-unified-row { display: grid; grid-template-columns: 5ch 5ch 2.5ch minmax(0, 1fr); width: 100%; height: var(--diff-line-height); }
+  .review-unified-row code, .review-diff-cell code { display: block; white-space: pre; padding: 0 16px 0 10px; border: 0; border-radius: 0; color: inherit; background: transparent; font: inherit; }
   .diff-number { color: var(--muted-ink); opacity: .72; text-align: right; user-select: none; font-size: 11px; padding-right: 7px; }
-  .diff-sign { color: var(--muted-ink); text-align: center; user-select: none; }
+  .diff-sign { color: var(--muted-ink); text-align: center; user-select: none; box-shadow: inset -1px 0 0 var(--hairline); }
   .diff-add { background: var(--diff-add); }
   .diff-remove { background: var(--diff-remove); }
   .review-diff .diff-word-change { border-radius: 3px; box-decoration-break: clone; }
   .review-diff .diff-add .diff-word-change { background: var(--diff-word-add); }
   .review-diff .diff-remove .diff-word-change { background: var(--diff-word-remove); }
-  .review-split-scrollbars { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--code-surface); }
-  .review-split-scrollbars > div { min-width: 0; border-right: 1px solid var(--hairline); }
-  .review-split-scrollbar { overflow-x: auto; overflow-y: hidden; margin-left: 7ch; font: var(--diff-code-font-size) var(--font-mono); }
+  .review-split-scrollbars { position: sticky; bottom: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--review-canvas, var(--code-surface)); }
+  .review-split-scrollbars > div { min-width: 0; }
+  .review-split-scrollbars > div:first-child { border-right: 1px solid var(--hairline); }
+  .review-split-scrollbar { overflow-x: auto; overflow-y: hidden; margin-left: 7.2ch; font: var(--diff-code-font-size) var(--font-mono); }
   .review-split-scrollbar:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
   .review-split-track { height: 1px; }
   .review-split-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: var(--diff-line-height); }
   /* Only the bottom scrollbar owns horizontal offsets; native selection must not scroll individual rows. */
-  .review-diff-cell { display: grid; grid-template-columns: 5ch 2ch minmax(0, 1fr); border-right: 1px solid var(--hairline); height: var(--diff-line-height); min-height: 0; overflow: clip; }
+  .review-diff-cell { display: grid; grid-template-columns: 5ch 2.2ch minmax(0, 1fr); height: var(--diff-line-height); min-height: 0; overflow: clip; }
+  .review-diff-cell[data-side='left'] { border-right: 1px solid var(--hairline); }
   .review-diff-code { min-width: 0; overflow: clip; }
   .review-diff-cell:first-child code { transform: translateX(var(--diff-before-scroll, 0px)); }
   .review-diff-cell:last-child code { transform: translateX(var(--diff-after-scroll, 0px)); }
-  .diff-empty { background: repeating-linear-gradient(135deg, var(--hairline) 0px, var(--hairline) 1px, transparent 1px, transparent 7px); }
+  .diff-empty { background: repeating-linear-gradient(135deg, light-dark(rgb(46 52 64 / 9%), rgb(210 224 250 / 8%)) 0px, light-dark(rgb(46 52 64 / 9%), rgb(210 224 250 / 8%)) 1px, transparent 1px, transparent 7px); }
   .review-muted { font-size: 11px; color: var(--muted-ink); }
   .review-empty { padding: 48px 24px; color: var(--muted-ink); font-size: 12px; text-align: center; }
   .review-notice { flex-shrink: 0; min-width: 0; overflow-wrap: anywhere; margin: 8px 12px; padding: 8px 12px; border-radius: 6px; font-size: 12px; line-height: 1.6; color: var(--muted-ink); background: var(--review-chrome, var(--soft-surface)); }
@@ -121,7 +137,7 @@
   .operation-diff-file > header > button:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; border-radius: 4px; }
   .operation-diff-file > header > span { color: var(--muted-ink); }
   .operation-diff .review-diff { max-height: 360px; overflow: auto; --diff-code-font-size: 10.5px; --diff-line-height: 20px; }
-  .operation-diff .review-hunk { font-size: 9px; padding: 2px 8px; }
+  .operation-diff .review-hunk { min-height: 20px; padding: 0 8px; font-size: 10.5px; line-height: 20px; }
   .operation-diff footer { display: flex; gap: 8px; justify-content: space-between; padding: 5px 8px; color: var(--muted-ink); font-size: 9px; }
   .operation-diff footer button { color: var(--link-ink); border-radius: 4px; }
   .operation-diff-file > header > button:first-child:active:not(:disabled),

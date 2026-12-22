@@ -18,7 +18,8 @@
   .v2-composer-panel .dvx-visually-hidden { @apply sr-only; }
   .v2-composer-panel .dvx-composer-popover { @apply min-w-0; }
   .v2-composer-panel .dvx-settings-popover { @apply p-1.5; }
-  .v2-composer-panel .dvx-mode-popover { @apply p-1.5; }
+  .v2-composer-panel .dvx-mode-popover { @apply p-1; }
+  .v2-composer-panel .dvx-mode-popover .dvx-option-list { @apply gap-0.5; }
   .v2-composer-panel .dvx-settings-view { @apply grid min-w-0 gap-px; }
   .v2-composer-panel button { @apply outline-none; }
   .v2-composer-panel button:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
@@ -76,17 +77,13 @@
   .v2-composer-panel .dvx-option-list { @apply grid gap-1; }
   .v2-composer-panel .dvx-option-row { @apply flex min-h-8 w-full items-center justify-between gap-2 rounded px-2 text-left text-[13px]; }
   .v2-composer-panel .dvx-settings-inline-option { @apply min-h-[30px] rounded-[8px] text-xs; }
-  .v2-composer-panel .dvx-mode-option { @apply flex min-h-0 w-full items-center gap-2.5 rounded-[9px] px-2 py-1.5 text-left transition-colors; }
-  .v2-composer-panel .dvx-mode-option:hover:not(:disabled):not([aria-checked='true']) { background: var(--fill-2); }
+  .v2-composer-panel .dvx-mode-option { @apply flex h-8 min-h-0 w-full items-center gap-2 rounded-[10px] px-2.5 text-left text-muted-foreground transition-colors; }
+  .v2-composer-panel .dvx-mode-option:hover:not(:disabled):not([aria-checked='true']) { background: var(--fill-2); color: var(--ink); transition-duration: 0ms; }
   .v2-composer-panel .dvx-mode-option[aria-checked='true'] { background: var(--sel-bg); box-shadow: var(--sel-shadow); color: var(--strong-ink); }
-  .v2-composer-panel .dvx-mode-icon-box { @apply grid size-7 shrink-0 place-items-center rounded-[7px] text-muted-foreground; background: var(--glass-well, var(--fill-2)); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline)); }
-  .v2-composer-panel .dvx-mode-icon-box[data-mode='auto'] { color: var(--accent, var(--ink)); }
-  .v2-composer-panel .dvx-mode-icon-box[data-mode='spec'] { color: oklch(68% 0.14 295); }
-  .v2-composer-panel .dvx-mode-icon-box[data-mode='mission'] { color: oklch(72% 0.14 55); }
-  .v2-composer-panel .dvx-mode-option-icon { @apply size-3.5 shrink-0; }
-  .v2-composer-panel .dvx-mode-option-copy { @apply flex min-w-0 flex-1 flex-col gap-0.5; }
-  .v2-composer-panel .dvx-mode-option-label { @apply truncate text-[12px] font-medium leading-4 text-foreground; }
-  .v2-composer-panel .dvx-mode-option-desc { @apply line-clamp-1 text-[10.5px] leading-[14px] text-muted-foreground; }
+  .v2-composer-panel .dvx-mode-option-icon { @apply size-3.5 shrink-0 text-muted-foreground; }
+  .v2-composer-panel .dvx-mode-option[aria-checked='true'] .dvx-mode-option-icon { color: var(--strong-ink); }
+  .v2-composer-panel .dvx-mode-option-label { @apply min-w-0 flex-1 truncate text-[12.5px] font-normal leading-5 text-foreground; }
+  .v2-composer-panel .dvx-mode-option[aria-checked='true'] .dvx-mode-option-label { @apply font-medium; }
   .v2-composer-panel .dvx-radio-mark { @apply relative size-3 shrink-0; }
   .v2-composer-panel [aria-checked='true'] .dvx-radio-mark::after {
     content: '';

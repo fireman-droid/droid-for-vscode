@@ -10,6 +10,49 @@ export interface InlineDiffLine {
 type DiffTranslate = (message: string, params?: TranslationParams) => string;
 const defaultTranslate: DiffTranslate = (message, params) => translate('en', message, params);
 
+export interface ParsedDiffHunk {
+  readonly range: string;
+  readonly context: string;
+  readonly beforeStart: number;
+  readonly beforeCount: number;
+  readonly afterStart: number;
+  readonly afterCount: number;
+}
+
+/** Extracts range metadata and optional heading context from a unified hunk line. */
+export function parseDiffHunkHeader(text: string): ParsedDiffHunk | null {
+  const match = /^(@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@)(.*)$/.exec(text);
+  if (!match) return null;
+  return {
+    range: match[1]!,
+    context: match[6]!.trim(),
+    beforeStart: Number(match[2]),
+    beforeCount: match[3] === undefined ? 1 : Number(match[3]),
+    afterStart: Number(match[4]),
+    afterCount: match[5] === undefined ? 1 : Number(match[5]),
+  };
+}
+
+/** Counts unchanged lines skipped before a hunk; leading file gap is optional. */
+export function skippedLinesBeforeHunk(
+  previous: ParsedDiffHunk | null,
+  current: ParsedDiffHunk,
+  includeLeading: boolean,
+): number {
+  if (!previous) {
+    if (!includeLeading) return 0;
+    const beforeGap = current.beforeStart > 0 ? current.beforeStart - 1 : Infinity;
+    const afterGap = current.afterStart > 0 ? current.afterStart - 1 : Infinity;
+    const gap = Math.min(beforeGap, afterGap);
+    return Number.isFinite(gap) && gap > 0 ? gap : 0;
+  }
+  const prevAfterNext = previous.afterStart > 0 ? previous.afterStart + previous.afterCount : 0;
+  if (current.afterStart > 0 && prevAfterNext > 0) return Math.max(0, current.afterStart - prevAfterNext);
+  const prevBeforeNext = previous.beforeStart > 0 ? previous.beforeStart + previous.beforeCount : 0;
+  if (current.beforeStart > 0 && prevBeforeNext > 0) return Math.max(0, current.beforeStart - prevBeforeNext);
+  return 0;
+}
+
 /** Human-readable locations for a hunk; counts include unchanged context. */
 export function formatDiffHunkHeader(text: string, t: DiffTranslate = defaultTranslate): string {
   const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/.exec(text);

@@ -61,7 +61,7 @@ function PreviewApp() {
     : view === 'models' ? <ModelsApp transport={runtime} />
     : view === 'mission' ? <MissionControlApp vscode={runtime} />
     : view === 'viewer' ? <SessionViewerApp vscode={runtime} />
-    : view === 'review' ? <ReviewApp port={runtime} />
+    : view === 'review' ? <ReviewApp port={runtime} defaultShowFiles={window.innerWidth > 760} />
     : view === 'btw' ? <BtwPreview port={runtime} readOnly />
     : <ChatApp port={runtime} />;
   return <div className="preview-shell">

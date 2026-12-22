@@ -24,9 +24,9 @@
   }
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) .review-workbench {
-    --review-canvas: var(--surface);
-    --review-chrome: var(--chrome-surface);
-    --review-sidebar: var(--chrome-surface);
+    --review-canvas: light-dark(#f8f9fc, #0d1118);
+    --review-chrome: light-dark(#e9edf3, #131822);
+    --review-sidebar: light-dark(#eef1f6, #11161f);
   }
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) :is(.v2-composer-send, .v2-btw-send) {

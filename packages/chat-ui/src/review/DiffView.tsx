@@ -1,6 +1,6 @@
 import { useI18n } from '../i18n';
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type RefObject } from 'react';
-import { formatDiffHunkHeader, inlineDiffLines, type InlineDiffLine } from './inlineDiffLines';
+import { formatDiffHunkHeader, inlineDiffLines, parseDiffHunkHeader, skippedLinesBeforeHunk, type InlineDiffLine, type ParsedDiffHunk } from './inlineDiffLines';
 import { useDiffSyntax } from '../syntax/diffSyntax';
 import type { DiffSyntaxSource } from '../syntax/syntaxProtocol';
 import { DeferredDiffChunk, useDeferredDiff } from './deferredDiff';
@@ -21,12 +21,21 @@ const Code = memo(function Code({ text, highlighted, changes }: { text: string; 
   }, [text, highlighted, changes]);
   return html === null ? <code>{text || ' '}</code> : <code dangerouslySetInnerHTML={{ __html: html || ' ' }} />;
 });
-type DiffBlock<T> = { index: number; header: string } | { index: number; rows: readonly T[]; changes: readonly number[] };
-function diffBlocks<T>(rows: readonly T[], header: (row: T) => string | undefined, changed: (row: T) => boolean): DiffBlock<T>[] {
+type DiffBlock<T> =
+  | { index: number; header: string; parsed: ParsedDiffHunk | null; gap: number }
+  | { index: number; rows: readonly T[]; changes: readonly number[] };
+function diffBlocks<T>(rows: readonly T[], header: (row: T) => string | undefined, changed: (row: T) => boolean, includeLeading: boolean): DiffBlock<T>[] {
   const blocks: DiffBlock<T>[] = [];
+  let previousHunk: ParsedDiffHunk | null = null;
   for (let index = 0; index < rows.length;) {
     const text = header(rows[index]!);
-    if (text !== undefined) { blocks.push({ index: index++, header: text }); continue; }
+    if (text !== undefined) {
+      const parsed = parseDiffHunkHeader(text);
+      const gap = parsed ? skippedLinesBeforeHunk(previousHunk, parsed, includeLeading) : 0;
+      if (parsed) previousHunk = parsed;
+      blocks.push({ index: index++, header: text, parsed, gap });
+      continue;
+    }
     const start = index;
     const changes: number[] = [];
     while (index < rows.length && index - start < 64 && header(rows[index]!) === undefined) {
@@ -106,8 +115,8 @@ function SplitScrollbars({ root, before, after }: { root: RefObject<HTMLDivEleme
     </div>
   </div>)}</div>;
 }
-export const DiffView = memo(function DiffView({ patch, path, split = false, limit, source, questionKey = '' }: {
-  patch: string; path: string; split?: boolean; limit?: number; source?: DiffSyntaxSource; questionKey?: string;
+export const DiffView = memo(function DiffView({ patch, path, split = false, limit, source, questionKey = '', showColumnHeader = false }: {
+  patch: string; path: string; split?: boolean; limit?: number; source?: DiffSyntaxSource; questionKey?: string; showColumnHeader?: boolean;
 }) {
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
@@ -121,8 +130,16 @@ export const DiffView = memo(function DiffView({ patch, path, split = false, lim
   const question = useDiffQuestion(root, path, patch, JSON.stringify([path, questionKey, split]), rows, lines);
   const reference = useDiffReference(root, path);
   const blocks = useMemo(() => rows
-    ? diffBlocks(rows, (row) => row.header, (row) => row.left?.kind === 'remove' || row.right?.kind === 'add')
-    : diffBlocks(lines, (line) => line.kind === 'hunk' || line.kind === 'note' ? line.text : undefined, (line) => line.kind === 'add' || line.kind === 'remove'), [lines, rows]);
+    ? diffBlocks(rows, (row) => row.header, (row) => row.left?.kind === 'remove' || row.right?.kind === 'add', showColumnHeader)
+    : diffBlocks(lines, (line) => line.kind === 'hunk' || line.kind === 'note' ? line.text : undefined, (line) => line.kind === 'add' || line.kind === 'remove', showColumnHeader), [lines, rows, showColumnHeader]);
+  const counts = useMemo(() => {
+    let additions = 0, deletions = 0;
+    for (const line of lines) {
+      if (line.kind === 'add') additions++;
+      else if (line.kind === 'remove') deletions++;
+    }
+    return { additions, deletions };
+  }, [lines]);
   const columns = useMemo(() => {
     let before = 0, after = 0;
     for (const line of lines) {
@@ -142,9 +159,34 @@ export const DiffView = memo(function DiffView({ patch, path, split = false, lim
     style={{ '--diff-code-columns': Math.max(columns.before, columns.after) } as CSSProperties}
     role="region" aria-label={t("Diff for {p0}", { p0: path })} tabIndex={0}>
     {syntax.error ? <p data-ui-notice="" role="status" className="px-3 py-1 text-xs text-muted-foreground">{syntax.error}</p> : null}
+    {showColumnHeader ? <div data-ui-notice="" className="review-diff-cols" aria-hidden="true">
+      {split ? <>
+        <div className="review-diff-col is-before">
+          <span className="review-diff-col-sign">−</span>
+          <span className="review-diff-col-label">{t("Before")}</span>
+          <span className="review-diff-col-count">{t(counts.deletions === 1 ? "{count} deletion" : "{count} deletions", { count: counts.deletions })}</span>
+        </div>
+        <div className="review-diff-col is-after">
+          <span className="review-diff-col-sign">+</span>
+          <span className="review-diff-col-label">{t("After")}</span>
+          <span className="review-diff-col-count">{t(counts.additions === 1 ? "{count} addition" : "{count} additions", { count: counts.additions })}</span>
+        </div>
+      </> : <div className="review-diff-col is-unified">
+        <span className="review-diff-col-label">{t("Before → After")}</span>
+        <span className="review-diff-col-count"><i className="is-add">+{counts.additions}</i><b className="is-del">−{counts.deletions}</b></span>
+      </div>}
+    </div> : null}
     <div className="review-diff-content" key={`${path}:${split}`}>
       {blocks.map((block) => 'header' in block
-        ? <div key={block.index} className="review-hunk" title={block.header}>{formatDiffHunkHeader(block.header, t)}</div>
+        ? <Fragment key={block.index}>
+          {block.gap ? <div data-ui-notice="" className="review-diff-gap" aria-hidden="true">{t(block.gap === 1 ? "… {count} line" : "… {count} lines", { count: block.gap })}</div> : null}
+          <div data-ui-notice="" className="review-hunk" title={formatDiffHunkHeader(block.header, t)}>
+            {block.parsed ? <>
+              <span className="review-hunk-range">{block.parsed.range}</span>
+              {block.parsed.context ? <span className="review-hunk-context">{block.parsed.context}</span> : null}
+            </> : formatDiffHunkHeader(block.header, t)}
+          </div>
+        </Fragment>
         : <DeferredDiffChunk key={block.index} count={block.rows.length} changes={block.changes} defer={defer} observe={observe}
           pinned={!!question && ((question.inlineRow != null && question.inlineRow >= block.index && question.inlineRow < block.index + block.rows.length) || (question.endRow >= block.index && question.endRow < block.index + block.rows.length)) || !!reference && block.rows.some(row => {
             const side = reference.side ?? 'after';

@@ -62,7 +62,7 @@ export function ReviewFileSection({ entry, flow, port, split, open, onOpenChange
     open={open} onOpenChange={onOpenChange}>
     <header className="review-section-heading">
       <CollapsibleTrigger asChild><Button variant="plain" size="none" className="review-section-title" title={entry.path}>
-        <ChevronRight className="review-section-chevron" aria-hidden /><ChangeFileIcon path={entry.path} />
+        <ChevronRight className="review-section-chevron" aria-hidden /><span className="review-section-icon-box" aria-hidden="true"><ChangeFileIcon path={entry.path} /></span>
         <span className="review-section-path">
           {directory ? <span className="review-section-dir">{directory}</span> : null}
           <span className="review-section-name">{basename}</span>
@@ -100,7 +100,7 @@ export function ReviewFileSection({ entry, flow, port, split, open, onOpenChange
         : recordedEntries ? <RecordedFileReview entries={recordedEntries} content={recordedContent} path={entry.path}
           split={split} loading={read.pending} showDiffControls={false} preserveReadingPosition={false}
           selectedToolUseId={read.toolUseId} onSelectEdit={toolUseId => flow.selectRecordedEdit(toolUseId, entry.path)} />
-        : patch && patch !== '@@' ? <DiffView patch={patch} path={entry.path} split={split} source={file?.syntaxSource} />
+        : patch && patch !== '@@' ? <DiffView patch={patch} path={entry.path} split={split} source={file?.syntaxSource} showColumnHeader />
         : operationFile?.contentRestricted ? null
         : <p data-ui-notice="" className="review-empty">{operationFile ? t("File {p0}. Text changes were not recorded.", { p0: operationFile.kind })
           : review?.scopeKind === 'operations' ? t("No text Diff evidence is available.") : t("No net text changes.")}</p>}

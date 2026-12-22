@@ -37,7 +37,7 @@ export const ReviewFiles = memo(function ReviewFiles({ files, selected, onSelect
   const setUnreviewed = (unreviewed: boolean) => updateFilters({ query: filter, unreviewed });
   const [tree, setTree] = useState(side === 'right');
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const [width, setWidth] = useState(224);
+  const [width, setWidth] = useState(260);
   const [maxWidth, setMaxWidth] = useState(440);
   const panel = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -66,6 +66,17 @@ export const ReviewFiles = memo(function ReviewFiles({ files, selected, onSelect
     }
     return [...value];
   }, [filtered, tree]);
+  const groupCounts = useMemo(() => new Map(groups.map(([directory, items]) => [directory, items.length])), [groups]);
+  const reviewedCount = useMemo(() => files.filter(file => file.status === 'reviewed').length, [files]);
+  const allReviewed = files.length > 0 && reviewedCount === files.length;
+  const totals = useMemo(() => {
+    let additions = 0, deletions = 0, hasCounts = false;
+    for (const file of files) {
+      if (file.additions !== null) { additions += file.additions; hasCounts = true; }
+      if (file.deletions !== null) { deletions += file.deletions; hasCounts = true; }
+    }
+    return hasCounts ? { additions, deletions } : null;
+  }, [files]);
   const rows = useMemo(() => groups.flatMap(([directory, files]): FileRow[] => [
     ...(directory ? [{ key: `directory:${directory}`, directory }] : []),
     ...(!directory || !collapsed.has(directory) ? files.map((file) => ({ key: `file:${file.path}`, directory, file })) : []),
@@ -75,10 +86,10 @@ export const ReviewFiles = memo(function ReviewFiles({ files, selected, onSelect
   const list = useVirtualList({ keys, enabled: virtual, useFlushSync: false, revealKey: selected ? `file:${selected}` : null,
     estimateSize: (index) => {
       const file = rows[index]?.file;
-      if (!file) return 34;
+      if (!file) return 28;
       const contentHeight = 18 + (!tree && file.path.includes('/') ? 16 : 0) + (visibleStatuses.has(file.status) ? 16 : 0);
       // Include compact row padding; actual sizes are measured after rendering.
-      return Math.max(32, contentHeight + 8);
+      return Math.max(28, contentHeight + 6);
     } });
   useLayoutEffect(() => {
     if (!selected || !tree) return;
@@ -114,28 +125,41 @@ export const ReviewFiles = memo(function ReviewFiles({ files, selected, onSelect
   });
   return <aside ref={panel} className="review-files" data-side={side} data-open={open ? 'true' : 'false'} aria-hidden={!open || undefined} inert={!open || undefined} aria-label={t("Changed files")} style={{ '--review-files-width': `${visibleWidth}px` } as CSSProperties}>
     <div className="review-files-inner">
-    <div className="review-files-tools">
-      <div className="review-file-search"><Search aria-hidden="true" />
-        <Input className="h-7 pl-7 text-xs" type="search" aria-label={t("Filter files")} placeholder={t("Filter files")} value={filter} onChange={(event) => setFilter(event.target.value)} />
+    <div className="review-files-head">
+      <div data-ui-notice="" className="review-files-title">
+        <strong>{unreviewed ? t("Unreviewed files") : t("Changed files")}</strong>
+        <span className="review-files-count">{filtered.length === files.length ? files.length : `${filtered.length} / ${files.length}`}</span>
       </div>
-      <Popover><PopoverTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={t("File filters")} data-active={unreviewed}><SlidersHorizontal /></Button></PopoverTrigger>
-        <PopoverContent className="review-file-options p-1" data-motion="anchored" align="end" sideOffset={4}>
-          <label className="review-unreviewed"><Checkbox checked={unreviewed} onCheckedChange={(checked) => setUnreviewed(checked === true)} />{t("Unreviewed only")}</label>
-        </PopoverContent>
-      </Popover>
-      <ToggleGroup type="single" className="review-file-layout" aria-label={t("File layout")} value={tree ? 'tree' : 'list'} onValueChange={(value) => { if (value) setTree(value === 'tree'); }}>
-        <ToggleGroupItem className="h-7 w-6 p-1" value="list" aria-label={t("Show flat file list")} title={t("List view")}><List aria-hidden="true" /></ToggleGroupItem>
-        <ToggleGroupItem className="h-7 w-6 p-1" value="tree" aria-label={t("Show file tree")} title={t("Tree view")}><FolderTree aria-hidden="true" /></ToggleGroupItem>
-      </ToggleGroup>
+      <div className="review-files-head-actions">
+        <Popover><PopoverTrigger asChild><Button variant="ghost" size="icon-sm" className="review-files-filter-btn" aria-label={t("File filters")} data-active={unreviewed}><SlidersHorizontal /></Button></PopoverTrigger>
+          <PopoverContent className="review-file-options p-1" data-motion="anchored" align="end" sideOffset={4}>
+            <label className="review-unreviewed"><Checkbox checked={unreviewed} onCheckedChange={(checked) => setUnreviewed(checked === true)} />{t("Unreviewed only")}</label>
+          </PopoverContent>
+        </Popover>
+        <ToggleGroup type="single" className="review-file-layout" aria-label={t("File layout")} value={tree ? 'tree' : 'list'} onValueChange={(value) => { if (value) setTree(value === 'tree'); }}>
+          <ToggleGroupItem className="h-6 w-6 p-1" value="list" aria-label={t("Show flat file list")} title={t("List view")}><List aria-hidden="true" /></ToggleGroupItem>
+          <ToggleGroupItem className="h-6 w-6 p-1" value="tree" aria-label={t("Show file tree")} title={t("Tree view")}><FolderTree aria-hidden="true" /></ToggleGroupItem>
+        </ToggleGroup>
+      </div>
     </div>
-    <div data-ui-notice="" className="review-files-title"><strong>{unreviewed ? t("Unreviewed files") : t("Changed files")}</strong><span>{filtered.length === files.length ? files.length : `${filtered.length} / ${files.length}`}</span></div>
+    {files.length > 0 ? <div data-ui-notice="" className="review-files-summary">
+      <span className="review-files-read" data-all={allReviewed ? 'true' : undefined}>
+        <Check aria-hidden="true" /><span>{t('{reviewed} of {total} reviewed', { reviewed: reviewedCount, total: files.length })}</span>
+      </span>
+      {totals ? <span className="review-file-stats"><i>+{totals.additions}</i><b>−{totals.deletions}</b></span> : null}
+    </div> : null}
+    <div className="review-files-search-bar">
+      <div className="review-file-search"><Search aria-hidden="true" />
+        <Input className="h-[26px] pl-7 text-xs" type="search" aria-label={t("Filter files")} placeholder={t("Filter files")} value={filter} onChange={(event) => setFilter(event.target.value)} />
+      </div>
+    </div>
     <ScrollArea className="review-file-scroll" viewportClassName="review-file-list" viewportRef={list.viewport}
       aria-label={t("Changed files")} viewportProps={{ onKeyDown: list.onKeyDown, onFocusCapture: list.onFocusCapture, onBlurCapture: list.onBlurCapture }}>
       <div style={virtual ? { position: 'relative', height: list.virtualizer.getTotalSize() } : undefined}>
       {[...visibleGroups].map(([directory, items]) => <Collapsible key={directory} open={!directory || !collapsed.has(directory)} onOpenChange={(open) => setCollapsed((old) => {
         const next = new Set(old); if (open) next.delete(directory); else next.add(directory); return next;
       })}>
-        {items.filter((item) => !rows[item.index]!.file).map((item) => <div key={item.key} {...rowProps(item)}><CollapsibleTrigger asChild><Button variant="plain" size="none" className="review-directory" aria-label={`${collapsed.has(directory) ? t("Expand") : t("Collapse")} ${directory}`}>
+        {items.filter((item) => !rows[item.index]!.file).map((item) => <div key={item.key} {...rowProps(item)}><CollapsibleTrigger asChild><Button variant="plain" size="none" className="review-directory" data-count={groupCounts.get(directory)} aria-label={`${collapsed.has(directory) ? t("Expand") : t("Collapse")} ${directory}`}>
           {collapsed.has(directory) ? <ChevronRight aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}<Folder aria-hidden="true" /><span title={directory}>{directory}</span>
         </Button></CollapsibleTrigger></div>)}
         <CollapsibleContent>{items.filter((item) => rows[item.index]!.file).map((item) => {
@@ -147,15 +171,17 @@ export const ReviewFiles = memo(function ReviewFiles({ files, selected, onSelect
             file.additions === null ? null : t('{count} additions', { count: file.additions }),
             file.deletions === null ? null : t('{count} deletions', { count: file.deletions })].filter(Boolean).join(', ');
           return <div key={item.key} {...rowProps(item)}><Button variant="plain" size="none" className="review-file"
+          data-nested={tree && directory ? 'true' : undefined}
           data-review-status={file.status} aria-current={selected === file.path ? 'true' : undefined} aria-label={label} onClick={() => onSelect(file.path)} title={`${file.path}\n${reviewState}`}>
-          {file.status === 'reviewed' ? <Check className="review-file-check" aria-hidden="true" /> : <ChangeFileIcon path={file.path} />}
+          {file.changeKind ? <span className="review-file-kind" data-kind={file.changeKind} title={file.changeKind} aria-hidden="true">{file.changeKind === 'untracked' ? 'U' : file.changeKind[0]!.toUpperCase()}</span>
+            : <ChangeFileIcon path={file.path} />}
           <span className="review-file-name">
             <span className="review-file-basename" title={basename}>{basename}</span>
             {!tree && directory ? <small className="review-file-directory" title={directory}>{directory}</small> : null}
             {visibleStatuses.has(file.status) ? <small className="review-file-review-state">{reviewState}</small> : null}
           </span>
-          {file.changeKind ? <span className="review-file-kind" title={file.changeKind}>{file.changeKind === 'untracked' ? 'U' : file.changeKind[0]!.toUpperCase()}</span> : null}
           <span className="review-file-stats"><i>{file.additions === null ? '' : `+${file.additions}`}</i><b>{file.deletions === null ? '' : `−${file.deletions}`}</b></span>
+          <Check className="review-file-check" data-reviewed={file.status === 'reviewed' ? 'true' : 'false'} aria-hidden="true" />
         </Button></div>;
         })}</CollapsibleContent>
       </Collapsible>)}
@@ -165,6 +191,6 @@ export const ReviewFiles = memo(function ReviewFiles({ files, selected, onSelect
       </p> : null}
     </ScrollArea>
     </div>
-    <ResizeHandle edge={side === 'right' ? 'left' : 'right'} value={visibleWidth} min={minWidth} max={maxWidth} defaultValue={224} label={t("Resize file sidebar")} onValueChange={setWidth} />
+    <ResizeHandle edge={side === 'right' ? 'left' : 'right'} value={visibleWidth} min={minWidth} max={maxWidth} defaultValue={260} label={t("Resize file sidebar")} onValueChange={setWidth} />
   </aside>;
 });

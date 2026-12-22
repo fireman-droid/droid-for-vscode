@@ -1,6 +1,6 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useRef } from 'react';
-import { ArrowDown, ArrowUp, Check, ChevronDown, Columns2, GitCompare, MoreHorizontal, PanelRight, RefreshCw, Rows2, Search } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Columns2, GitCompare, MoreHorizontal, PanelRight, RefreshCw, Rows2, Search } from 'lucide-react';
 import { REVIEW_SCOPE_KINDS, type ReviewScopeKind } from '../../shared/protocol/reviewProtocol';
 import { Button } from '../ui/button';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '../ui/selection';
@@ -51,8 +51,8 @@ export function ReviewToolbar({ flow, split, onSplit, showFiles, onFiles, onFind
       <Tooltip content={t("Split")}><ToggleGroupItem value="split" aria-label={t("Split")}><Columns2 /></ToggleGroupItem></Tooltip>
     </ToggleGroup>
     <div className="review-change-navigation">
-      <ReviewIconButton variant="ghost" size="icon-sm" aria-label={t("Previous change")} disabled={!valid || scopePending || !files.length} onClick={() => onHunk(-1)}><ArrowUp /></ReviewIconButton>
-      <ReviewIconButton variant="ghost" size="icon-sm" aria-label={t("Next change")} disabled={!valid || scopePending || !files.length} onClick={() => onHunk(1)}><ArrowDown /></ReviewIconButton>
+      <ReviewIconButton variant="ghost" size="icon-sm" aria-label={t("Previous change")} disabled={!valid || scopePending || !files.length} onClick={() => onHunk(-1)}><ChevronUp /></ReviewIconButton>
+      <ReviewIconButton variant="ghost" size="icon-sm" aria-label={t("Next change")} disabled={!valid || scopePending || !files.length} onClick={() => onHunk(1)}><ChevronDown /></ReviewIconButton>
     </div>
     <DropdownMenu><DropdownMenuTrigger asChild><ReviewIconButton variant="ghost" size="icon-sm" aria-label={t("Review options")}><MoreHorizontal /></ReviewIconButton></DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="review-menu review-options-menu" onCloseAutoFocus={event => {

@@ -19,7 +19,7 @@ import { UiEnvironmentProvider, useUiEnvironment } from '@droidvisx/chat-ui/envi
 import { DiffReferenceContext } from '@droidvisx/chat-ui/review/diffReference';
 import type { CodeReference } from '@droidvisx/chat-ui/chat/codeReferences';
 
-export function ReviewApp({ port }: { port: ReviewPort }) {
+export function ReviewApp({ port, defaultShowFiles = false }: { port: ReviewPort; defaultShowFiles?: boolean }) {
   const { t } = useI18n();
   const flow = useReviewWorkbench(port);
   const { target, review, current, actions } = flow;
@@ -29,7 +29,7 @@ export function ReviewApp({ port }: { port: ReviewPort }) {
   const codeReferencePath = useCallback((path: string) => /^(?:[a-z]:[\\/]|\/)/i.test(path) || !target?.workspaceRoot
     ? path : `${target.workspaceRoot.replace(/[\\/]$/, '')}/${path}`, [target?.workspaceRoot]);
   const [split, setSplit] = useState(true);
-  const [showFiles, setShowFiles] = useState(false);
+  const [showFiles, setShowFiles] = useState(defaultShowFiles);
   const [commit, setCommit] = useState(false);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [filters, setFilters] = useState<ReviewFileFilters>({ query: '', unreviewed: false });

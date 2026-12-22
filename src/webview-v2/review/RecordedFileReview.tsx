@@ -42,9 +42,9 @@ function SavedEdit({ entry, index, path, split, fullContext, showHeader = false,
   return <section className="review-recorded-patch">
     {showHeader ? <header><span className="review-operation-number">{t("Edit")} {index + 1}</span><strong>{t(operationName(entry))}</strong><OperationStats entry={entry} /></header> : null}
     {entry.message && !(fullContext && entry.fullPatch !== undefined) ? <p data-ui-notice="" className="review-recorded-note">{entry.message}</p> : null}
-    {fullContext && entry.fullPatch !== undefined ? <DiffView patch={entry.fullPatch} path={path} split={split} source={entry.syntaxSource} questionKey={entry.toolUseId} />
+    {fullContext && entry.fullPatch !== undefined ? <DiffView patch={entry.fullPatch} path={path} split={split} source={entry.syntaxSource} questionKey={entry.toolUseId} showColumnHeader />
       : entry.submittedContent !== undefined ? <RecordedSource content={entry.submittedContent} path={path} label={t("Submitted file version")} />
-      : hasOperationTextChanges(entry.fullPatch ?? entry.patch) ? <DiffView patch={entry.patch} path={path} split={split} source={entry.syntaxSource} questionKey={entry.toolUseId} />
+      : hasOperationTextChanges(entry.fullPatch ?? entry.patch) ? <DiffView patch={entry.patch} path={path} split={split} source={entry.syntaxSource} questionKey={entry.toolUseId} showColumnHeader />
       : entry.bodyRef ? <p data-ui-notice="" className="review-recorded-note" role="status">{showHeader ? t("Select this edit from History to read its saved content.") : loading ? t("Reading saved edit…") : t("Saved content is not loaded. Retry loading this edit.")}</p>
       : <div data-ui-notice="" className="review-recorded-empty"><Info aria-hidden /><div><strong>{t("No saved text for this operation")}</strong><p>{t("The operation result is retained; its code changes are unavailable.")}</p></div></div>}
   </section>;

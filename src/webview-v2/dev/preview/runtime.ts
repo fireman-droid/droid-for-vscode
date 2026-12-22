@@ -7,7 +7,7 @@ import { isStrictRecord } from '../../../shared/validation/strictValidation';
 import { getStudioScenario } from '../scenarios';
 import { createPanelPreview } from '../panelPreview';
 import type { StudioConfig } from '../studioRuntime';
-import { createMissionSetupPreview, previewSettings, reviewEntries, reviewScope } from './fixtures';
+import { createMissionSetupPreview, previewSettings, reviewFilePatches, reviewScope } from './fixtures';
 import { createPreviewModelsHandler } from './modelsPreview';
 import { createReplyPlayback } from './replyPlayback';
 import { createReviewPlayback } from './reviewPlayback';
@@ -174,12 +174,15 @@ export function createPreviewRuntime(config: StudioConfig, callbacks: {
           valid: true, operation: null, operationPath: reviewScope.files[0]!.path, toolUseId: 'preview-edit' });
         emit({ type: 'review.state', sequence: ++sequence, state: reviewScope });
         return;
-      case 'reviewPanel.readFile':
+      case 'reviewPanel.readFile': {
+        const path = typeof request.path === 'string' ? request.path : '';
+        const recordedOperations = Object.hasOwn(reviewFilePatches, path) ? reviewFilePatches[path]! : null;
         emit({ type: 'reviewPanel.file', requestId: request.requestId, reviewScopeId: reviewScope.reviewScopeId,
-          path: request.path, version: 'preview-v1', patch: '', truncated: false,
-          error: request.path === reviewScope.files[0]!.path ? null : PREVIEW_NOTICE,
-          recordedOperations: request.path === reviewScope.files[0]!.path ? reviewEntries : [] });
+          path, version: 'preview-v1', patch: '', truncated: false,
+          error: recordedOperations ? null : PREVIEW_NOTICE,
+          recordedOperations: recordedOperations ?? [] });
         return;
+      }
       case 'review.listBranches':
         emit({ type: 'review.branches', sequence: ++sequence, sessionId: reviewScope.sessionId,
           requestId: request.requestId, refs: [] });
