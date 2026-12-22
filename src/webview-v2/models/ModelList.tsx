@@ -3,6 +3,7 @@ import { Ban, Check, MoreHorizontal, Pencil, Play, RotateCcw, Trash2 } from 'luc
 import type { ManagedModel, ModelsAction, ModelsSnapshot } from '../../shared/protocol/modelManagerProtocol';
 import { Button } from '../ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { detectModelProvider, ProviderMark } from './ProviderMark';
 
 export function ModelList({ models, snapshot, disabled, onAction, onEdit }: {
   readonly models: readonly ManagedModel[];
@@ -26,6 +27,9 @@ export function ModelList({ models, snapshot, disabled, onAction, onEdit }: {
           provider: connection.protocol, baseUrl: connection.baseUrl, enabled: !enabled });
       };
       return <article key={`${model.rawIndex}:${model.model}`} className="models-model-row" data-current={current || undefined}>
+        <span className="models-model-symbol" aria-hidden="true">
+          <ProviderMark provider={detectModelProvider(model.model, model.displayName)} size={16} />
+        </span>
         <div className="min-w-0 flex-1">
           <h4 className="models-model-name">{model.displayName || model.model}</h4>
           <span className="models-model-id">{model.model}</span>

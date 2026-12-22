@@ -45,7 +45,7 @@ export function SelectContent({ align = 'end', children, className, ...props }: 
         align={align}
         sideOffset={4}
         collisionPadding={8}
-        className={cn('dvx-overlay-surface z-50 max-h-[var(--radix-select-content-available-height)] w-max min-w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-16px)] overflow-auto rounded-[12px] border border-[var(--glass-edge,var(--panel-edge))] p-1.5 text-popover-foreground outline-none', className)}
+        className={cn('dvx-overlay-surface z-50 max-h-[var(--radix-select-content-available-height)] w-max min-w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-16px)] overflow-auto rounded-[14px] p-1.5 text-popover-foreground outline-none', className)}
         {...props}
       >
         <SelectPrimitive.Viewport className="w-full min-w-0">{children}</SelectPrimitive.Viewport>

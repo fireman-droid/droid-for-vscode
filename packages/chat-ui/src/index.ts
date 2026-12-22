@@ -29,6 +29,8 @@ export { CodeBlock } from './content/CodeBlock';
 export { ContentProvider, type ContentEnvironment, type ContentActions } from './content/context';
 export { ToolActionsContext, useToolActions, type ToolActions } from './content/toolActions';
 export { MediaPreview, ImageContent } from './content/MediaPreview';
+export { ImageGallery, type ImageGalleryItem } from './content/ImageGallery';
+export { SvgBlock } from './content/SvgBlock';
 export { StagedImagePreview } from './content/StagedImagePreview';
 export { DiffView } from './review/DiffView';
 export { ReviewFiles } from './review/ReviewFiles';

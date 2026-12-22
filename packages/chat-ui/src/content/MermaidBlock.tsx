@@ -1,18 +1,17 @@
 import { useI18n } from '../i18n';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { GitFork } from 'lucide-react';
 import { adoptDiagramStyles, reapplyInlineStyles, type MermaidOutcome } from '../markdown/diagramStyles';
-import { Button } from '../ui/button';
 import { CodeBlock } from './CodeBlock';
 import { MarkdownState, useContent } from './context';
-import { MediaPreview, type MediaSize } from './MediaPreview';
+import { FigureFrame } from './FigureFrame';
+import type { MediaSize } from './MediaPreview';
 
 export function MermaidBlock({ text }: { readonly text: string }) {
   const { t } = useI18n();
   const { streaming } = useContext(MarkdownState);
   const { theme, renderDiagram } = useContent();
   const [outcome, setOutcome] = useState<MermaidOutcome | null>(null);
-  const [source, setSource] = useState(false);
-  const [open, setOpen] = useState(false);
   const [size, setSize] = useState<MediaSize | null>(null);
   useEffect(() => {
     if (streaming || !renderDiagram) return;
@@ -26,13 +25,18 @@ export function MermaidBlock({ text }: { readonly text: string }) {
     <CodeBlock text={text} language="mermaid" />
     {outcome?.ok === false ? <p role="status" className="text-xs text-muted-foreground">{t("Diagram could not be rendered; showing the source.")}</p> : null}
   </>;
-  return <div className="my-3 space-y-1">
-    {source ? <CodeBlock text={text} language="mermaid" /> : <Button variant="plain" size="none" aria-label={t("Enlarge diagram")} className="v2-media-trigger v2-diagram-trigger block w-full overflow-hidden rounded border border-border p-2" onClick={() => setOpen(true)}>
-      <DiagramFigure svg={outcome.svg} css={outcome.css} onSize={setSize} />
-    </Button>}
-    <Button variant="ghost" size="sm" onClick={() => setSource(!source)}>{source ? t("Hide source") : t("View source")}</Button>
-    {open ? <MediaPreview label={t("Diagram preview")} size={size} onClose={() => setOpen(false)}><DiagramFigure svg={outcome.svg} css={outcome.css} full /></MediaPreview> : null}
-  </div>;
+  return (
+    <FigureFrame
+      language="mermaid"
+      highlightLanguage="mermaid"
+      icon={<GitFork className="size-3.5" aria-hidden="true" />}
+      rawText={text}
+      previewLabel={t("Diagram preview")}
+      enlargeLabel={t("Enlarge diagram")}
+      size={size}
+      renderFigure={(full) => <DiagramFigure svg={outcome.svg} css={outcome.css} full={full} onSize={full ? undefined : setSize} />}
+    />
+  );
 }
 
 function DiagramFigure({ svg, css, full, onSize }: { readonly svg: string; readonly css: string; readonly full?: boolean; readonly onSize?: (size: MediaSize) => void }) {

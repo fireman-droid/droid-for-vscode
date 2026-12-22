@@ -82,17 +82,20 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
   }, [page, navigationId]);
   const button = (kind: Panel, label: string, children: React.ReactNode, className = '') => {
     return <Popover open={panel === kind} onOpenChange={(value) => value ? open(kind) : close()}>
+      {!editorOwner && kind === 'context' ? <PopoverAnchor virtualRef={composer} /> : null}
       <PopoverTrigger asChild><Button variant="ghost" size="sm"
         aria-label={label} title={label} disabled={disabled || ((kind === 'mode' || kind === 'model') && confirmed === null)}
         className={`h-6 min-w-0 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent data-[state=open]:text-foreground ${className}`}>
         {children}
       </Button></PopoverTrigger>
-      <PopoverContent side="top" align={kind === 'model' || kind === 'context' || (kind === 'mode' && editorOwner) ? 'end' : 'start'} sideOffset={8}
-        className={`v2-composer-panel overflow-y-auto rounded-[14px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))] ${
-          kind === 'mode' ? 'w-max min-w-[152px]'
-          : kind === 'model' ? 'w-[304px] max-w-[min(340px,calc(100vw-16px))]'
-          : kind === 'context' ? 'w-[312px] max-w-[min(348px,calc(100vw-16px))]'
-          : 'w-[304px] max-w-[min(340px,calc(100vw-16px))]'
+      <PopoverContent side="top"
+        align={!editorOwner && kind === 'context' ? 'center' : (kind === 'model' || kind === 'context' || (kind === 'mode' && editorOwner) ? 'end' : 'start')}
+        sideOffset={editorOwner ? 12 : 16}
+        className={`v2-composer-panel overflow-y-auto rounded-[16px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))] ${
+          kind === 'mode' ? 'w-max min-w-[164px]'
+          : kind === 'model' ? 'w-[356px] max-w-[calc(100vw-24px)]'
+          : kind === 'context' ? 'w-[min(452px,calc(100vw-24px))]'
+          : 'w-[316px] max-w-[calc(100vw-24px)]'
         }`}
         data-editor-popup-owner={editorOwner}>
         {kind === 'settings' ? <SettingsPopover id={`${id}-settings`} view={view} settings={state.settings} skills={state.skills} mcp={state.mcp} plugins={state.plugins} showModeControl={false}
@@ -118,8 +121,8 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
         the same surface above the Composer, not a separate dialog. */}
     {editorOwner ? null : <Popover open={panel === 'limits'} onOpenChange={(value) => value ? open('limits') : close()}>
       <PopoverAnchor virtualRef={composer} />
-      <PopoverContent side="top" align="end" sideOffset={8}
-        className="v2-composer-panel w-[324px] max-w-[min(360px,calc(100vw-16px))] overflow-y-auto rounded-[14px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))]">
+      <PopoverContent side="top" align="center" sideOffset={16}
+        className="v2-composer-panel w-[min(452px,calc(100vw-24px))] overflow-y-auto rounded-[16px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))]">
         <LimitsPopover id={`${id}-limits`} account={state.account}
           disabled={state.account?.status === 'loading'} onRefresh={actions.handleLimitsRefresh} onClose={close} />
       </PopoverContent>

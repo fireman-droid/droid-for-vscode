@@ -10,6 +10,7 @@ import { ActivityGroup, clusterActivity } from './ActivityGroup';
 import { TranscriptRow } from './TranscriptRow';
 import { AiOperationSummary } from './AiOperationSummary';
 import type { OperationSummary } from './operationSummary';
+import { ImageGallery, type ImageGalleryItem } from '../content/ImageGallery';
 
 export const AssistantReply = memo(function AssistantReply({ descriptor, status, waiting, replyText, completedAt, regenerate, fork, renderItem, readOnly = false, operationSummary, operationsLive = status.type === 'running', isLatest = true, onInteract }: {
   readonly descriptor: AssistantGroupDescriptor;
@@ -37,16 +38,53 @@ export const AssistantReply = memo(function AssistantReply({ descriptor, status,
   [descriptor.id, status.type, readOnly, onInteract]);
   const render = renderItem ?? renderDefault;
   const diagnosticOnly = descriptor.items.every((item) => item.kind === 'diagnostic');
+  const renderedClusters: ReactNode[] = [];
+  for (let i = 0; i < clusters.length; ) {
+    const cluster = clusters[i]!;
+    if (cluster.grouped) {
+      renderedClusters.push(
+        <ActivityGroup
+          key={cluster.id} messageId={descriptor.id} cluster={cluster} turnId={descriptor.turnId}
+          running={status.type === 'running'} tail={i === clusters.length - 1}
+          incomplete={status.type === 'incomplete' ? status.reason : null} waiting={waiting}
+          renderItem={render}
+        />,
+      );
+      i += 1;
+      continue;
+    }
+    const first = cluster.items[0]!;
+    if (!renderItem && first.kind === 'image' && first.data.length > 0) {
+      const run: typeof clusters = [cluster];
+      let j = i + 1;
+      while (j < clusters.length) {
+        const next = clusters[j]!;
+        const candidate = !next.grouped ? next.items[0] : undefined;
+        if (!candidate || candidate.kind !== 'image' || candidate.data.length === 0) break;
+        run.push(next);
+        j += 1;
+      }
+      if (run.length >= 2) {
+        const galleryItems: ImageGalleryItem[] = run.map((entry) => {
+          const img = entry.items[0] as Extract<SessionTranscriptItem, { kind: 'image' }>;
+          return {
+            id: entry.id,
+            src: `data:${img.mediaType};base64,${img.data}`,
+            alt: img.generated ? t("Generated image") : t("Message attachment"),
+            generated: img.generated,
+          };
+        });
+        renderedClusters.push(<ImageGallery key={run[0]!.id} items={galleryItems} />);
+        i = j;
+        continue;
+      }
+    }
+    renderedClusters.push(<div key={cluster.id} className="contents">{render(first, false)}</div>);
+    i += 1;
+  }
   return <ReplyView label={diagnosticOnly ? t("System notice") : readOnly ? t("Subagent") : 'Droid'} diagnosticOnly={diagnosticOnly}
     readOnly={readOnly} replyText={replyText} running={status.type === 'running'} completedAt={completedAt} regenerate={regenerate} fork={fork} revealActions={isLatest}>
-    {clusters.map((cluster, index) => cluster.grouped ? (
-      <ActivityGroup
-        key={cluster.id} messageId={descriptor.id} cluster={cluster} turnId={descriptor.turnId}
-        running={status.type === 'running'} tail={index === clusters.length - 1}
-        incomplete={status.type === 'incomplete' ? status.reason : null} waiting={waiting}
-        renderItem={render}
-      />
-    ) : <div key={cluster.id} className="contents">{render(cluster.items[0]!, false)}</div>)}
+    {renderedClusters}
     {summarized ? <AiOperationSummary summary={operationSummary!} onInteract={onInteract} /> : null}
   </ReplyView>;
 }, (before, after) => {

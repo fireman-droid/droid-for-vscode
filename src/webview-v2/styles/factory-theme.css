@@ -9,34 +9,39 @@
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) .v2-chat-surface {
     --chat-code-surface: var(--code-surface);
-    --chat-message-surface: light-dark(rgb(24 26 44 / 4.5%), rgb(255 255 255 / 5%));
+    --chat-message-surface: light-dark(rgb(255 255 255 / 66%), rgb(210 226 255 / 5%));
     --chat-composer-surface: var(--composer-surface);
-    --chat-review-surface: var(--soft-surface);
-    --chat-edge: var(--edge);
+    --chat-review-surface: var(--card-surface);
+    --chat-edge: var(--hairline);
   }
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) .v2-btw-composer {
     background: var(--composer-surface);
+    backdrop-filter: var(--composer-filter);
+    -webkit-backdrop-filter: var(--composer-filter);
+    box-shadow: var(--shadow-composer);
+    border-color: transparent;
   }
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) .review-workbench {
     --review-canvas: var(--surface);
-    --review-chrome: var(--soft-surface);
+    --review-chrome: var(--chrome-surface);
+    --review-sidebar: var(--chrome-surface);
   }
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) :is(.v2-composer-send, .v2-btw-send) {
-    background: var(--action);
-    color: var(--action-ink);
+    background: var(--send-surface, var(--action));
+    color: var(--send-ink, var(--action-ink));
     border-color: transparent;
   }
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) :is(.v2-composer-send, .v2-btw-send):hover:not(:disabled) {
-    background: color-mix(in oklab, var(--action) 86%, var(--surface));
+    background: color-mix(in oklab, var(--send-surface, var(--action)) 86%, var(--surface));
     border-color: transparent;
   }
 
   :root:is([data-theme-preference='light'], [data-theme-preference='dark']) :is(.v2-composer-send, .v2-btw-send):active:not(:disabled) {
-    background: color-mix(in oklab, var(--action) 76%, var(--surface));
+    background: color-mix(in oklab, var(--send-surface, var(--action)) 76%, var(--surface));
     border-color: transparent;
   }
 

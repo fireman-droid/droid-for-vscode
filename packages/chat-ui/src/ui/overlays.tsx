@@ -50,7 +50,7 @@ export function HoverCardContent({
         sideOffset={sideOffset}
         collisionPadding={8}
         className={cn(
-          'dvx-overlay-surface z-50 max-h-[var(--radix-hover-card-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto rounded-[14px] border border-[var(--glass-edge,var(--panel-edge))] p-3 text-popover-foreground outline-none',
+          'dvx-overlay-surface z-50 max-h-[var(--radix-hover-card-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto rounded-[16px] p-3 text-popover-foreground outline-none',
           className,
         )}
         {...props}
@@ -76,7 +76,7 @@ export function PopoverContent({
         sideOffset={sideOffset}
         collisionPadding={8}
         className={cn(
-          'dvx-overlay-surface v2-popover z-40 max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto rounded-[14px] border border-[var(--glass-edge,var(--panel-edge))] p-2 text-popover-foreground outline-none',
+          'dvx-overlay-surface v2-popover z-40 max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto rounded-[16px] p-2 text-popover-foreground outline-none',
           className,
         )}
         {...props}
@@ -108,7 +108,7 @@ export function DialogContent({
       <DialogPrimitive.Content
         data-webview-overlay=""
         data-slot="dialog-content"
-        className={cn('dvx-overlay-surface v2-dialog fixed inset-x-2 top-[10%] z-50 mx-auto max-h-[80%] max-w-lg overflow-auto rounded-[16px] border border-[var(--glass-edge,var(--panel-edge))] p-4 text-popover-foreground outline-none', className)}
+        className={cn('dvx-overlay-surface v2-dialog fixed inset-x-2 top-[10%] z-50 mx-auto max-h-[80%] max-w-lg overflow-auto rounded-[16px] p-4 text-popover-foreground outline-none', className)}
         {...props}
       >
         {children}
@@ -136,7 +136,7 @@ export function Tooltip({ children, content, disabled = false }: { readonly chil
           data-slot="tooltip-content"
           sideOffset={5}
           collisionPadding={8}
-          className="dvx-overlay-surface z-50 max-w-64 rounded-[8px] border border-[var(--glass-edge,var(--panel-edge))] px-2.5 py-1 text-xs text-popover-foreground"
+          className="dvx-overlay-surface z-50 max-w-64 rounded-[10px] px-2.5 py-1 text-xs text-popover-foreground"
         >
           {content}
         </TooltipPrimitive.Content>

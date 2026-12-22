@@ -1,6 +1,6 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link2, RefreshCw, Search } from 'lucide-react';
+import { Layers, Link2, RefreshCw, Search } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { RadioGroup, RadioGroupItem } from '../../ui/controls';
@@ -15,6 +15,13 @@ import {
 } from '../../../shared/protocol/settings';
 import { ModelSourceEmpty, useModelSource } from '../../models/ModelSourceControl';
 import { matchesModelSource } from '../../../shared/protocol/modelSourceProtocol';
+import {
+  detectModelProvider,
+  PROVIDER_LABELS,
+  PROVIDER_ORDER,
+  ProviderMark,
+  type ModelProviderId,
+} from '../../models/ProviderMark';
 import type { SessionSettingSelection } from './useOptimisticSetting';
 import { ChevronDownIcon, SettingsStatus, Stat, formatReasoningLabel } from './shared';
 
@@ -53,6 +60,7 @@ export function ModelPopover({
 }: ModelPopoverProps): React.JSX.Element {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
+  const [providerFilter, setProviderFilter] = useState<ModelProviderId | 'all'>('all');
   const [editingReasoning, setEditingReasoning] = useState(false);
   const [view, setView] = useState<'root' | 'spec'>('root');
   const listRef = useRef<HTMLDivElement>(null);
@@ -78,18 +86,27 @@ export function ModelPopover({
     setEditingReasoning(false);
     setQuery('');
   };
-  const filtered = useMemo(() => {
+  const sourceModels = useMemo(() => {
     if (modelCatalog.status !== 'ready') {
       return [];
     }
+    return modelCatalog.items.filter((model) => matchesModelSource(model, sourceMode));
+  }, [modelCatalog, sourceMode]);
+  const availableProviders = useMemo(() => {
+    const present = new Set(sourceModels.map((model) => detectModelProvider(model.id, model.displayName)));
+    return PROVIDER_ORDER.filter((provider) => present.has(provider));
+  }, [sourceModels]);
+  const activeProvider =
+    providerFilter !== 'all' && availableProviders.includes(providerFilter) ? providerFilter : 'all';
+  const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
-    return modelCatalog.items.filter(
+    return sourceModels.filter(
       (model) =>
-        matchesModelSource(model, sourceMode) &&
+        (activeProvider === 'all' || detectModelProvider(model.id, model.displayName) === activeProvider) &&
         (model.displayName.toLocaleLowerCase().includes(normalized) ||
-        model.id.toLocaleLowerCase().includes(normalized)),
+          model.id.toLocaleLowerCase().includes(normalized)),
     );
-  }, [modelCatalog, query, sourceMode]);
+  }, [sourceModels, activeProvider, query]);
 
   const selectEffort = (effort: SessionReasoningEffort | null): void => {
     if (isSpecView) onUpdate({ field: 'specModeReasoningEffort', value: effort });
@@ -190,79 +207,125 @@ export function ModelPopover({
                 onChange={(event) => setQuery(event.currentTarget.value)}
               />
             </div>
-            <ScrollArea className="dvx-model-scroll" viewportClassName="dvx-model-viewport" viewportRef={listRef}
-              nonce={typeof document !== 'undefined' ? document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce : undefined}>
-              <div
-                className="dvx-model-list"
-                role="list"
-                aria-label={isSpecView ? t("Spec drafting models") : t("Available models")}
-              >
-                {filtered.map((model) => {
-                  const isSelected = model.id === rowMatchId;
-                  const modelLabel = model.displayName;
-                  const modelDetails = `${modelLabel} (${model.id}) · ${model.isCustom ? 'BYOK' : t('官方')} · ${t(model.supportsImages ? 'Images' : 'Text only')}${model.supportsImageGeneration ? ` · ${t('Image generation')}` : ''}${model.disabledReason ? ` · ${model.disabledReason}` : ''}`;
-                  return (
-                    <div
-                      key={model.id}
-                      className="dvx-model-row"
-                      role="listitem"
-                      aria-current={isSelected ? 'true' : undefined}
-                      title={modelDetails}
-                    >
-                      <Button variant="plain" size="none"
-                        type="button"
-                        className="dvx-model-choice"
-                        aria-label={`${model.displayName}, ${model.id}`}
-                        aria-description={modelDetails}
-                        disabled={disabled || model.disabled}
-                        onClick={() => {
-                          if (isSelected) {
-                            return;
-                          }
-                          onUpdate(
-                            isSpecView
-                              ? {
-                                  field: 'specModeModelId',
-                                  value: model.id,
-                                }
-                              : { field: 'modelId', value: model.id },
-                          );
-                        }}
-                      >
-                        <ModelProviderMark model={model} />
-                        <span className="dvx-model-name">{modelLabel}</span>
-                        {isSelected ? (
-                          <span className="dvx-model-effort-suffix">
-                            {isSpecView && scopedReasoning === undefined
-                              ? t("Default")
-                              : t(formatReasoningLabel(scopedReasoning))}
-                          </span>
-                        ) : null}
-                        {model.disabled ? <span className="dvx-model-source">{t("Unavailable")}</span>
-                          : model.isCustom && sourceMode === 'mixed' && !isSelected ? <span className="dvx-model-source">BYOK</span> : null}
+            <div className={availableProviders.length >= 2 ? 'dvx-model-shell' : undefined}>
+              {availableProviders.length >= 2 ? (
+                <div className="dvx-model-rail" role="toolbar" aria-label={t('Filter by provider')}>
+                  <Button variant="plain" size="none" type="button" className="dvx-model-rail-btn"
+                    aria-label={t('All providers')} title={t('All providers')} aria-pressed={activeProvider === 'all'}
+                    data-active={activeProvider === 'all' || undefined} onClick={() => setProviderFilter('all')}>
+                    <Layers className="size-3.5" aria-hidden="true" />
+                  </Button>
+                  {availableProviders.map((provider) => {
+                    const selectedProvider = activeProvider === provider;
+                    return (
+                      <Button key={provider} variant="plain" size="none" type="button" className="dvx-model-rail-btn"
+                        aria-label={PROVIDER_LABELS[provider]} title={PROVIDER_LABELS[provider]}
+                        aria-pressed={selectedProvider} data-active={selectedProvider || undefined}
+                        onClick={() => setProviderFilter(selectedProvider ? 'all' : provider)}>
+                        <ProviderMark provider={provider} size={15} />
                       </Button>
-                      {isSelected ? (
-                        <>
-                          <Button variant="plain" size="none"
-                            type="button"
-                            className="dvx-model-edit"
-                            aria-label={t("Edit reasoning for {p0}", { p0: modelLabel })}
-                            disabled={
-                              disabled || model.disabled || model.supportedReasoningEfforts.length === 0
+                    );
+                  })}
+                </div>
+              ) : null}
+              <ScrollArea className="dvx-model-scroll" viewportClassName="dvx-model-viewport" viewportRef={listRef}
+                nonce={typeof document !== 'undefined' ? document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce : undefined}>
+                <div
+                  className="dvx-model-list"
+                  role="list"
+                  aria-label={isSpecView ? t("Spec drafting models") : t("Available models")}
+                >
+                  {filtered.map((model) => {
+                    const isSelected = model.id === rowMatchId;
+                    const modelLabel = model.displayName;
+                    const modelDetails = `${modelLabel} (${model.id}) · ${model.isCustom ? 'BYOK' : t('官方')} · ${t(model.supportsImages ? 'Images' : 'Text only')}${model.supportsImageGeneration ? ` · ${t('Image generation')}` : ''}${model.disabledReason ? ` · ${model.disabledReason}` : ''}`;
+                    return (
+                      <div
+                        key={model.id}
+                        className="dvx-model-row"
+                        role="listitem"
+                        aria-current={isSelected ? 'true' : undefined}
+                        title={modelDetails}
+                      >
+                        <Button variant="plain" size="none"
+                          type="button"
+                          className="dvx-model-choice"
+                          aria-label={`${model.displayName}, ${model.id}`}
+                          aria-description={modelDetails}
+                          disabled={disabled || model.disabled}
+                          onClick={() => {
+                            if (isSelected) {
+                              return;
                             }
-                            onClick={() => setEditingReasoning(true)}
-                          >
-                            <PencilIcon />
-                          </Button>
-                          <CheckIcon className="dvx-model-check" />
-                        </>
-                      ) : null}
-                    </div>
-                  );
-                })}
-                {filtered.length === 0 ? <ModelSourceEmpty /> : null}
+                            onUpdate(
+                              isSpecView
+                                ? {
+                                    field: 'specModeModelId',
+                                    value: model.id,
+                                  }
+                                : { field: 'modelId', value: model.id },
+                            );
+                          }}
+                        >
+                          <ModelProviderMark model={model} />
+                          <span className="dvx-model-name">{modelLabel}</span>
+                          {isSelected ? (
+                            <span className="dvx-model-effort-suffix">
+                              {isSpecView && scopedReasoning === undefined
+                                ? t("Default")
+                                : t(formatReasoningLabel(scopedReasoning))}
+                            </span>
+                          ) : null}
+                          {model.disabled ? <span className="dvx-model-source">{t("Unavailable")}</span>
+                            : model.isCustom && sourceMode === 'mixed' && !isSelected ? <span className="dvx-model-source">BYOK</span> : null}
+                        </Button>
+                        {isSelected ? (
+                          <>
+                            <Button variant="plain" size="none"
+                              type="button"
+                              className="dvx-model-edit"
+                              aria-label={t("Edit reasoning for {p0}", { p0: modelLabel })}
+                              disabled={
+                                disabled || model.disabled || model.supportedReasoningEfforts.length === 0
+                              }
+                              onClick={() => setEditingReasoning(true)}
+                            >
+                              <PencilIcon />
+                            </Button>
+                            <CheckIcon className="dvx-model-check" />
+                          </>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                  {filtered.length === 0 ? <ModelSourceEmpty /> : null}
+                </div>
+              </ScrollArea>
+            </div>
+            {selected !== undefined && selected.supportedReasoningEfforts.length > 0 && !selected.disabled ? (
+              <div className="dvx-model-effort-bar">
+                <span className="dvx-model-effort-label">{t("Reasoning")}</span>
+                <div className="dvx-model-effort-pills">
+                  {isSpecView ? (
+                    <Button variant="plain" size="none" type="button"
+                      className="dvx-model-effort-pill" data-active={scopedReasoning === undefined || undefined}
+                      aria-pressed={scopedReasoning === undefined} disabled={disabled}
+                      onClick={() => selectEffort(null)}>{t("Default")}</Button>
+                  ) : null}
+                  {selected.supportedReasoningEfforts.map((effort) => {
+                    const active = scopedReasoning === effort;
+                    return (
+                      <Button key={effort} variant="plain" size="none" type="button"
+                        className="dvx-model-effort-pill" data-active={active || undefined}
+                        aria-pressed={active} disabled={disabled}
+                        onClick={() => selectEffort(effort)}>
+                        {t(formatReasoningLabel(effort))}
+                      </Button>
+                    );
+                  })}
+                </div>
               </div>
-            </ScrollArea>
+            ) : null}
           </div>
         </>
       ) : (
@@ -484,21 +547,10 @@ function ChevronLeftIcon(): React.JSX.Element {
 }
 
 function ModelProviderMark({ model }: { readonly model: ModelCatalogItem }): React.JSX.Element {
-  const haystack = `${model.id} ${model.displayName}`.toLocaleLowerCase();
-  const [tone, badge] = /\bclaude\b|anthropic/.test(haystack)
-    ? ['anthropic', 'C']
-    : /\bgemini\b|google/.test(haystack)
-      ? ['google', 'G']
-      : /\b(gpt|codex|o[134])\b|openai/.test(haystack)
-        ? ['openai', 'O']
-        : /\b(deepseek|glm|qwen|kimi)\b/.test(haystack)
-          ? ['open', 'D']
-          : model.isCustom
-            ? ['custom', 'BYOK']
-            : ['neutral', 'M'];
+  const provider = detectModelProvider(model.id, model.displayName);
   return (
-    <span className="dvx-model-mark" data-provider={tone} aria-hidden="true">
-      {badge.length > 1 ? '✦' : badge}
+    <span className="dvx-model-brand" data-provider={provider} aria-hidden="true">
+      <ProviderMark provider={provider} size={15} />
     </span>
   );
 }

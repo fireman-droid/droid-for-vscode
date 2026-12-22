@@ -33,7 +33,7 @@
       background: color-mix(in srgb, var(--ink) 7%, var(--review-sidebar));
     }
     .review-workbench .review-file[aria-current='true']:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--control-border-focus) 24%, var(--review-sidebar));
+      background: var(--sel-bg);
     }
     .review-workbench :is(.review-file, .review-directory):active:not(:disabled) { background: var(--control-surface-active); }
     .review-unreviewed:hover { background: var(--control-surface-hover); color: var(--ink); }

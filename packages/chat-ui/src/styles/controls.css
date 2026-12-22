@@ -52,11 +52,11 @@
   }
   .dvx-tab { border-radius: var(--control-radius) var(--control-radius) 0 0; }
   .dvx-overlay-surface {
-    background: var(--glass-surface, var(--overlay-surface));
-    backdrop-filter: var(--glass-filter, blur(24px) saturate(170%));
-    -webkit-backdrop-filter: var(--glass-filter, blur(24px) saturate(170%));
-    border-color: var(--glass-edge, var(--panel-edge));
-    box-shadow: var(--overlay-shadow);
+    background: var(--overlay-surface);
+    backdrop-filter: var(--glass-blur, blur(28px) saturate(185%));
+    -webkit-backdrop-filter: var(--glass-blur, blur(28px) saturate(185%));
+    border: 0;
+    box-shadow: var(--shadow-popover, var(--overlay-shadow));
   }
   .dvx-menu-item {
     --menu-highlight-surface: var(--fill-2, color-mix(in srgb, var(--ink) 7%, var(--overlay-surface)));

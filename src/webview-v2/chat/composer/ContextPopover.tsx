@@ -99,23 +99,40 @@ export function ContextPopover({
           {context.message}
         </p>
       ) : null}
-      {onCompact !== undefined ? <div className="dvx-context-compact">
-        <Button variant="plain" size="none"
-          type="button"
-          className="dvx-context-compact-button"
-          title={t("Summarizes earlier messages to free up context.")}
-          disabled={disabled || compactPending}
-          aria-busy={compactPending}
-          onClick={compactPending ? undefined : onCompact}
-        >
-          {compactPending ? (
-            <>
-              <LoaderCircle className="dvx-compact-spinner size-3.5 shrink-0" aria-hidden="true" />{t("Compacting…")}</>
-          ) : (
-            t("Compact conversation")
-          )}
-        </Button>
-      </div> : null}
+      {onCompact !== undefined || (tokenUsage?.cumulative ?? tokenUsage?.lastTurn ?? null) !== null ? (
+        <div className="dvx-context-compact">
+          {(tokenUsage?.cumulative ?? tokenUsage?.lastTurn ?? null) !== null ? (
+            <span
+              data-ui-notice=""
+              className="dvx-context-footer-note"
+              title={
+                tokenUsage?.cumulative
+                  ? t("Token counts above are session totals, not current compaction usage.")
+                  : t("Token counts above are from the last turn, not current compaction usage.")
+              }
+            >
+              {tokenUsage?.cumulative ? t("Session totals") : t("Last turn")}
+            </span>
+          ) : <span />}
+          {onCompact !== undefined ? (
+            <Button variant="plain" size="none"
+              type="button"
+              className="dvx-context-compact-button"
+              title={t("Summarizes earlier messages to free up context.")}
+              disabled={disabled || compactPending}
+              aria-busy={compactPending}
+              onClick={compactPending ? undefined : onCompact}
+            >
+              {compactPending ? (
+                <>
+                  <LoaderCircle className="dvx-compact-spinner size-3.5 shrink-0" aria-hidden="true" />{t("Compacting…")}</>
+              ) : (
+                t("Compact conversation")
+              )}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -156,9 +173,6 @@ function ContextUsage({
   const usedPercent = Math.min(100, (stats.used / stats.limit) * 100);
   const roundedPercent = Math.round(usedPercent);
   const percentLabel = roundedPercent === 0 ? '<1%' : `${roundedPercent}%`;
-  // Legend scope: session totals when the SDK reported them, else the
-  // last turn (history sessions carry no per-turn usage and fresh
-  // sessions may carry only one scope).
   const breakdown = usage?.cumulative ?? usage?.lastTurn ?? null;
   const lastTurn = usage?.lastTurn ?? null;
   const breakdownTotal =
@@ -210,7 +224,7 @@ function ContextUsage({
       {estimateNote}
       {legend.length === 0 ? null : (
         <ul
-          className="dvx-context-legend"
+          className="dvx-context-stats-grid"
           aria-label={
             usage?.cumulative ? t("Session token totals") : t("Last turn token totals")
           }
@@ -218,40 +232,37 @@ function ContextUsage({
           {legend.map((category) => (
             <li
               key={category.field}
-              className="dvx-context-legend-row"
+              className="dvx-context-stat-cell"
               title={
                 lastTurn === null
                   ? undefined
                   : t("Last turn: {p0}", { p0: formatCount(lastTurn[category.field]) })
               }
             >
-              <span
-                className="dvx-context-legend-swatch"
-                style={{ background: `var(${category.colorVar})` }}
-                aria-hidden="true"
-              />
-              <span className="dvx-context-legend-label">{category.label}</span>
-              <span className="dvx-context-legend-value">
+              <span className="dvx-context-stat-label">
+                <span
+                  className="dvx-context-legend-swatch"
+                  style={{ background: `var(${category.colorVar})` }}
+                  aria-hidden="true"
+                />
+                <span>{t(category.label)}</span>
+              </span>
+              <span className="dvx-context-stat-value">
                 {formatCompactTokens(breakdown![category.field])}
               </span>
             </li>
           ))}
           {credits > 0 ? (
-            <li className="dvx-context-legend-row dvx-context-legend-credits">
-              <span className="dvx-context-legend-swatch" aria-hidden="true" />
-              <span className="dvx-context-legend-label">{t("Credits")}</span>
-              <span className="dvx-context-legend-value">{formatCredits(credits)}</span>
+            <li className="dvx-context-stat-cell dvx-context-legend-credits">
+              <span className="dvx-context-stat-label">
+                <span className="dvx-context-legend-swatch" aria-hidden="true" />
+                <span>{t("Credits")}</span>
+              </span>
+              <span className="dvx-context-stat-value">{formatCredits(credits)}</span>
             </li>
           ) : null}
         </ul>
       )}
-      {breakdown !== null ? (
-        <p className="dvx-context-usage-note">
-          {usage?.cumulative
-            ? t("Token counts above are session totals, not current compaction usage.")
-            : t("Token counts above are from the last turn, not current compaction usage.")}
-        </p>
-      ) : null}
     </div>
   );
 }

@@ -38,6 +38,7 @@
     gap: 8px;
     padding: 0 8px 0 12px;
     border-bottom: 1px solid var(--panel-edge);
+    background: var(--chrome-surface, var(--surface));
     user-select: none;
   }
   .v2-btw-heading { min-width: 0; flex: 1; }

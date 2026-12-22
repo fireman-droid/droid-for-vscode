@@ -99,18 +99,17 @@
     position: relative;
     container-type: inline-size;
     min-width: 0;
-    border: 1px solid var(--glass-edge, var(--chat-edge));
+    border: 0;
     border-radius: 16px;
     background: var(--chat-composer-surface, var(--composer-surface));
     backdrop-filter: var(--composer-filter, blur(24px) saturate(165%));
     -webkit-backdrop-filter: var(--composer-filter, blur(24px) saturate(165%));
     box-shadow: var(--composer-shadow);
-    transition: border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
+    transition: box-shadow var(--motion-fast) var(--motion-ease);
   }
-  .v2-chat-composer:hover { border-color: var(--control-border-hover); }
+  .v2-chat-composer:hover { box-shadow: 0 0 0 1px var(--control-border-hover), var(--composer-shadow); }
   .v2-chat-composer:focus-within {
-    border-color: var(--control-border-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--focus)) 14%, transparent), var(--composer-shadow);
+    box-shadow: 0 0 0 1px var(--control-border-focus), 0 0 0 3px color-mix(in srgb, var(--accent, var(--focus)) 14%, transparent), var(--composer-shadow);
   }
   .v2-composer-input-row {
     display: flex;
@@ -171,12 +170,15 @@
   }
   .v2-chat-composer > .v2-staged-attachments { padding: 8px 10px 0; }
   .v2-chat-surface .v2-user-message {
-    border-color: var(--hairline, var(--chat-edge));
+    border-color: var(--chat-edge);
     border-radius: 12px;
-    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 55%), rgb(255 255 255 / 4%));
+    box-shadow: var(--card-shadow);
   }
   .v2-chat-surface :is(.v2-user-message, .v2-user-edit-card) {
     background: var(--chat-message-surface);
+  }
+  .v2-chat-surface .v2-user-edit-card {
+    background: var(--field-surface);
   }
   .v2-chat-surface .v2-user-copy { line-height: 19.5px; }
   .v2-chat-surface .v2-user-edit-input { line-height: 19.5px; }
@@ -316,7 +318,7 @@
     border-color: var(--edge, var(--chat-edge));
     border-radius: 12px;
     background: var(--chat-code-surface);
-    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 65%), rgb(255 255 255 / 4%));
+    box-shadow: var(--card-shadow);
   }
   .v2-code-body { position: relative; min-width: 0; }
   .v2-chat-surface .v2-code-toolbar {
@@ -349,8 +351,9 @@
   .v2-chat-surface .v2-markdown-table {
     margin-block: 12px;
     border: 1px solid var(--hairline, var(--chat-edge));
-    border-radius: 10px;
-    background: var(--fill-1, color-mix(in srgb, var(--soft-surface) 35%, var(--surface)));
+    border-radius: 11px;
+    background: var(--card-surface, var(--surface));
+    box-shadow: var(--card-shadow);
   }
   .v2-chat-surface .v2-markdown-table table {
     font-size: 13px;
@@ -477,7 +480,7 @@
   .v2-chat-surface .operation-diff .review-hunk { font-size: 11px; }
   .v2-chat-surface .operation-diff footer { font-size: 11px; }
   .dvx-change-summary, .v2-composer-changes {
-    --change-card-surface: light-dark(color-mix(in srgb, var(--ink) 2%, var(--surface)), color-mix(in srgb, var(--ink) 3%, var(--surface)));
+    --change-card-surface: var(--card-surface, var(--surface));
     background: var(--change-card-surface);
     color: var(--secondary-ink);
     font-size: 12px;
@@ -489,8 +492,9 @@
     margin-block: 8px 4px;
     overflow: hidden;
     padding: 5px 6px;
-    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border: 1px solid var(--panel-edge);
     border-radius: 12px;
+    box-shadow: var(--card-shadow);
   }
   .dvx-change-summary-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 24px; padding-inline: 5px 0; }
   .dvx-change-summary-title { min-width: 0; font-weight: 400; overflow-wrap: anywhere; }

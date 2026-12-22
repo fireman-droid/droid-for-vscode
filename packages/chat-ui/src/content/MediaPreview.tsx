@@ -1,19 +1,26 @@
 import { useI18n } from '../i18n';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ImageIcon, Minus, Plus, Scan } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageIcon, Minus, Plus, Scan } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/overlays';
 
 export interface MediaSize { readonly width: number; readonly height: number }
+export interface MediaNavigation {
+  readonly index: number;
+  readonly total: number;
+  readonly onPrevious: () => void;
+  readonly onNext: () => void;
+}
 const levels = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 5, 8];
 const clamp = (scale: number, fit: number) => Math.min(8, Math.max(Math.min(0.25, fit), scale));
 
-export function MediaPreview({ label, size, onClose, children, actions, onEscape, preventDismiss = false, returnFocus }: {
+export function MediaPreview({ label, size, onClose, children, actions, navigation, onEscape, preventDismiss = false, returnFocus }: {
   readonly label: string;
   readonly size: MediaSize | null;
   readonly onClose: () => void;
   readonly children: ReactNode;
   readonly actions?: ReactNode;
+  readonly navigation?: MediaNavigation;
   readonly onEscape?: (event: KeyboardEvent) => void;
   readonly preventDismiss?: boolean;
   readonly returnFocus?: HTMLElement | null;
@@ -21,11 +28,17 @@ export function MediaPreview({ label, size, onClose, children, actions, onEscape
   const { t } = useI18n();
   const opener = useRef(returnFocus ?? document.activeElement);
   const dialog = useRef<HTMLDivElement>(null);
+  const canNavigate = navigation !== undefined && navigation.total > 1;
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
     <DialogContent ref={dialog} className="v2-media-preview inset-2 top-2 flex h-[calc(100vh-16px)] max-h-none max-w-none flex-col overflow-hidden rounded-xl p-0"
       onOpenAutoFocus={(event) => {
         event.preventDefault();
         dialog.current?.querySelector<HTMLElement>('[data-media-viewport]')?.focus({ preventScroll: true });
+      }}
+      onKeyDown={(event) => {
+        if (!canNavigate) return;
+        if (event.key === 'ArrowLeft') { event.preventDefault(); navigation.onPrevious(); }
+        else if (event.key === 'ArrowRight') { event.preventDefault(); navigation.onNext(); }
       }}
       onEscapeKeyDown={onEscape}
       onInteractOutside={(event) => { if (preventDismiss) event.preventDefault(); }}
@@ -36,15 +49,16 @@ export function MediaPreview({ label, size, onClose, children, actions, onEscape
       <header className="flex h-11 shrink-0 items-center gap-2.5 border-b border-border px-3 pr-12">
         <ImageIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <DialogTitle className="min-w-0 flex-1 truncate text-xs font-medium" title={label}>{label}</DialogTitle>
+        {canNavigate ? <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{navigation.index + 1} / {navigation.total}</span> : null}
         {size ? <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{size.width} × {size.height}</span> : null}
       </header>
       <DialogDescription className="sr-only">{t("Scroll to zoom, drag to pan, or double-click to toggle fit and actual size.")}</DialogDescription>
-      <MediaViewport size={size} actions={actions}>{children}</MediaViewport>
+      <MediaViewport key={navigation?.index ?? 0} size={size} actions={actions} navigation={canNavigate ? navigation : undefined}>{children}</MediaViewport>
     </DialogContent>
   </Dialog>;
 }
 
-function MediaViewport({ size, children, actions }: { readonly size: MediaSize | null; readonly children: ReactNode; readonly actions?: ReactNode }) {
+function MediaViewport({ size, children, actions, navigation }: { readonly size: MediaSize | null; readonly children: ReactNode; readonly actions?: ReactNode; readonly navigation?: MediaNavigation }) {
   const { t } = useI18n();
   const viewport = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -147,7 +161,12 @@ function MediaViewport({ size, children, actions }: { readonly size: MediaSize |
       <div ref={stage} className="absolute left-0 top-0 origin-top-left"
         style={size ? { width: size.width, height: size.height } : undefined}>{children}</div>
     </div>
-    <div role="group" aria-label={t("Media controls")} className="v2-media-toolbar absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-border bg-popover/95 p-1 backdrop-blur-sm">
+    <div role="group" aria-label={t("Media controls")} className="v2-media-toolbar absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-xl p-1">
+      {navigation ? <>
+        <Button variant="ghost" size="icon" aria-label={t("Previous image")} title={t("Previous image")} onClick={navigation.onPrevious}><ChevronLeft /></Button>
+        <Button variant="ghost" size="icon" aria-label={t("Next image")} title={t("Next image")} onClick={navigation.onNext}><ChevronRight /></Button>
+        <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
+      </> : null}
       <Button variant="ghost" size="icon" aria-label={t("Zoom out")} title={t("Zoom out")} disabled={!size || percent <= Math.round(Math.min(0.25, view.current.fit) * 100)} onClick={() => step(-1)}><Minus /></Button>
       <span className="w-11 text-center text-[11px] tabular-nums text-muted-foreground" aria-live="polite">{percent}%</span>
       <Button variant="ghost" size="icon" aria-label={t("Zoom in")} title={t("Zoom in")} disabled={!size || percent >= 800} onClick={() => step(1)}><Plus /></Button>
@@ -165,8 +184,8 @@ export function ImageContent({ src, alt, generated = false, thumbnail = false }:
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState<MediaSize | null>(null);
   return <span className={thumbnail ? 'inline-block' : 'my-2 block'}>
-    <Button variant="plain" size="none" aria-label={t("Enlarge {p0}", { p0: alt })} className="v2-media-trigger block min-h-7 min-w-7 max-w-full rounded" onClick={(event) => { event.stopPropagation(); setOpen(true); }}>
-      <img src={src} alt={alt} className={thumbnail ? 'size-12 rounded-[7px] object-cover' : 'max-h-64 max-w-full rounded object-contain'} loading="lazy" onLoad={(event) => setSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />
+    <Button variant="plain" size="none" aria-label={t("Enlarge {p0}", { p0: alt })} className="v2-media-trigger block min-h-7 min-w-7 max-w-full overflow-hidden rounded-[10px]" onClick={(event) => { event.stopPropagation(); setOpen(true); }}>
+      <img src={src} alt={alt} className={thumbnail ? 'max-h-40 max-w-full rounded-[8px] object-cover' : 'max-h-72 max-w-full rounded-[10px] object-contain'} loading="lazy" onLoad={(event) => setSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} />
     </Button>
     {generated ? <span className="text-[11px] text-muted-foreground">{t("Generated")}</span> : null}
     {open ? <MediaPreview label={t("Image preview")} size={size} onClose={() => setOpen(false)}><img src={src} alt={alt} draggable={false} className="size-full max-w-none object-contain" /></MediaPreview> : null}

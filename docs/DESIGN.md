@@ -24,8 +24,8 @@
 | 模型与强度 | `ModelPicker`；只展示真实能力，Droid 来源过滤和保存由适配层负责 |
 | 滚动条 | `ScrollArea`；覆盖式轨道，中性滑块，悬停加深、拖动强调；静态样式隐藏 viewport 原生滚动条，不依赖运行时注入样式，保留键盘与滚动语义 |
 | 选中指示 | `SelectionIndicator`；下划线或背景按控件语义选择，背景使用共享 active 状态色 |
-| 颜色、间距、边框与动效 | 共享主题与材质系统：浅灰石质画布与黑曜石深色阶梯、墨水透明度填充（`--fill-1..4`）与细线分隔（`--hairline`/`--edge`），叠加毛玻璃浮层与内嵌高光；编辑器 `auto` 沿用实时 `--vscode-*` 配色 |
-| 回复、代码、Diff、AI 状态 | 公共 chat／review／ai-elements 展示层；业务状态通过数据、回调与插槽接入 |
+| 颜色、间距、边框与动效 | 共享主题与材质系统：Light 采用 cool mist-slate (`#eceff4`)、Dark 采用 titanium (`#141820`) 表面阶梯与 `--chrome-surface` / `--card-surface` / `--well-surface`、`--sel-bg` / `--sel-shadow` 抬升选中块及无边框半透明毛玻璃浮层；编辑器 `auto` 沿用实时 `--vscode-*` 配色 |
+| 回复、代码、Diff、图文 | 公共 chat／review／ai-elements 展示层；支持内联 sanitized `svg`/Mermaid 图表浮层（悬停右上角切换源码与复制）与 4 列 Bento 图片画廊（首图 2×2 领衔，弹层支持缩放与左右翻页） |
 
 主聊天尚未整体迁移设置页的新控件。后续按明确任务逐步复用，保留草稿、IME、文字选区、
 虚拟列表与滚动跟随，不把外观统一当成行为改写。
@@ -57,7 +57,7 @@
   减少动态效果时关闭位移和过渡。键盘焦点使用清晰轮廓，真实选中／按下／禁用状态仍须可辨，
   小按钮与菜单选项保留合适的悬停和选择反馈，不给启动入口文字加装饰下划线。
   紧凑菜单高亮以弹层底色为基准混合透明墨水阶梯，避免深色／跟随编辑器主题下与弹层同色；
-  会话切换（`SessionMenu`）、模型选择（`ModelPopover`）、上下文与配额卡（`ContextPopover`/`LimitsPopover`）使用 `14px` 圆角毛玻璃卡片与 `8px` 同心列表行就近停靠，呈现家族前缀徽标、胶囊状态、渐变容量槽与彩色图例。
+  会话切换（`SessionMenu`）、模型选择（`ModelPopover`，含多厂商图标与快捷推理强度条）、居中宽幅上下文/配额卡（`ContextPopover`/`LimitsPopover`）使用无边框 `16px` 圆角毛玻璃卡片与 `8px` 同心列表行抬升停靠，呈现三列指标格、渐变容量槽与厂商矢量标识。
   共享 Select／DropdownMenu 沿用 Radix 高亮与键盘焦点，即时悬停点亮与 150ms 离开缓褪，不叠加内框，禁用项不高亮，勾选独立表示已选值。
   权限选项和 Agent 菜单保留 Radix 键盘焦点，
   焦点与选中只呈现一层清晰反馈；缺少真实消息时间时不渲染时间占位。
@@ -189,9 +189,8 @@
 
 ## 主题与动效
 
-- 手动 Light／Dark 使用 Factory 预设：浅色页面 `#ffffff`、正文 `#181818`；
-  深色页面 `#121212`、正文 `#ffffff`；强调色 `#ff5a00`。来源为 2026-10-05
-  Factory 公开应用预设，当前映射见 `src/webview-v2/styles/factory-theme.css`。
+- 手动 Light／Dark 使用校准后的中性冷调阶梯：Light (`light-arctic`) 页面 `#eceff4`、卡片 `#f8f9fc`、正文 `#2e3440`、强调 `#3b6fd4`；
+  Dark (`titanium`) 页面 `#141820`、卡片 `#1b212d`、正文 `#e6ebf4`、强调 `#48b8ff`；发送键使用铝白/石墨中性高对比胶囊，统一映射见 `packages/chat-ui/src/theme.css` 与 `src/webview-v2/styles/factory-theme.css`。
 - Auto 使用编辑器配套的前景／背景；输入、引用、代码、弹层从同一主题派生，
   不把按钮底色当页面或正文底色。公共包不能依赖 VS Code 变量才能工作。
 - 主题切换使用 260ms 整页淡入淡出，首帧不播放切换动画，快速操作以最后选择为准。

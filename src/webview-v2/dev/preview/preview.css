@@ -3,7 +3,7 @@
 .preview-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   padding: 8px 12px; border-bottom: 1px solid var(--edge);
-  background: var(--soft-surface); flex-shrink: 0;
+  background: var(--chrome-surface, var(--soft-surface)); flex-shrink: 0;
 }
 .preview-toolbar strong { margin-right: 8px; font-size: 12px; }
 .preview-notice {

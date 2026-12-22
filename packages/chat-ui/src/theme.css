@@ -139,58 +139,78 @@
     --motion-normal: 180ms;
     --motion-exit: 100ms;
     --motion-ease: cubic-bezier(.2, .8, .2, 1);
-    --control-radius: 6px;
-    --overlay-radius: 14px;
-    --surface: #f5f5f3;
-    --soft-surface: #ecece9;
-    --well-surface: #e9e9e6;
-    --code-surface: #f0f0ed;
+    --control-radius: 7px;
+    --overlay-radius: 16px;
+    --surface: #eceff4;
+    --chrome-surface: #e5e9f0;
+    --soft-surface: #dfe5ee;
+    --well-surface: #e3e8f1;
+    --card-surface: #f8f9fc;
+    --code-surface: #f5f7fb;
+    --code-header: #edf1f7;
     --field-surface: #ffffff;
-    --overlay-surface: #fafaf9;
-    --strong-ink: #141519;
-    --ink: #1b1c20;
-    --secondary-ink: #52545d;
-    --muted-ink: #6b6e78;
-    --fill-1: rgb(24 26 44 / 3%);
-    --fill-2: rgb(24 26 44 / 6%);
-    --fill-3: rgb(24 26 44 / 10%);
-    --fill-4: rgb(24 26 44 / 14%);
-    --hairline: rgb(24 26 44 / 7%);
-    --edge: rgb(24 26 44 / 10%);
-    --edge-strong: rgb(24 26 44 / 20%);
+    --fig-paper: #f8f9fc;
+    --overlay-surface: rgb(252 253 255 / 80%);
+    --sel-bg: #ffffff;
+    --sel-shadow:
+      0 1px 2px rgb(30 38 56 / 8%),
+      0 0 0 1px rgb(46 52 64 / 8%);
+    --card-shadow:
+      0 1px 2px rgb(30 38 56 / 5%),
+      0 4px 14px -6px rgb(30 38 56 / 7%);
+    --fig-lift:
+      0 12px 28px -10px rgb(24 32 52 / 14%),
+      0 2px 6px -1px rgb(24 32 52 / 6%);
+    --strong-ink: #1c212b;
+    --ink: #2e3440;
+    --secondary-ink: #4c566a;
+    --muted-ink: #697282;
+    --fill-1: rgb(36 46 66 / 3.5%);
+    --fill-2: rgb(36 46 66 / 6.5%);
+    --fill-3: rgb(36 46 66 / 10.5%);
+    --fill-4: rgb(36 46 66 / 15%);
+    --hairline: rgb(46 52 64 / 10%);
+    --edge: rgb(46 52 64 / 12%);
+    --edge-strong: rgb(46 52 64 / 20%);
     --panel-edge: var(--hairline);
+    --panel-edge-strong: var(--edge-strong);
     --field-edge: var(--edge);
     --control-surface-hover: var(--fill-2);
     --control-surface-active: var(--fill-3);
     --hover-surface: var(--control-surface-hover);
-    --control-border-hover: rgb(24 26 44 / 16%);
-    --control-border-focus: rgb(59 108 255 / 48%);
-    --glass-surface: rgb(252 252 253 / 82%);
-    --glass-filter: blur(24px) saturate(180%);
-    --glass-edge: rgb(24 26 44 / 9%);
-    --overlay-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 92%),
-      0 0 0 0.5px rgb(24 26 44 / 13%),
-      0 2px 6px rgb(24 26 44 / 5%),
-      0 12px 30px -8px rgb(24 26 44 / 14%);
-    --composer-surface: rgb(255 255 255 / 86%);
-    --composer-filter: blur(24px) saturate(175%);
-    --composer-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 95%),
-      0 0 0 0.5px rgb(24 26 44 / 10%),
-      0 2px 6px rgb(24 26 44 / 4%),
-      0 12px 30px -10px rgb(24 26 44 / 13%);
-    --accent: #3b6cff;
+    --control-border-hover: rgb(46 52 64 / 18%);
+    --control-border-focus: rgb(59 111 212 / 52%);
+    --glass-surface: rgb(252 253 255 / 80%);
+    --glass-blur: blur(28px) saturate(185%);
+    --glass-filter: var(--glass-blur);
+    --glass-edge: rgb(46 52 64 / 8%);
+    --shadow-popover:
+      0 18px 44px -10px rgb(24 32 52 / 18%),
+      0 6px 16px -4px rgb(24 32 52 / 9%),
+      0 0 0 1px rgb(46 52 64 / 8%),
+      inset 0 1px 0 rgb(255 255 255 / 92%);
+    --overlay-shadow: var(--shadow-popover);
+    --composer-surface: rgb(255 255 255 / 84%);
+    --composer-filter: blur(22px) saturate(175%);
+    --shadow-composer:
+      0 10px 28px -10px rgb(24 32 52 / 14%),
+      0 2px 6px -1px rgb(24 32 52 / 6%),
+      0 0 0 1px rgb(46 52 64 / 9%),
+      inset 0 1px 0 rgb(255 255 255 / 95%);
+    --composer-shadow: var(--shadow-composer);
+    --accent: #3b6fd4;
     --accent-soft: #5ea3ff;
-    --accent-ink: #2448c4;
-    --focus: #3b6cff;
-    --action: #1b1c20;
+    --accent-ink: #2d59b8;
+    --focus: #3b6fd4;
+    --action: #2e3440;
     --action-ink: #ffffff;
-    --ok-ink: #15784b;
-    --warn-ink: #9a5a00;
-    --error-ink: #c4262e;
-    --link-ink: #2557d6;
-    --text-selection-background: rgb(59 108 255 / 18%);
+    --send-surface: #2e3440;
+    --send-ink: #ffffff;
+    --ok-ink: #2d7a4e;
+    --warn-ink: #9c6514;
+    --error-ink: #b83b46;
+    --link-ink: #3563c2;
+    --text-selection-background: rgb(59 111 212 / 18%);
     --syntax-keyword: #6e3bc7;
     --syntax-string: #a63228;
     --syntax-number: #157347;
@@ -199,56 +219,77 @@
 
   :root[data-theme='dark'], .agent-chat-ui[data-theme='dark'] {
     color-scheme: dark;
-    --surface: #0f0f12;
-    --soft-surface: #17171c;
-    --well-surface: #141419;
-    --code-surface: #15151a;
-    --field-surface: #18181e;
-    --overlay-surface: #1d1d23;
-    --strong-ink: #f3f3f6;
-    --ink: #e8e8ed;
-    --secondary-ink: #a2a3ad;
-    --muted-ink: #848692;
-    --fill-1: rgb(255 255 255 / 3.5%);
-    --fill-2: rgb(255 255 255 / 6.5%);
-    --fill-3: rgb(255 255 255 / 10.5%);
-    --fill-4: rgb(255 255 255 / 15%);
-    --hairline: rgb(255 255 255 / 7%);
-    --edge: rgb(255 255 255 / 10%);
-    --edge-strong: rgb(255 255 255 / 20%);
+    --surface: #141820;
+    --chrome-surface: #10131a;
+    --soft-surface: #1b202b;
+    --well-surface: #11151d;
+    --card-surface: #1b212d;
+    --code-surface: #10141c;
+    --code-header: #171c26;
+    --field-surface: #1e2432;
+    --fig-paper: #191f2a;
+    --overlay-surface: rgb(28 34 47 / 74%);
+    --sel-bg: rgb(218 232 255 / 11%);
+    --sel-shadow:
+      0 1px 3px rgb(0 0 0 / 35%),
+      0 0 0 1px rgb(214 228 255 / 12%),
+      inset 0 1px 0 rgb(255 255 255 / 8%);
+    --card-shadow:
+      0 1px 2px rgb(0 0 0 / 28%),
+      0 6px 18px -8px rgb(0 0 0 / 36%);
+    --fig-lift:
+      0 16px 38px -12px rgb(0 0 0 / 56%),
+      0 4px 12px -2px rgb(0 0 0 / 32%);
+    --strong-ink: #f4f7fc;
+    --ink: #e6ebf4;
+    --secondary-ink: #b3bccd;
+    --muted-ink: #8690a3;
+    --fill-1: rgb(210 226 255 / 4%);
+    --fill-2: rgb(210 226 255 / 7.5%);
+    --fill-3: rgb(210 226 255 / 12%);
+    --fill-4: rgb(210 226 255 / 17%);
+    --hairline: rgb(210 224 250 / 10%);
+    --edge: rgb(210 224 250 / 12%);
+    --edge-strong: rgb(210 224 250 / 20%);
     --panel-edge: var(--hairline);
+    --panel-edge-strong: var(--edge-strong);
     --field-edge: var(--edge);
     --control-surface-hover: var(--fill-2);
     --control-surface-active: var(--fill-3);
     --hover-surface: var(--control-surface-hover);
-    --control-border-hover: rgb(255 255 255 / 16%);
-    --control-border-focus: rgb(93 142 255 / 50%);
-    --glass-surface: rgb(25 25 31 / 82%);
-    --glass-filter: blur(24px) saturate(160%) brightness(0.92);
-    --glass-edge: rgb(255 255 255 / 10%);
-    --overlay-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 9%),
-      0 0 0 0.5px rgb(0 0 0 / 68%),
-      0 2px 6px rgb(0 0 0 / 38%),
-      0 14px 36px -8px rgb(0 0 0 / 64%);
-    --composer-surface: rgb(26 26 32 / 80%);
-    --composer-filter: blur(24px) saturate(160%) brightness(0.9);
-    --composer-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 8%),
-      0 0 0 0.5px rgb(0 0 0 / 62%),
-      0 4px 12px rgb(0 0 0 / 34%),
-      0 16px 40px -12px rgb(0 0 0 / 68%);
-    --accent: #5d8eff;
+    --control-border-hover: rgb(210 224 250 / 20%);
+    --control-border-focus: rgb(72 184 255 / 52%);
+    --glass-surface: rgb(28 34 47 / 74%);
+    --glass-blur: blur(28px) saturate(185%) brightness(0.98);
+    --glass-filter: var(--glass-blur);
+    --glass-edge: rgb(210 226 255 / 12%);
+    --shadow-popover:
+      0 22px 52px -12px rgb(0 0 0 / 72%),
+      0 6px 18px -4px rgb(0 0 0 / 48%),
+      0 0 0 1px rgb(210 226 255 / 12%),
+      inset 0 1px 0 rgb(235 244 255 / 14%);
+    --overlay-shadow: var(--shadow-popover);
+    --composer-surface: rgb(30 36 50 / 82%);
+    --composer-filter: blur(22px) saturate(175%) brightness(0.98);
+    --shadow-composer:
+      0 14px 36px -12px rgb(0 0 0 / 56%),
+      0 2px 8px -2px rgb(0 0 0 / 34%),
+      0 0 0 1px rgb(210 226 255 / 11%),
+      inset 0 1px 0 rgb(235 244 255 / 10%);
+    --composer-shadow: var(--shadow-composer);
+    --accent: #48b8ff;
     --accent-soft: #44cfff;
-    --accent-ink: #9dbcff;
-    --focus: #5d8eff;
-    --action: #ededf1;
-    --action-ink: #0f0f12;
-    --ok-ink: #3ecf8e;
-    --warn-ink: #f5a524;
-    --error-ink: #ff7b7f;
-    --link-ink: #7ea8ff;
-    --text-selection-background: rgb(93 142 255 / 26%);
+    --accent-ink: #9ed8ff;
+    --focus: #48b8ff;
+    --action: #e8ecf4;
+    --action-ink: #12161f;
+    --send-surface: #e8ecf4;
+    --send-ink: #12161f;
+    --ok-ink: #4fd18b;
+    --warn-ink: #f0b356;
+    --error-ink: #f26d78;
+    --link-ink: #5bc0ff;
+    --text-selection-background: rgb(72 184 255 / 26%);
     --syntax-keyword: #c49bff;
     --syntax-string: #f0a488;
     --syntax-number: #7ed4a6;

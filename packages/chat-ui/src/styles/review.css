@@ -13,10 +13,10 @@
     color: var(--ink); background: var(--code-surface);
     --diff-add-ink: light-dark(#166534, #89e6a8);
     --diff-remove-ink: light-dark(#a51d35, #ffadb5);
-    --diff-add: color-mix(in srgb, light-dark(#16a34a, #3fb96a) 22%, var(--code-surface));
-    --diff-remove: color-mix(in srgb, light-dark(#ef4561, #ef5269) 22%, var(--code-surface));
-    --diff-word-add: color-mix(in srgb, var(--diff-add-ink) 17%, var(--diff-add));
-    --diff-word-remove: color-mix(in srgb, var(--diff-remove-ink) 17%, var(--diff-remove));
+    --diff-add: color-mix(in srgb, light-dark(#16a34a, #3fb96a) 16%, var(--code-surface));
+    --diff-remove: color-mix(in srgb, light-dark(#ef4561, #ef5269) 16%, var(--code-surface));
+    --diff-word-add: color-mix(in srgb, var(--diff-add-ink) 20%, var(--diff-add));
+    --diff-word-remove: color-mix(in srgb, var(--diff-remove-ink) 20%, var(--diff-remove));
   }
   .review-diff-content { min-width: 100%; }
   .review-diff [data-reference-highlight] { background: color-mix(in srgb, var(--link-ink) 12%, transparent); outline: 1px solid color-mix(in srgb, var(--link-ink) 55%, transparent); outline-offset: -1px; }
@@ -91,10 +91,11 @@
     grid-template-columns: 14px minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px;
-    padding: 3px 6px 3px 9px;
+    padding: 4px 7px 4px 10px;
     border: 1px solid var(--chat-edge, var(--panel-edge));
-    border-radius: 9px;
-    background: var(--chat-review-surface, var(--soft-surface));
+    border-radius: 10px;
+    background: var(--chat-review-surface, var(--card-surface));
+    box-shadow: var(--card-shadow);
     color: var(--muted-ink);
     text-align: left;
     transition: color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);

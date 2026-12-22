@@ -56,7 +56,7 @@ export function SessionMenu({ state, actions, disabled, open, openSignal, onOpen
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>{trigger ?? <Button variant="ghost" size="icon-sm" className="data-[state=open]:bg-[var(--control-surface-active)] data-[state=open]:text-foreground" aria-label={t("Sessions")}><History className="size-3.5" /></Button>}</PopoverTrigger>
-      <PopoverContent align={align} sideOffset={4} aria-label={t("Session history")} className="flex w-[292px] max-w-[calc(100vw-16px)] flex-col overflow-hidden p-0">
+      <PopoverContent align={align} sideOffset={8} aria-label={t("Session history")} className="flex w-[300px] max-w-[calc(100vw-24px)] flex-col overflow-hidden p-0">
         <div className="grid h-9 min-w-0 shrink-0 grid-cols-[16px_minmax(0,1fr)] items-center gap-2 border-b border-[var(--hairline,var(--panel-edge))] px-3 text-muted-foreground">
           <Search aria-hidden="true" className="pointer-events-none size-3.5 justify-self-center" />
           <Input ref={searchInput} className="h-9 min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-[12.5px] text-foreground shadow-none outline-none placeholder:text-[12px] focus-visible:border-transparent focus-visible:ring-0" type="search" aria-label={t("Search sessions")} placeholder={actions.handleSearchContent ? t("Search chats · Enter searches content") : t("Search chats")}

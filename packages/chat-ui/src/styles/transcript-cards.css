@@ -588,15 +588,19 @@
     display: flex;
     width: 100%;
     flex-direction: column;
-    gap: 6px;
-    padding: 8px;
-    border: 1px solid var(--panel-edge);
-    border-radius: 12px;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--panel-edge-strong, var(--panel-edge));
+    border-radius: 14px;
     background: var(--field-surface);
-    transition: border-color var(--motion-normal) var(--motion-ease);
+    box-shadow: var(--shadow-composer, var(--card-shadow));
+    transition: border-color var(--motion-normal) var(--motion-ease), box-shadow var(--motion-normal) var(--motion-ease);
   }
   .v2-user-edit-card:hover { border-color: var(--control-border-hover); }
-  .v2-user-edit-card:focus-within { border-color: var(--control-border-focus); }
+  .v2-user-edit-card:focus-within {
+    border-color: var(--control-border-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--focus)) 14%, transparent), var(--shadow-composer, var(--card-shadow));
+  }
   .v2-user-edit-input {
     min-height: 27px;
     max-height: 168px;

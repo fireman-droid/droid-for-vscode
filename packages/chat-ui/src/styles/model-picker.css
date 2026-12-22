@@ -1,22 +1,22 @@
 @layer utilities {
-  .dvx-model-picker-trigger { display: inline-flex; align-items: center; justify-content: space-between; min-width: 110px; max-width: min(360px, 100%); height: var(--settings-control-height, 28px); gap: 8px; padding-inline: 8px; border: 1px solid var(--management-edge, var(--field-edge)); border-radius: var(--settings-control-radius, var(--control-radius)); background: var(--field-surface); color: var(--ink); font-size: 12px; }
+  .dvx-model-picker-trigger { display: inline-flex; align-items: center; justify-content: space-between; min-width: 110px; max-width: min(360px, 100%); height: var(--settings-control-height, 28px); gap: 8px; padding-inline: 10px; border: 1px solid var(--management-edge, var(--field-edge)); border-radius: var(--settings-control-radius, 8px); background: var(--field-surface); color: var(--ink); font-size: 12px; }
   .dvx-model-picker-value { display: inline-flex; align-items: baseline; min-width: 0; gap: 5px; overflow: hidden; }
   .dvx-model-picker-value > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dvx-model-picker-value > small { color: var(--muted-ink); font-size: 11px; white-space: nowrap; }
   .dvx-model-picker-trigger > .dvx-select-icon > svg { width: 12px; height: 12px; flex-shrink: 0; }
-  .dvx-model-picker { width: max-content; min-width: max(280px, var(--radix-dropdown-menu-trigger-width, 0px)); max-width: min(360px, calc(100vw - 16px), var(--radix-dropdown-menu-content-available-width, 100vw)); display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 10px; color: var(--ink); }
-  .dvx-picker-search { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--edge); }
+  .dvx-model-picker { width: max-content; min-width: max(296px, var(--radix-dropdown-menu-trigger-width, 0px)); max-width: min(380px, calc(100vw - 16px), var(--radix-dropdown-menu-content-available-width, 100vw)); display: flex; flex-direction: column; overflow: hidden; padding: 0; border-radius: 14px; color: var(--ink); }
+  .dvx-picker-search { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--hairline, var(--edge)); }
   .dvx-picker-search > svg { width: 14px; height: 14px; color: var(--muted-ink); }
   .dvx-picker-search > input { min-width: 0; width: 100%; height: 28px; padding: 0; border: 0; background: transparent; font-size: 12px; }
   .dvx-picker-models { max-height: calc(var(--radix-dropdown-menu-content-available-height, 100vh) - 54px); min-height: 44px; }
-  .dvx-picker-models [role='group'] { gap: 0; padding: 5px; }
+  .dvx-picker-models [role='group'] { gap: 1px; padding: 6px; }
   .dvx-picker-group + .dvx-picker-group { margin-top: 6px; }
   .dvx-picker-group-label { padding: 7px 8px 5px; font-size: 11px; color: var(--muted-ink); }
-  .dvx-picker-option { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 32px; gap: 8px; padding: 6px 8px; border: 0; border-radius: 5px; font-size: 12px; text-align: left; }
+  .dvx-picker-option { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 32px; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; font-size: 12px; text-align: left; }
   .dvx-picker-option > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dvx-picker-option small { display: inline; margin-left: 6px; color: var(--muted-ink); font-size: 10px; }
   .dvx-picker-option > svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--ink); }
-  .dvx-picker-option[data-state='checked']:not([data-highlighted], :focus-visible) { background: var(--control-surface-hover); }
+  .dvx-picker-option[data-state='checked']:not([data-highlighted], :focus-visible) { background: var(--sel-bg); box-shadow: var(--sel-shadow); }
   .dvx-model-controls { width: max-content; min-width: max(220px, var(--radix-dropdown-menu-trigger-width, 0px)); max-width: min(320px, calc(100vw - 16px), var(--radix-dropdown-menu-content-available-width, 100vw)); }
   .dvx-picker-setting { min-height: 34px; gap: 14px; }
   .dvx-picker-setting > span { flex-shrink: 0; }

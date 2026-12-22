@@ -19,7 +19,7 @@
     min-width: 0;
     max-height: min(60vh, 480px);
     overflow: hidden;
-    background: color-mix(in srgb, var(--soft-surface) 38%, var(--surface));
+    background: var(--card-surface, var(--surface));
   }
   .review-question-bar {
     display: flex;
@@ -155,8 +155,9 @@
     min-width: 0;
     padding: 6px 8px 6px 10px;
     border: 1px solid var(--panel-edge);
-    border-radius: 8px;
+    border-radius: 10px;
     background: var(--field-surface);
+    box-shadow: var(--card-shadow);
     transition: border-color var(--motion-normal) var(--motion-ease);
   }
   .review-question-compose-row:hover { border-color: var(--control-border-hover); }

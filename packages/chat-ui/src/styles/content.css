@@ -17,22 +17,162 @@
   }
   .v2-media-preview > header, .v2-media-actions { border-color: var(--panel-edge); }
   .v2-media-toolbar {
-    border-color: var(--panel-edge);
-    box-shadow: var(--overlay-shadow);
+    border: 0;
+    background: var(--overlay-surface);
+    backdrop-filter: var(--glass-blur, blur(28px) saturate(185%));
+    -webkit-backdrop-filter: var(--glass-blur, blur(28px) saturate(185%));
+    box-shadow: var(--shadow-popover, var(--overlay-shadow));
   }
   .v2-media-trigger {
-    outline-offset: 2px;
-    transition: outline-color var(--motion-fast) var(--motion-ease),
-      border-color var(--motion-fast) var(--motion-ease);
+    outline: 0;
+    box-shadow: 0 0 0 1px var(--panel-edge), var(--card-shadow);
+    transition: box-shadow var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
   }
-  /* Borderless images use an outline; diagrams already own a border. */
-  .v2-media-trigger:not(.v2-diagram-trigger):not(:focus-visible) { outline: 1px solid transparent; }
-  .v2-diagram-trigger { border-color: var(--panel-edge); border-radius: 8px; outline: none; }
-  .v2-diagram-trigger:focus-visible { border-color: var(--focus); outline: none; }
+  .v2-media-trigger:focus-visible { box-shadow: 0 0 0 2px var(--focus); }
   @media (hover: hover) {
-    .v2-media-trigger:not(.v2-diagram-trigger):hover:not(:focus-visible) { outline-color: var(--control-border-hover); }
-    .v2-diagram-trigger:hover:not(:focus-visible) { border-color: var(--control-border-hover); }
+    .v2-media-trigger:hover:not(:focus-visible) { box-shadow: 0 0 0 1px var(--panel-edge-strong), var(--fig-lift, var(--card-shadow)); }
   }
+  .v2-figure-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--fig-paper, var(--card-surface));
+    box-shadow: 0 0 0 1px var(--panel-edge), var(--fig-lift, var(--card-shadow));
+    transition: box-shadow var(--motion-fast) var(--motion-ease);
+  }
+  .v2-figure-card:hover {
+    box-shadow: 0 0 0 1px var(--panel-edge-strong), var(--fig-lift, var(--card-shadow));
+  }
+  .v2-figure-trigger {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 16px;
+    cursor: zoom-in;
+  }
+  .v2-figure-trigger:focus-visible { outline: 1px solid var(--focus); outline-offset: -2px; border-radius: 12px; }
+  .v2-svg-stage {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    color: var(--ink);
+  }
+  .v2-svg-stage > svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: 360px;
+    height: auto;
+  }
+  .v2-figure-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 28px;
+    padding: 2px;
+    border-radius: 8px;
+    background: rgb(22 25 34 / 68%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 24%), inset 0 0 0 1px rgb(255 255 255 / 14%);
+    transition: opacity var(--motion-fast) var(--motion-ease);
+  }
+  @media (hover: hover) {
+    .v2-figure-pill { opacity: 0; }
+    .v2-figure-card:is(:hover, :focus-within) .v2-figure-pill { opacity: 1; }
+  }
+  .v2-figure-pill-btn {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    color: #fff;
+    transition: background-color var(--motion-fast) var(--motion-ease);
+  }
+  .v2-figure-pill-btn:hover { background: rgb(255 255 255 / 16%); transition-duration: 0ms; }
+  .v2-figure-pill-btn svg { width: 14px; height: 14px; }
+  .v2-figure-source-toggle {
+    background: var(--fill-2);
+    color: var(--strong-ink);
+  }
+  .v2-image-bento {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 160px));
+    grid-auto-rows: 92px;
+    gap: 6px;
+  }
+  .v2-image-bento[data-compact='true'] {
+    grid-template-columns: repeat(4, minmax(0, 108px));
+    grid-auto-rows: 64px;
+    gap: 5px;
+  }
+  @media (max-width: 520px) {
+    .v2-image-bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 88px;
+    }
+  }
+  .v2-bento-tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 9px;
+    background: var(--soft-surface);
+    box-shadow: 0 0 0 1px var(--panel-edge), var(--card-shadow);
+    cursor: zoom-in;
+    transition: box-shadow var(--motion-fast) var(--motion-ease);
+  }
+  .v2-bento-tile:first-child,
+  .v2-bento-tile:nth-child(2):last-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .v2-bento-tile:nth-child(2):nth-last-child(2),
+  .v2-bento-tile:nth-child(3):last-child {
+    grid-column: 3 / span 2;
+  }
+  .v2-bento-tile:nth-child(2):nth-last-child(3) {
+    grid-column: span 2;
+  }
+  .v2-bento-tile:hover { box-shadow: 0 0 0 1px var(--panel-edge-strong), var(--fig-lift, var(--card-shadow)); }
+  .v2-bento-tile:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
+  .v2-bento-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 180ms var(--motion-ease);
+  }
+  .v2-bento-tile:hover .v2-bento-img { transform: scale(1.02); }
+  .v2-bento-badge {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgb(16 19 26 / 68%);
+    color: #fff;
+    font-size: 10px;
+    line-height: 14px;
+    pointer-events: none;
+  }
+  .v2-md-image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+    max-width: 100%;
+  }
+  .v2-md-image-grid > span { margin: 0 !important; }
+  .v2-md-image-grid img { width: 100%; height: 150px; object-fit: cover; }
   .v2-inline-code {
     background: var(--fill-2, color-mix(in srgb, var(--ink) 7%, var(--surface)));
     box-shadow: none;
@@ -81,6 +221,7 @@
   .markdown-content > :last-child { margin-bottom: 0; }
   .markdown-content a:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
   @media (prefers-reduced-motion: reduce) {
-    .v2-media-trigger { transition: none; }
+    .v2-media-trigger, .v2-figure-card, .v2-figure-pill, .v2-figure-pill-btn, .v2-bento-tile, .v2-bento-img { transition: none; }
+    .v2-bento-tile:hover .v2-bento-img { transform: none; }
   }
 }

@@ -7,6 +7,7 @@ import { MAX_TURN_TEXT_LENGTH } from '../../shared/protocol/bounds';
 import type { ImageTranscriptItem } from '../../shared/protocol/attachments';
 import type { PlanAnchorState } from './transcript/planAnchor';
 import { ImageContent } from '../content/MediaPreview';
+import { ImageGallery } from '../content/ImageGallery';
 import { PlanLine } from './PlanLine';
 import { EDIT_REJECT_COPY, type EditResendRejection, type EditStageState, type RewindFileInfo } from './editing/editTypes';
 import type { AttachmentImageEntry } from './attachments/attachmentImageStore';
@@ -74,12 +75,23 @@ export function QuestionCard({
     (edit.rejection.reason === 'resume-failed' || edit.rejection.reason === 'rewind-unknown' ||
       draft && edit.rejection.sequence > draft.rejectionSequence)
     ? t(EDIT_REJECT_COPY[edit.rejection.reason]) : null;
+  const validImages = images.filter((image) => image.data.length > 0);
+  const invalidImages = images.filter((image) => image.data.length === 0);
   const originalAttachments = <>
-    {images.length ? <div className="v2-sent-attachments">
-      {images.map((image) => image.data.length === 0
-        ? <p key={image.id} role="note" className="text-xs text-muted-foreground">{t("Image preview unavailable")}</p>
-        : <ImageContent key={image.id} src={`data:${image.mediaType};base64,${image.data}`} alt={t("Message attachment")} thumbnail />)}
-    </div> : null}
+    {validImages.length >= 2 ? (
+      <div className="v2-sent-attachments">
+        <ImageGallery compact items={validImages.map((image) => ({
+          id: image.id,
+          src: `data:${image.mediaType};base64,${image.data}`,
+          alt: t("Message attachment"),
+        }))} />
+      </div>
+    ) : validImages.length === 1 ? (
+      <div className="v2-sent-attachments">
+        <ImageContent src={`data:${validImages[0]!.mediaType};base64,${validImages[0]!.data}`} alt={t("Message attachment")} thumbnail />
+      </div>
+    ) : null}
+    {invalidImages.map((image) => <p key={image.id} role="note" className="text-xs text-muted-foreground">{t("Image preview unavailable")}</p>)}
     {item.attachments?.some((attachment) => attachment.kind !== 'image')
       ? <SentAttachments attachments={item.attachments} /> : null}
   </>;

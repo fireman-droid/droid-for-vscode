@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n';
-import { Fragment, isValidElement, memo, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, memo, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import type { RootContent } from 'hast';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
@@ -10,6 +10,7 @@ import { useLocalImageVisit } from './useLocalImageVisit';
 import { CodeBlock } from './CodeBlock';
 import { CodeSyntax } from './CodeSyntax';
 import { MermaidBlock } from './MermaidBlock';
+import { SvgBlock } from './SvgBlock';
 import { MarkdownState, useContent } from './context';
 import { ImageContent } from './MediaPreview';
 import { Button, isTextSelectionClick } from '../ui/button';
@@ -37,7 +38,9 @@ function MarkdownPre({ children }: ComponentProps<'pre'>) {
   const language = isValidElement<{ className?: string }>(child) ? /language-([\w#+-]+)/u.exec(child.props.className ?? '')?.[1] ?? null : null;
   const text = nodeText(children);
   if (thinking) return <pre className="max-w-full overflow-auto rounded bg-muted p-2"><CodeSyntax text={text} language={language} streaming={streaming} /></pre>;
-  return language === 'mermaid' ? <MermaidBlock text={text} /> : <CodeBlock text={text} language={language} />;
+  if (language === 'mermaid') return <MermaidBlock text={text} />;
+  if (language === 'svg') return <SvgBlock text={text} />;
+  return <CodeBlock text={text} language={language} />;
 }
 
 function InlineCode({ children }: ComponentProps<'code'>) {
@@ -83,8 +86,17 @@ function ReferencedImage({ path, alt }: { readonly path: string; readonly alt: s
   </span>;
 }
 
+function MarkdownParagraph({ children }: ComponentProps<'p'>) {
+  const nodes = Children.toArray(children);
+  const imageNodes = nodes.filter((node) => isValidElement(node) && node.type === MarkdownImage);
+  const onlyImages = imageNodes.length >= 2 && nodes.every((node) =>
+    (isValidElement(node) && node.type === MarkdownImage) || (typeof node === 'string' && node.trim() === ''));
+  if (onlyImages) return <div className="v2-md-image-grid my-2.5">{imageNodes}</div>;
+  return <p>{children}</p>;
+}
+
 const components: Components = {
-  a: SafeLink, pre: MarkdownPre, code: InlineCode, img: MarkdownImage, span: StreamingSpan,
+  a: SafeLink, p: MarkdownParagraph, pre: MarkdownPre, code: InlineCode, img: MarkdownImage, span: StreamingSpan,
   table: ({ children }) => <div className="v2-markdown-table my-3 max-w-full overflow-x-auto"><table className="w-full border-collapse">{children}</table></div>,
 };
 

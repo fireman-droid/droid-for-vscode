@@ -18,7 +18,7 @@ export function DropdownMenuSubContent({ className, sideOffset = 4, ...props }: 
   const container = usePortalContainer();
   return <MenuPrimitive.Portal container={container}>
     <MenuPrimitive.SubContent data-webview-overlay="" data-slot="dropdown-menu-content" data-motion="anchored" sideOffset={sideOffset} collisionPadding={8}
-      className={cn('dvx-overlay-surface z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto rounded-[12px] border border-[var(--glass-edge,var(--panel-edge))] p-1.5 text-popover-foreground outline-none', className)} {...props} />
+      className={cn('dvx-overlay-surface z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto rounded-[14px] p-1.5 text-popover-foreground outline-none', className)} {...props} />
   </MenuPrimitive.Portal>;
 }
 export function DropdownMenuSeparator({ className, ...props }: ComponentProps<typeof MenuPrimitive.Separator>) {
@@ -28,7 +28,7 @@ export function DropdownMenuContent({ align = 'end', className, sideOffset = 4, 
   const container = usePortalContainer();
   return <MenuPrimitive.Portal container={container}>
     <MenuPrimitive.Content data-webview-overlay="" data-slot="dropdown-menu-content" data-motion="anchored" align={align} sideOffset={sideOffset} collisionPadding={8}
-      className={cn('dvx-overlay-surface z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto rounded-[12px] border border-[var(--glass-edge,var(--panel-edge))] p-1.5 text-popover-foreground outline-none', className)} {...props} />
+      className={cn('dvx-overlay-surface z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto rounded-[14px] p-1.5 text-popover-foreground outline-none', className)} {...props} />
   </MenuPrimitive.Portal>;
 }
 export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof MenuPrimitive.Item>) {
