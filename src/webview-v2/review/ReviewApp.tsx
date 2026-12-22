@@ -132,12 +132,12 @@ export function ReviewApp({ port, defaultShowFiles = false }: { port: ReviewPort
       </div> : null}
     </>}
     <Dialog open={commit && valid} onOpenChange={setCommit}>
-      <DialogContent className="max-w-2xl border-[var(--panel-edge)]"><DialogTitle className="review-dialog-title">{t("Commit")}</DialogTitle><DialogDescription className="review-dialog-description">{t("Choose the files to commit. Existing staged files require explicit selection.")}</DialogDescription>
+      <DialogContent className="max-w-2xl"><DialogTitle className="review-dialog-title">{t("Commit")}</DialogTitle><DialogDescription className="review-dialog-description">{t("Choose the files to commit. Existing staged files require explicit selection.")}</DialogDescription>
         {target?.sessionId ? <ReviewCommit port={port} sessionId={target.sessionId} initialMode={review?.scopeKind === 'staged' ? 'staged' : 'files'} onClose={closeCommit} /> : null}
       </DialogContent>
     </Dialog>
     <Dialog open={!!flow.preview && flow.preview.reviewScopeId === review?.reviewScopeId && valid} onOpenChange={(open) => { if (!open) flow.setPreview(null); }}>
-      <DialogContent className="border-[var(--panel-edge)]"><DialogTitle className="review-dialog-title">{t("Undo confirmed AI operations?")}</DialogTitle><DialogDescription className="review-dialog-description">{t("Reverses recorded edits and deletes confirmed new files whose contents still match. Conversation history stays unchanged. Unsaved edits, conflicting content or incomplete evidence block undo.")}</DialogDescription>
+      <DialogContent><DialogTitle className="review-dialog-title">{t("Undo confirmed AI operations?")}</DialogTitle><DialogDescription className="review-dialog-description">{t("Reverses recorded edits and deletes confirmed new files whose contents still match. Conversation history stays unchanged. Unsaved edits, conflicting content or incomplete evidence block undo.")}</DialogDescription>
         {flow.preview ? <><ScrollArea className="review-restore-files" viewportClassName="review-restore-files-viewport"><ul>{flow.preview.restorable.map(path => <li key={path}>{path}{flow.preview!.deleted.includes(path) ? t("· delete new file") : t("· reverse edits")}</li>)}
           {(flow.preview.issues ?? flow.preview.conflicted.map(path => ({ path, status: 'conflicted', reason: 'The file has conflicting changes.' }))).map(issue => <li key={issue.path} data-conflict="true">{issue.path} · {issue.reason}</li>)}
         </ul></ScrollArea>

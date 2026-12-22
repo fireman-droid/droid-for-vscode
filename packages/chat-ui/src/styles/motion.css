@@ -16,7 +16,7 @@
     from { opacity: .25; filter: blur(1.5px); }
     to { opacity: 1; filter: blur(0px); }
   }
-  :is(.v2-popover, .v2-dialog, [data-slot='dropdown-menu-content'], [data-slot='select-content'], [data-slot='tooltip-content']) {
+  :is(.v2-popover, .v2-dialog, [data-slot='dropdown-menu-content'], [data-slot='select-content']) {
     box-shadow: var(--overlay-shadow);
   }
   :is(.v2-popover, .v2-dialog, [data-slot='dropdown-menu-content'], [data-slot='select-content'])[data-state='open'],
@@ -38,8 +38,11 @@
   .dvx-overlay-surface[data-motion='anchored'][data-side='top'] { --overlay-enter-y: 4px; }
   .dvx-overlay-surface[data-motion='anchored'][data-side='left'] { --overlay-enter-x: 4px; }
   .dvx-overlay-surface[data-motion='anchored'][data-side='right'] { --overlay-enter-x: -4px; }
-  .dvx-overlay-surface[data-motion='anchored'][data-state='open'] {
+  .dvx-overlay-surface[data-motion='anchored']:is([data-state='open'], [data-state='delayed-open'], [data-state='instant-open']) {
     animation: dvx-anchored-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dvx-tooltip[data-motion='anchored']:is([data-state='delayed-open'], [data-state='instant-open']) {
+    animation: dvx-anchored-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   .dvx-overlay-surface[data-motion='anchored'][data-state='closed'] {
     animation: dvx-anchored-out var(--motion-exit) ease-in both;

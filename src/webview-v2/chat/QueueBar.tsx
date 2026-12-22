@@ -7,6 +7,7 @@ import { parseSelectionQuotes } from '@droidvisx/chat-ui/chat/selectionQuote';
 import { parseCodeReferences } from '@droidvisx/chat-ui/chat/codeReferences';
 import { ReferencedText } from '@droidvisx/chat-ui/chat/CodeReferenceChips';
 import { Button } from '../ui/button';
+import { Tooltip } from '../ui/overlays';
 
 const pausedCopy: Record<QueuePausedReason, string> = {
   stopped: 'paused after stop',
@@ -51,22 +52,28 @@ export function QueueBar({ queue, flow }: {
               </div>
             ) : (
               <div className="v2-queue-actions" data-ui-notice="">
-                <Button variant="plain" size="none" className="v2-queue-act-btn"
-                  aria-label={t("Send queued message now")} title={t("Send Now")}
-                  onClick={() => flow.handleQueuePromote(item.queueId)}>
-                  <CornerDownLeft aria-hidden="true" />
-                </Button>
-                <Button variant="plain" size="none" className="v2-queue-edit-btn"
-                  data-primary={index === 0 ? 'true' : undefined}
-                  aria-label={t("Edit queued message")} title={t("Edit queued message")}
-                  onClick={() => flow.handleQueueEditBegin(item.queueId)}>
-                  <Pencil aria-hidden="true" /><span>{t("Edit")}</span>
-                </Button>
-                <Button variant="plain" size="none" className="v2-queue-act-btn v2-queue-remove-btn"
-                  aria-label={t("Remove queued message")} title={t("Remove queued message")}
-                  onClick={() => flow.handleQueueRemove(item.queueId)}>
-                  <X aria-hidden="true" />
-                </Button>
+                <Tooltip content={t("Send Now")}>
+                  <Button variant="plain" size="none" className="v2-queue-act-btn"
+                    aria-label={t("Send queued message now")}
+                    onClick={() => flow.handleQueuePromote(item.queueId)}>
+                    <CornerDownLeft aria-hidden="true" />
+                  </Button>
+                </Tooltip>
+                <Tooltip content={t("Edit queued message")}>
+                  <Button variant="plain" size="none" className="v2-queue-edit-btn"
+                    data-primary={index === 0 ? 'true' : undefined}
+                    aria-label={t("Edit queued message")}
+                    onClick={() => flow.handleQueueEditBegin(item.queueId)}>
+                    <Pencil aria-hidden="true" /><span>{t("Edit")}</span>
+                  </Button>
+                </Tooltip>
+                <Tooltip content={t("Remove queued message")}>
+                  <Button variant="plain" size="none" className="v2-queue-act-btn v2-queue-remove-btn"
+                    aria-label={t("Remove queued message")}
+                    onClick={() => flow.handleQueueRemove(item.queueId)}>
+                    <X aria-hidden="true" />
+                  </Button>
+                </Tooltip>
               </div>
             )}
           </div>;

@@ -1,6 +1,7 @@
 import { useI18n } from '../i18n';
-import { Check, ChevronRight, CircleAlert, LoaderCircle, SquareTerminal } from 'lucide-react';
+import { Check, ChevronRight, CircleAlert, LoaderCircle, SquareTerminal, Terminal } from 'lucide-react';
 import { Button } from '../ui/button';
+import { Tooltip } from '../ui/overlays';
 import { SlidingText } from '../ui/sliding-text';
 
 function formatRoleLabel(role: string): string {
@@ -34,28 +35,50 @@ export function AgentTask({ title, role, statusLabel, tone, variant = 'card', el
       : tone === 'failed' ? <CircleAlert aria-hidden="true" />
         : <SquareTerminal aria-hidden="true" />;
   const statusText = feedback?.opening ? feedback.text : statusLabel;
+  const toolsText = toolCount !== undefined ? `${toolCount} ${toolCount === 1 ? t("tool") : t("tools")}` : null;
   return <div className="dvx-agent-task" data-variant={variant} data-tone={tone}>
     <Button variant="plain" size="none" className="dvx-agent-task-open"
       disabled={!onOpen} onClick={onOpen} aria-busy={feedback?.opening || undefined}>
-      <span className="dvx-agent-task-icon" title={feedback?.opening ? feedback.text : t(statusLabel)}>
-        {icon}
-      </span>
-      <span className="dvx-agent-task-body">
-        <span className="dvx-agent-task-heading">
-          <span className="dvx-agent-task-title" title={title}>{title}</span>
-          {roleLabel ? <span data-ui-notice="" className="dvx-agent-task-role" title={roleLabel}>{roleLabel}<span className="sr-only"> {t("subagent")}</span></span> : null}
+      {variant === 'row' ? (
+        <>
+          <span className="dvx-agent-task-icon">{icon}</span>
+          <span className="dvx-agent-task-row-main">
+            <span className="dvx-agent-task-title">{title}</span>
+            {roleLabel ? <span data-ui-notice="" className="dvx-agent-task-role">{roleLabel}<span className="sr-only"> {t("subagent")}</span></span> : null}
+            <span data-ui-notice="" className="dvx-agent-task-status">{t(statusText)}</span>
+          </span>
           <span data-ui-notice="" className="dvx-agent-task-trailing">
-            {elapsed !== undefined ? <span className="dvx-agent-task-elapsed">{elapsed}</span>
-              : tone === 'running' && onOpen ? <span className="dvx-agent-task-hint">{t("Click to see progress")}</span> : null}
+            {elapsed !== undefined ? <span>{elapsed}</span> : null}
             {onOpen ? <ChevronRight aria-hidden="true" className="dvx-agent-task-chevron" /> : null}
           </span>
-        </span>
-        <span data-ui-notice="" className="dvx-agent-task-meta">
-          <span className="dvx-agent-task-status">{t(statusText)}</span>
-          {activity ? <><span aria-hidden="true" className="dvx-agent-task-sep">·</span><SlidingText text={activity} title={activityTitle} className="dvx-agent-task-activity" /></> : null}
-          {toolCount !== undefined ? <span className="dvx-agent-task-tools">{toolCount} {toolCount === 1 ? t("tool") : t("tools")}</span> : null}
-        </span>
-      </span>
+        </>
+      ) : (
+        <>
+          <span className="dvx-agent-task-head" data-ui-notice="">
+            <span className="dvx-agent-task-identity">
+              <span className="dvx-agent-task-icon">{icon}</span>
+              {roleLabel ? <span className="dvx-agent-task-role">{roleLabel}<span className="sr-only"> {t("subagent")}</span></span> : null}
+              <span className="dvx-agent-task-status">{t(statusText)}</span>
+            </span>
+            <span className="dvx-agent-task-trailing">
+              {elapsed !== undefined ? <span>{elapsed}</span>
+                : tone === 'running' && onOpen ? <span>{t("Click to see progress")}</span> : null}
+              {elapsed !== undefined && toolsText ? <span aria-hidden="true" className="dvx-agent-task-sep">·</span> : null}
+              {toolsText ? <span>{toolsText}</span> : null}
+              {onOpen ? <ChevronRight aria-hidden="true" className="dvx-agent-task-chevron" /> : null}
+            </span>
+          </span>
+          <span className="dvx-agent-task-title">{title}</span>
+          {activity ? (
+            <Tooltip content={activityTitle} disabled={!activityTitle || activityTitle === activity} side="bottom">
+              <span data-ui-notice="" className="dvx-agent-task-activity-bar">
+                <Terminal aria-hidden="true" className="dvx-agent-task-activity-glyph" />
+                <SlidingText text={activity} className="dvx-agent-task-activity" />
+              </span>
+            </Tooltip>
+          ) : null}
+        </>
+      )}
     </Button>
     {feedback && !feedback.opening ? <div className="dvx-agent-task-feedback" data-failed={feedback.failed || undefined}>
       <span data-ui-notice="" role="status" className="dvx-agent-task-feedback-message">

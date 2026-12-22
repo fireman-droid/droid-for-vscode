@@ -7,7 +7,7 @@ import type { AttachmentImageEntry } from './attachments/attachmentImageStore';
 import type { useAttachmentActions } from './attachments/useAttachmentActions';
 import { ATTACHMENT_KIND_LABELS, formatAttachmentBytes } from './attachments/attachmentPresentation';
 import { Button } from '../ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, Popover, PopoverClose, PopoverContent, PopoverTrigger } from '../ui/overlays';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, Popover, PopoverClose, PopoverContent, PopoverTrigger, Tooltip } from '../ui/overlays';
 import { StagedImagePreview } from '../content/StagedImagePreview';
 import { MAX_ATTACHMENT_IMAGE_BYTES } from '../../shared/protocol/attachmentImageProtocol';
 import { AttachmentTextPreview } from './attachments/AttachmentTextPreview';
@@ -84,11 +84,15 @@ function AttachmentTile({ attachment, image, actions, disabled = false, stage }:
     if (id !== undefined && attachment.kind === 'image' && image === undefined && !missing && !disabled) readImage?.(id, stage);
   }, [id, attachment.kind, image, readImage, missing, disabled, stage]);
   const ready = image?.status === 'ready' ? image : null;
+  const tipDetail = [
+    missing ? t('Original unavailable; remove or reattach') : null,
+    'truncated' in attachment && attachment.truncated ? t('Truncated') : null,
+  ].filter(Boolean).join(' · ') || undefined;
   return <div className="v2-attachment-thumb" data-unrestorable={missing || undefined}>
-    <Button ref={trigger} variant="plain" size="none" aria-label={t("Preview {p0}", { p0: attachment.name })}
-      title={`${attachment.name}${missing ? ` · ${t('Original unavailable; remove or reattach')}` : ''}${'truncated' in attachment && attachment.truncated ? ` · ${t('Truncated')}` : ''}`}
-      onClick={(event) => { event.stopPropagation(); setOpen(true); }}
-      className={ready ? 'v2-attachment-image' : 'v2-attachment-file'}>
+    <Tooltip content={attachment.name} detail={tipDetail} disabled={open}>
+      <Button ref={trigger} variant="plain" size="none" aria-label={t("Preview {p0}", { p0: attachment.name })}
+        onClick={(event) => { event.stopPropagation(); setOpen(true); }}
+        className={ready ? 'v2-attachment-image' : 'v2-attachment-file'}>
       {ready ? <img src={`data:${ready.mediaType};base64,${ready.dataBase64}`} alt={attachment.name} />
         : <>
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -96,7 +100,8 @@ function AttachmentTile({ attachment, image, actions, disabled = false, stage }:
           </svg>
           <span className="v2-attachment-badge">{fileBadge(attachment.name, attachment.kind)}</span>
         </>}
-    </Button>
+      </Button>
+    </Tooltip>
     {id !== undefined && actions ? <Button variant="plain" size="none" className="v2-attachment-remove" disabled={disabled} aria-label={t("Remove attachment {p0}", { p0: attachment.name })}
       onClick={(event) => { event.stopPropagation(); stage === 'edit' ? actions.handleEditAttachmentRemove(id) : actions.handleAttachmentRemove(id); }}>×</Button> : null}
     {open && ready && id !== undefined && actions ? <StagedImagePreview maxBytes={MAX_ATTACHMENT_IMAGE_BYTES} name={attachment.name} data={ready.dataBase64} mediaType={ready.mediaType} returnFocus={trigger.current}

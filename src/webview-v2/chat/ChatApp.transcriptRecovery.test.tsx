@@ -115,12 +115,12 @@ describe('ChatApp transcript delivery recovery', () => {
     expect(input.closest('form')!.textContent).not.toContain(receipt);
     receive(snapshot({ sequence: 3, turn: { turnId: 'resumed-turn', status: 'streaming' } }));
     receive({ ...tool(4, 'running'), turnId: 'resumed-turn' });
-    await waitFor(() => expect(within(input.closest('.v2-composer-dock')!).getByText('Droid is working')).toBeTruthy());
-    expect(input.closest('form')!.textContent).not.toContain('Droid is working');
+    await waitFor(() => expect(within(input.closest('.v2-composer-dock')!).getByText('Working')).toBeTruthy());
+    expect(input.closest('form')!.textContent).not.toContain('Working');
     expect(within(status).getByText(receipt)).toBeTruthy();
     receive({ type: 'turn.state', sequence: 5, sessionId, turnId: 'resumed-turn', status: 'failed' });
     await waitFor(() => expect(within(status).getByText('Reply failed. No error details are available.')).toBeTruthy());
-    expect(within(input.closest('.v2-composer-dock')!).queryByText('Droid is working')).toBeNull();
+    expect(within(input.closest('.v2-composer-dock')!).queryByText('Working')).toBeNull();
     receive(snapshot({ sequence: 6, sessionId: 'next-session', conversationId: 'next-conversation', turn: null }));
     await waitFor(() => expect(screen.queryByText(receipt)).toBeNull());
     expect(screen.queryByText('Reply failed. No error details are available.')).toBeNull();

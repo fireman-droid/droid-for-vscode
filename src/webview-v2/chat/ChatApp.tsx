@@ -12,6 +12,7 @@ import { useComposerFlow } from './composer/useComposerFlow';
 import { useHostMessageFlow } from '../host/useHostMessageFlow';
 import { useConversationTransition } from '../shell/conversationTransition';
 import { Button } from '../ui/button';
+import { Tooltip } from '../ui/overlays';
 import { useWebviewTheme } from '../shell/theme';
 import { createChatStore, selectChatShell } from './store';
 import { LiveTranscript } from './Transcript';
@@ -219,11 +220,11 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
               open={navigation.page === 'sessions'}
               openSignal={navigation.id}
               onOpenChange={(open) => setNavigation(open ? 'sessions' : null)}
+              triggerTooltip={activeSessionTitle}
               trigger={
                 <Button
                   variant="plain"
                   size="none"
-                  title={activeSessionTitle}
                   aria-label={`${activeSessionTitle} · ${t("Sessions")}`}
                   className="inline-flex h-6 min-w-0 max-w-full items-center rounded-[var(--control-radius)] px-1.5 text-[13px] transition-colors hover:bg-[var(--control-surface-hover)] hover:text-foreground data-[state=open]:bg-[var(--control-surface-hover)] data-[state=open]:text-foreground motion-reduce:transition-none"
                 >
@@ -242,8 +243,8 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
                 state.turn?.status === 'stopping' || state.interactions.length > 0 || state.mission !== null} />
           {capabilities.navigateSessions ? <div className="chat-header-actions flex shrink-0 items-center gap-1">
               {host.missionWorkspaceRoute !== null ? <Button variant="outline" size="sm" className="v2-mission-chat-toggle" onClick={() => host.setMissionChat(false)}>{t("Mission")}</Button> : null}
-              <Button variant="plain" size="icon-sm" className="chat-header-control text-muted-foreground" aria-label={t("New session")} title={t("New session")} disabled={sessionActionsDisabled} onClick={sessions.handleNewSession}><Plus /></Button>
-              <Button variant="plain" size="icon-sm" className="chat-header-control text-muted-foreground" aria-label={t("打开 Droid 管理")} title={t("管理")} onClick={() => port.postMessage({ type: 'management.open', page: 'general' })}><Settings2 /></Button>
+              <Tooltip content={t("New session")}><Button variant="plain" size="icon-sm" className="chat-header-control text-muted-foreground" aria-label={t("New session")} disabled={sessionActionsDisabled} onClick={sessions.handleNewSession}><Plus /></Button></Tooltip>
+              <Tooltip content={t("管理")}><Button variant="plain" size="icon-sm" className="chat-header-control text-muted-foreground" aria-label={t("打开 Droid 管理")} onClick={() => port.postMessage({ type: 'management.open', page: 'general' })}><Settings2 /></Button></Tooltip>
           </div> : null}
         </div>
       </>}

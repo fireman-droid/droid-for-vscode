@@ -8,7 +8,7 @@ import { Archive, GitBranch, GitBranchPlus, History, LoaderCircle, MessageSquare
 import { Button } from '../ui/button';
 import { Switch } from '../ui/controls';
 import { Input } from '../ui/input';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger, Popover, PopoverContent, PopoverTrigger } from '../ui/overlays';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, Popover, PopoverContent, PopoverTrigger, Tooltip } from '../ui/overlays';
 import { ScrollArea } from '../ui/scroll-area';
 
 type SessionFilter = 'all' | 'favorites' | 'running' | 'worktree';
@@ -25,10 +25,11 @@ const SORT_OPTIONS: readonly { readonly value: SessionSortBy; readonly label: st
   { value: 'title', label: 'Title' },
 ];
 
-export function SessionMenu({ state, actions, disabled, open, openSignal, onOpenChange, maxSearchLength, maxTitleLength, trigger }: {
+export function SessionMenu({ state, actions, disabled, open, openSignal, onOpenChange, maxSearchLength, maxTitleLength, trigger, triggerTooltip }: {
   readonly maxSearchLength?: number;
   readonly maxTitleLength?: number;
   readonly trigger?: ReactNode;
+  readonly triggerTooltip?: string;
   readonly state: SessionMenuState;
   readonly actions: SessionActions;
   readonly disabled: boolean;
@@ -92,7 +93,9 @@ export function SessionMenu({ state, actions, disabled, open, openSignal, onOpen
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>{trigger ?? <Button variant="ghost" size="icon-sm" className="data-[state=open]:bg-[var(--control-surface-active)] data-[state=open]:text-foreground" aria-label={t("Sessions")}><History className="size-3.5" /></Button>}</DialogTrigger>
+      <Tooltip content={triggerTooltip} disabled={!triggerTooltip || open}>
+        <DialogTrigger asChild>{trigger ?? <Button variant="ghost" size="icon-sm" className="data-[state=open]:bg-[var(--control-surface-active)] data-[state=open]:text-foreground" aria-label={t("Sessions")}><History className="size-3.5" /></Button>}</DialogTrigger>
+      </Tooltip>
       <DialogContent centered hideClose overlayClassName="bg-transparent backdrop-blur-none" aria-label={t("Session history")} aria-describedby={undefined}
         className="v2-composer-panel flex w-[min(420px,calc(100vw-24px))] max-h-[min(540px,calc(100vh-36px))] flex-col overflow-hidden p-0">
         <DialogTitle className="sr-only">{t("Session history")}</DialogTitle>

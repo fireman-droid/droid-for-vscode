@@ -69,14 +69,14 @@ export function ComposerHud({ state, running, turnBusy }: {
   const liveActivity = useMemo(() => {
     if (!liveVisible) return null;
     if (state.turn?.status === 'stopping') return t('Stopping…');
-    if (state.turn?.compacting) return t('Compacting conversation…');
+    if (state.turn?.compacting) return t('Compacting…');
     if (waitingForSubagents) {
       return activeTools.length === 1
         ? t('Waiting for subagent…')
         : t('Waiting for {count} subagents…', { count: activeTools.length });
     }
-    if (state.turn?.activity === 'working' || activeTools.length > 0) return t('Droid is working');
-    return t('Droid is responding');
+    if (state.turn?.activity === 'working' || activeTools.length > 0) return t('Working');
+    return t('Responding');
   }, [liveVisible, state.turn?.status, state.turn?.compacting, state.turn?.activity, waitingForSubagents, activeTools.length, t]);
 
   if (!liveVisible && latestPlan === null) return null;

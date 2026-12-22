@@ -39,16 +39,16 @@ it('identifies foreground delegation waits and keeps parallel or subsequent pare
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   const rendered = render(view(state));
   expect(screen.getByText('Waiting for subagent…')).toBeTruthy();
-  expect(screen.queryByText('Droid is working')).toBeNull();
+  expect(screen.queryByText('Working')).toBeNull();
   const command: ToolTranscriptItem = { ...task, id: 'command', toolUseId: 'command-1', toolName: 'Execute', action: 'Run checks', subagent: undefined };
   rendered.rerender(view({ ...state, transcript: [task, command] }));
-  expect(screen.getByText('Droid is working')).toBeTruthy();
+  expect(screen.getByText('Working')).toBeTruthy();
   expect(screen.queryByText('Waiting for subagent…')).toBeNull();
   rendered.rerender(view({ ...state, transcript: [{ ...task, status: 'completed' }], turn: { turnId: 'turn-1', status: 'streaming', activity: 'responding' } }));
-  expect(screen.getByText('Droid is responding')).toBeTruthy();
+  expect(screen.getByText('Responding')).toBeTruthy();
   expect(screen.queryByText('Waiting for subagent…')).toBeNull();
   rendered.rerender(view({ ...state, turn: { turnId: 'turn-2', status: 'streaming', activity: 'working' } }));
-  expect(screen.getByText('Droid is working')).toBeTruthy();
+  expect(screen.getByText('Working')).toBeTruthy();
   expect(screen.queryByText('Waiting for subagent…')).toBeNull();
 });
 
@@ -61,5 +61,5 @@ it('counts only active delegations and removes the wait when the parent turn set
   expect(screen.getByText('Waiting for subagent…')).toBeTruthy();
   rendered.rerender(view({ ...state, turn: { turnId: 'turn-1', status: 'completed' } }));
   expect(screen.queryByText(/Waiting for .*subagent/)).toBeNull();
-  expect(screen.queryByText('Droid is working')).toBeNull();
+  expect(screen.queryByText('Working')).toBeNull();
 });

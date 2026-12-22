@@ -9,6 +9,7 @@ import type { ChatPort } from '../host/chatIntent';
 import { AgentNavigation } from './AgentNavigation';
 import { Button } from '../ui/button';
 import { DroidLoading } from '../ui/droid-motion';
+import { Tooltip } from '../ui/overlays';
 import { ReadOnlyTranscript } from '../viewer/ReadOnlyTranscript';
 
 export function WorkingSubagents({ transcript, flow, navigation, port }: {
@@ -78,8 +79,8 @@ export function InlineSubagentOverlay({ inspection, transcript, onClose, onOpenE
           {headerMeta ? <span role="status" data-ui-notice="" className="dvx-subagent-dialog-meta" data-failed={lifecycle === 'failed' || undefined}>{headerMeta}</span> : null}
         </div>
         <div className="dvx-subagent-dialog-actions">
-          {onOpenExternal ? <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground" aria-label={t("Open in tab")} title={t("Expand subagent session")} onClick={() => { onOpenExternal(inspection.turnId, inspection.toolUseId); onClose(); }}><Maximize2 className="size-3.5" /></Button> : null}
-          <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground" aria-label={t("Close subagent view")} title={t("Close")} onClick={onClose}><X className="size-3.5" /></Button>
+          {onOpenExternal ? <Tooltip content={t("Expand subagent session")}><Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground" aria-label={t("Open in tab")} onClick={() => { onOpenExternal(inspection.turnId, inspection.toolUseId); onClose(); }}><Maximize2 className="size-3.5" /></Button></Tooltip> : null}
+          <Tooltip content={t("Close")}><Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground" aria-label={t("Close subagent view")} onClick={onClose}><X className="size-3.5" /></Button></Tooltip>
         </div>
       </header>
       <div className="dvx-subagent-dialog-body">

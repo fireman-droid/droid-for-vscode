@@ -13,7 +13,7 @@ import { ModelPopover, getModelName } from './composer/ModelPopover';
 import { SettingsPopover } from './composer/SettingsPopover';
 import { MODE_OPTIONS, formatReasoningLabel, type SettingsView } from './composer/shared';
 import { ThemeContext, type ThemeContextValue } from '../shell/themeController';
-import { Dialog, DialogContent, DialogTitle, Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../ui/overlays';
+import { Dialog, DialogContent, DialogTitle, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, Tooltip } from '../ui/overlays';
 import { RadioGroup, RadioGroupItem } from '../ui/controls';
 import { Button } from '../ui/button';
 
@@ -89,12 +89,14 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
   }, [page, navigationId]);
   const button = (kind: 'settings' | 'model', label: string, children: React.ReactNode, className = '') => {
     return <Popover open={panel === kind} onOpenChange={(value) => value ? open(kind) : close()}>
-      {!editorOwner && kind === 'model' ? <PopoverAnchor virtualRef={composer} /> : null}
-      <PopoverTrigger asChild><Button variant="ghost" size="sm"
-        aria-label={label} title={label} disabled={disabled || (kind === 'model' && confirmed === null)}
-        className={`h-6 min-w-0 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent data-[state=open]:text-foreground ${className}`}>
-        {children}
-      </Button></PopoverTrigger>
+      {!editorOwner ? <PopoverAnchor virtualRef={composer} /> : null}
+      <Tooltip content={label} disabled={panel === kind}>
+        <PopoverTrigger asChild><Button variant="ghost" size="sm"
+          aria-label={label} disabled={disabled || (kind === 'model' && confirmed === null)}
+          className={`h-6 min-w-0 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent data-[state=open]:text-foreground ${className}`}>
+          {children}
+        </Button></PopoverTrigger>
+      </Tooltip>
       <PopoverContent side="top"
         align={!editorOwner && kind === 'model' ? 'center' : (kind === 'model' ? 'end' : 'start')}
         sideOffset={editorOwner ? 12 : 16}
@@ -141,18 +143,22 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
       </RadioGroup>
     ) : (mode === 'spec' || mode === 'mission') ? (
       <span className="v2-composer-mode-chip" data-mode={mode}>
-        <Button variant="plain" size="none" type="button" className="v2-composer-mode-chip-main" disabled={disabled}
-          aria-label={t('Mode: {mode}', { mode: modeLabel })} title={t(modeDescription)}
-          onClick={() => (mode === 'mission' && onMissionOpen ? onMissionOpen() : open('settings'))}>
-          <span className="v2-composer-mode-chip-dot" aria-hidden="true" />
-          <span>{modeLabel}</span>
-        </Button>
-        {mode === 'spec' || (!missionActive && mode === 'mission') ? (
-          <Button variant="plain" size="none" type="button" className="v2-composer-mode-chip-clear" disabled={settingsDisabled}
-            aria-label={t('Switch to Auto')} title={t('Switch to Auto')}
-            onClick={() => pickSetting({ field: 'interactionMode', value: 'auto' })}>
-            <X className="size-3" aria-hidden="true" />
+        <Tooltip content={t(modeDescription)} disabled={panel === 'settings'}>
+          <Button variant="plain" size="none" type="button" className="v2-composer-mode-chip-main" disabled={disabled}
+            aria-label={t('Mode: {mode}', { mode: modeLabel })}
+            onClick={() => (mode === 'mission' && onMissionOpen ? onMissionOpen() : open('settings'))}>
+            <span className="v2-composer-mode-chip-dot" aria-hidden="true" />
+            <span>{modeLabel}</span>
           </Button>
+        </Tooltip>
+        {mode === 'spec' || (!missionActive && mode === 'mission') ? (
+          <Tooltip content={t('Switch to Auto')}>
+            <Button variant="plain" size="none" type="button" className="v2-composer-mode-chip-clear" disabled={settingsDisabled}
+              aria-label={t('Switch to Auto')}
+              onClick={() => pickSetting({ field: 'interactionMode', value: 'auto' })}>
+              <X className="size-3" aria-hidden="true" />
+            </Button>
+          </Tooltip>
         ) : null}
       </span>
     ) : null}

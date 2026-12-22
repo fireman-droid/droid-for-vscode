@@ -1,6 +1,6 @@
 @layer utilities {
   .v2-session-viewer > header { border-color: var(--panel-edge); background: var(--chrome-surface, var(--surface)); }
-  .v2-viewer-details { border-color: var(--panel-edge); background: var(--card-surface, var(--surface)); }
+  .v2-viewer-details { border: 0; background: var(--glass-card, var(--card-surface, var(--surface))); box-shadow: var(--glass-card-shadow, var(--card-shadow)); }
   .v2-viewer-details-trigger { border-radius: var(--control-radius); }
   .v2-viewer-details-trigger:is(:hover, [data-state='open']) { color: var(--ink); }
   .v2-viewer-details-trigger:active { color: var(--secondary-ink); }

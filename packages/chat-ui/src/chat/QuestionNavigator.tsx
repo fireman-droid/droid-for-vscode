@@ -30,7 +30,7 @@ export function QuestionNavigator({ items, activeIndex, onNavigate, ref }: {
           <span aria-hidden className={cn('h-0.5 w-1.5 rounded-full bg-current opacity-35 transition-[opacity,color] duration-150 motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100',
             Math.abs(index - current) === 1 && 'opacity-50',
             index === current && 'h-[3px] w-2.5 opacity-90')} />
-          <span aria-hidden className="pointer-events-none absolute top-1/2 right-[calc(100%+8px)] line-clamp-3 w-max max-w-[min(280px,calc(100vw-54px))] -translate-y-1/2 rounded-[9px] border border-[var(--panel-edge)] bg-popover px-2.5 py-[7px] text-left text-[11.5px] leading-[17px] text-foreground opacity-0 shadow-sm transition-opacity duration-150 motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100">{item.preview}</span>
+          <span aria-hidden className="dvx-overlay-surface dvx-tooltip pointer-events-none absolute top-1/2 right-[calc(100%+8px)] line-clamp-3 w-max max-w-[min(280px,calc(100vw-54px))] -translate-y-1/2 rounded-[10px] px-2.5 py-[7px] text-left text-[11.5px] leading-[17px] text-foreground opacity-0 translate-x-1 transition-[opacity,transform] duration-150 motion-reduce:transition-none group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">{item.preview}</span>
         </Button>
       ))}
     </div>

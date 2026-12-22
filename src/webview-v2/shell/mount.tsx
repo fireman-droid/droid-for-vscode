@@ -50,7 +50,7 @@ export function mountWebview(children: ReactNode, report: (message: string) => v
   createRoot(element).render(
     <WebviewLocaleProvider><RenderBoundary report={report}>
       <PortalContainerProvider container={element}>
-        <UiEnvironmentProvider value={{ assistantName: 'Droid', copyText, createSyntaxWorker, resolveCodeReference, openCodeReference }}><TooltipProvider delayDuration={400}>{children}</TooltipProvider></UiEnvironmentProvider>
+        <UiEnvironmentProvider value={{ assistantName: 'Droid', copyText, createSyntaxWorker, resolveCodeReference, openCodeReference }}><TooltipProvider delayDuration={280} skipDelayDuration={250}>{children}</TooltipProvider></UiEnvironmentProvider>
       </PortalContainerProvider>
     </RenderBoundary></WebviewLocaleProvider>,
   );

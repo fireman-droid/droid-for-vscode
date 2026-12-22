@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Clipboa
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/input';
-import { Popover, PopoverAnchor } from '../ui/overlays';
+import { Popover, PopoverAnchor, Tooltip } from '../ui/overlays';
 import { useUiEnvironment } from '../environment';
 import { measureComposerInput } from './measureComposerInput';
 import { QuoteChips } from './QuoteChips';
@@ -148,8 +148,9 @@ export function ComposerView({
     </div>;
   const clampedPercent = contextPercent !== null ? Math.min(100, Math.max(0, contextPercent)) : null;
   const hairlineLabel = contextLabel ?? (clampedPercent !== null ? `${Math.round(clampedPercent)}%` : t('Context Usage'));
-  const action = running && onStop ? <Button size="icon-sm" variant="plain" className="v2-composer-send" aria-label={t(stopLabel)} title={t(stopLabel)} onClick={onStop}><Square className="size-3 fill-current" /></Button>
-    : <Button size="icon-sm" variant="plain" className="v2-composer-send" type="submit" aria-label={t(sendLabel)} title={t(sendLabel)} disabled={sendDisabled}><ArrowUp className="size-3.5" /></Button>;
+  const action = running && onStop
+    ? <Tooltip content={t(stopLabel)}><Button size="icon-sm" variant="plain" className="v2-composer-send" aria-label={t(stopLabel)} onClick={onStop}><Square className="size-3 fill-current" /></Button></Tooltip>
+    : <Tooltip content={t(sendLabel)}><Button size="icon-sm" variant="plain" className="v2-composer-send" type="submit" aria-label={t(sendLabel)} disabled={sendDisabled}><ArrowUp className="size-3.5" /></Button></Tooltip>;
   return <Popover open={suggestionsOpen} onOpenChange={onSuggestionsOpenChange}>
     <PopoverAnchor asChild>
       <form ref={surface} data-composer-surface="" className="v2-chat-composer" onDrop={onDrop} onDragEnter={onDragOver} onDragOver={onDragOver}
@@ -193,11 +194,13 @@ function ComposerHairline({
   );
   if (onOpen) {
     return (
-      <button type="button" className="dvx-composer-hairline dvx-composer-hairline-btn"
-        aria-label={label} title={label} disabled={disabled} onClick={onOpen}
-        data-running={running || undefined} data-warn={warn}>
-        {content}
-      </button>
+      <Tooltip content={label} side="top" sideOffset={6} disabled={!label}>
+        <button type="button" className="dvx-composer-hairline dvx-composer-hairline-btn"
+          aria-label={label} disabled={disabled} onClick={onOpen}
+          data-running={running || undefined} data-warn={warn}>
+          {content}
+        </button>
+      </Tooltip>
     );
   }
   return (

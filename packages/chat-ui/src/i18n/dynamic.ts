@@ -317,6 +317,7 @@ export const dynamicMessages: readonly MessageTranslations[] = [
   ["Droid is responding…","Droid 正在回答…","Droid 正在回答…"],
   ["Droid is working","Droid 正在工作","Droid 正在工作"],
   ["Droid is responding","Droid 正在回答","Droid 正在回答"],
+  ["Responding","回复中","回覆中"],
   ["Earlier CLI messages are unavailable here. You can continue this session.","此处无法显示更早的 CLI 消息，你可以继续此会话。","此處無法顯示更早的 CLI 訊息，你可以繼續此會話。"],
   ["Some earlier session content is unavailable, and older locally retained messages were trimmed.","部分早期会话内容不可用，较早的本地消息也已裁剪。","部分早期會話內容不可用，較早的本地訊息也已裁剪。"],
   ["Some earlier session content is unavailable through the public Droid history.","无法通过 Droid 公开历史读取部分早期会话内容。","無法通過 Droid 公開歷史讀取部分早期會話內容。"],

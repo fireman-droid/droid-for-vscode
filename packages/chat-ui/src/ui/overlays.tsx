@@ -142,25 +142,60 @@ export function DialogContent({
   );
 }
 
-export const TooltipProvider = TooltipPrimitive.Provider;
+const TooltipProviderContext = createContext(false);
 
-export function Tooltip({ children, content, disabled = false }: { readonly children: ReactNode; readonly content: string; readonly disabled?: boolean }) {
-  const container = usePortalContainer();
-  const [open, setOpen] = useState(false);
-  useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+export function TooltipProvider({
+  delayDuration = 280,
+  skipDelayDuration = 250,
+  ...props
+}: ComponentProps<typeof TooltipPrimitive.Provider>) {
   return (
-    <TooltipPrimitive.Root open={open && !disabled} onOpenChange={value => setOpen(value && !disabled)}>
+    <TooltipProviderContext.Provider value={true}>
+      <TooltipPrimitive.Provider delayDuration={delayDuration} skipDelayDuration={skipDelayDuration} {...props} />
+    </TooltipProviderContext.Provider>
+  );
+}
+
+export function Tooltip({
+  children,
+  content,
+  detail,
+  side,
+  align,
+  sideOffset = 7,
+  disabled = false,
+}: {
+  readonly children: ReactNode;
+  readonly content?: ReactNode;
+  readonly detail?: string;
+  readonly side?: ComponentProps<typeof TooltipPrimitive.Content>['side'];
+  readonly align?: ComponentProps<typeof TooltipPrimitive.Content>['align'];
+  readonly sideOffset?: number;
+  readonly disabled?: boolean;
+}) {
+  const container = usePortalContainer();
+  const hasProvider = useContext(TooltipProviderContext);
+  const [open, setOpen] = useState(false);
+  const blocked = disabled || !content;
+  useEffect(() => { if (blocked) setOpen(false); }, [blocked]);
+  const root = (
+    <TooltipPrimitive.Root open={open && !blocked} onOpenChange={value => setOpen(value && !blocked)}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal container={container}>
         <TooltipPrimitive.Content
           data-slot="tooltip-content"
-          sideOffset={5}
+          data-motion="anchored"
+          side={side}
+          align={align}
+          sideOffset={sideOffset}
           collisionPadding={8}
-          className="dvx-overlay-surface z-50 max-w-64 rounded-[10px] px-2.5 py-1 text-xs text-popover-foreground"
+          className="dvx-overlay-surface dvx-tooltip z-50"
         >
-          {content}
+          <span className="dvx-tooltip-label">{content}</span>
+          {detail ? <span className="dvx-tooltip-detail">{detail}</span> : null}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
   );
+  return hasProvider ? root : <TooltipPrimitive.Provider delayDuration={280} skipDelayDuration={250}>{root}</TooltipPrimitive.Provider>;
 }
