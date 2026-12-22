@@ -5,9 +5,9 @@ import {
   Check,
   FileDiff,
   Flag,
+  LayoutGrid,
   Loader2,
   MessageSquareQuote,
-  PanelRight,
 } from 'lucide-react';
 import { AGENT_CHAT_PROTOCOL_VERSION, type AgentChatNavigationMessage } from '../../shared/protocol/agentChatProtocol';
 import type { SubagentStatus } from '../../shared/protocol/transcript';
@@ -189,7 +189,7 @@ export function WorkspaceHubPopover({
             className="chat-header-control dvx-hub-trigger text-muted-foreground"
             aria-label={t('Workspace overview')}
           >
-            <PanelRight />
+            <LayoutGrid />
             {subagentItems.length > 0 ? (
               <span aria-hidden="true" className="dvx-hub-dot" data-live={runningCount > 0 || undefined} />
             ) : null}
