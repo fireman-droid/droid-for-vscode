@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Clock } from 'lucide-react';
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { Button } from '@droidvisx/chat-ui/ui/button';
 import { Pagination } from '@droidvisx/chat-ui/ui/pagination';
@@ -43,6 +44,7 @@ export function AutomationHistory({ row, state, active = true }: {
   return <section aria-label={t('Run history')} className="flex flex-col gap-3">
     {loading && <p role="status" data-ui-notice="" className="sr-only">{t('Loading run history…')}</p>}
     {error && <p role="alert" data-ui-notice="" className="management-caption text-destructive">{t(error)}</p>}
+    {visibleRuns.length > 0 && <div className="management-list-card">
     <ScrollArea orientation="horizontal" nonce={document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce}>
       <table className="management-mission-table" aria-busy={loading}>
         <colgroup><col className="management-history-started-col" /><col className="management-history-type-col" /><col className="management-history-status-col" /><col className="management-history-delivery-col" /><col className="management-history-session-col" /></colgroup>
@@ -59,6 +61,7 @@ export function AutomationHistory({ row, state, active = true }: {
         </tr>)}</tbody>
       </table>
     </ScrollArea>
+    </div>}
     {detail && <SettingsSection title={t('Run details')}>
       <SettingsRow
         label={`${t('Finished')}: ${automationTime(detail.completedAt, locale)}`}
@@ -76,7 +79,10 @@ export function AutomationHistory({ row, state, active = true }: {
         </div>}
       </SettingsRow>
     </SettingsSection>}
-    {history && !history.runs.length && !loading && <p data-ui-notice="" className="management-empty">{t('No runs yet')}</p>}
+    {history && !history.runs.length && !loading && <div data-ui-notice="" className="management-list-card management-empty-state">
+      <span className="management-empty-icon" aria-hidden="true"><Clock /></span>
+      <p className="management-empty-title">{t('No runs yet')}</p>
+    </div>}
     {history && history.total > 0 && <Pagination label={t('Run history')} page={Math.floor(history.offset / pageSize)} pageSize={pageSize}
       pageSizes={[10, 20]} count={history.total} complete loading={loading} disabled={disabled}
       onPage={page => void load(page * pageSize)} onPageSize={size => { setPageSize(size); if (history.offset !== 0) void load(0); }} />}

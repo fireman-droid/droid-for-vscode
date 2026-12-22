@@ -1,6 +1,6 @@
 import { useI18n, translate, type UiLocale } from '@droidvisx/chat-ui/i18n';
 import { useEffect, useRef, useState } from 'react';
-import { Archive, ArchiveRestore, Download, Eye, Folder, MessageSquare, MoreHorizontal, Pencil, RefreshCw, Star } from 'lucide-react';
+import { Archive, ArchiveRestore, Download, Eye, Folder, MessageSquare, MoreHorizontal, Pencil, RefreshCw, Search, Star } from 'lucide-react';
 import type { ManagedSession, ManagementAction } from '../../shared/protocol/managementPageProtocol';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -88,6 +88,7 @@ export function SessionManagement({ state, active }: { state: ManagementState; a
   };
   const pending = loading || (!loaded && !error && (state.settings === null || state.settings.sessionManagementAvailable));
   const disabled = state.busy || pending;
+  const hasFilter = query.trim() !== '' || kind !== 'all' || filter !== 'normal';
   return <section aria-label={t("会话管理")}>
     <header className="management-heading"><h1>{t("会话")}</h1>{section === 'history' && <Button variant="plain" size="icon-sm" aria-label={t("刷新会话")} disabled={disabled} onClick={() => void load()}><RefreshCw className={pending ? 'animate-spin motion-reduce:animate-none' : undefined} /></Button>}</header>
     <Tabs value={section} onValueChange={value => { setSection(value); state.setNotice(null); }} className="management-page-tabs">
@@ -102,10 +103,13 @@ export function SessionManagement({ state, active }: { state: ManagementState; a
       <ManagementChoice label={t('会话类型')} value={kind} onChange={value => changeFilter(() => setKind(value))} options={[[ 'all', t('聊天与 Exec') ], ['chat', t('聊天')], ['exec', 'Exec']]} />
       <ManagementChoice label={t('收藏与归档')} value={filter} onChange={value => changeFilter(() => setFilter(value))} options={[[ 'normal', t('未归档') ], ['favorites', t('收藏')], ['archived', t('已归档')]]} />
     </ListToolbar>
-    {state.settings && !state.settings.sessionManagementAvailable ? <p data-ui-notice="" className="management-empty">{t("会话管理需要 daemon 运行模式。")}</p> : <>
+    {state.settings && !state.settings.sessionManagementAvailable ? <div data-ui-notice="" className="management-list-card management-empty-state">
+      <span className="management-empty-icon" aria-hidden="true"><MessageSquare /></span>
+      <p className="management-empty-title">{t("会话管理需要 daemon 运行模式。")}</p>
+    </div> : <>
       {error && <p role="alert" className="management-caption text-destructive">{t(error)}</p>}
       {pending && <p role="status" className="sr-only">{t("正在读取会话")}</p>}
-      <div className="management-list-card">
+      {((!loaded && pending) || pageRows.length > 0) && <div className="management-list-card">
       <div className="management-session-table" aria-busy={pending}>
         <div className="management-session-head"><span>{t("标题")}</span><span>{t("消息数")}</span><span>{t("更新时间")}</span><span /></div>
         {!loaded && pending && <SessionListLoading />}
@@ -133,8 +137,12 @@ export function SessionManagement({ state, active }: { state: ManagementState; a
           </DropdownMenu>
         </div>)}
       </div>
-      </div>
-      {loaded && !loading && visible.length === 0 && !error && <p data-ui-notice="" className="management-empty">{t("没有匹配的会话")}</p>}
+      </div>}
+      {loaded && !loading && visible.length === 0 && !error && <div data-ui-notice="" className="management-list-card management-empty-state">
+        <span className="management-empty-icon" aria-hidden="true">{hasFilter ? <Search /> : <MessageSquare />}</span>
+        <p className="management-empty-title">{t("没有匹配的会话")}</p>
+        {hasFilter && <Button variant="outline" size="sm" onClick={() => changeFilter(() => { setQuery(''); setKind('all'); setFilter('normal'); })}>{t('Clear filters')}</Button>}
+      </div>}
       {loaded && (visible.length > 0 || cursor !== null) && <Pagination label={t('会话分页')} page={currentPage} pageSize={pageSize} count={visible.length}
         complete={loaded && cursor === null} loading={loading} disabled={disabled} onPageSize={size => changeFilter(() => setPageSize(size))}
         onPage={target => {

@@ -1,6 +1,6 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useEffect, useState } from 'react';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Flag, Plus, RefreshCw, Search } from 'lucide-react';
 import type { MissionControlCatalogFilter, MissionControlCatalogRow } from '../../shared/protocol/missionControlPanelProtocol';
 import { formatLifecycle, lifecycleTone, matchesFilter } from '../mission/catalogPresentation';
 import { Button } from '../ui/button';
@@ -43,6 +43,7 @@ export function MissionManagement({ state, active }: { state: ManagementState; a
   const currentPage = Math.min(page, Math.max(0, Math.ceil(visible.length / pageSize) - 1));
   const pageRows = visible.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const pending = loading || !loaded;
+  const hasFilter = query.trim() !== '' || filter !== 'all';
   return <section aria-label={t("Mission 管理")}><header className="management-heading"><h1>{t("Missions")}</h1>{section === 'history' && <div className="management-actions">
     <Button variant="plain" size="icon-sm" aria-label={t("刷新 Missions")} disabled={state.busy || pending} onClick={load}><RefreshCw className={pending ? 'animate-spin motion-reduce:animate-none' : undefined} /></Button>
     <Button variant="outline" size="sm" disabled={state.busy} onClick={() => void state.run({ kind: 'missions.new' })}><Plus />{t("新建任务")}</Button>
@@ -56,7 +57,7 @@ export function MissionManagement({ state, active }: { state: ManagementState; a
     </ListToolbar>
     {error && <p role="alert" className="management-caption text-destructive">{t(error)}</p>}
     {pending && <p role="status" className="sr-only">{t("正在读取任务…")}</p>}
-    <div className="management-list-card">
+    {(!loaded || pageRows.length > 0) && <div className="management-list-card">
     <ScrollArea className="management-mission-scroll" orientation="horizontal" nonce={document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce} role="region" aria-label={t("任务列表")}>
       <table className="management-mission-table" aria-busy={pending}>
         <colgroup><col className="management-mission-title-col" /><col className="management-mission-repository-col" /><col className="management-mission-computer-col" /><col className="management-mission-progress-col" /><col className="management-mission-created-col" /></colgroup>
@@ -79,8 +80,12 @@ export function MissionManagement({ state, active }: { state: ManagementState; a
         </tr>)}</tbody>
       </table>
     </ScrollArea>
-    </div>
-    {!pending && !error && visible.length === 0 && <p data-ui-notice="" className="management-empty">{t("没有匹配的任务")}</p>}
+    </div>}
+    {!pending && !error && visible.length === 0 && <div data-ui-notice="" className="management-list-card management-empty-state">
+      <span className="management-empty-icon" aria-hidden="true">{hasFilter ? <Search /> : <Flag />}</span>
+      <p className="management-empty-title">{t("没有匹配的任务")}</p>
+      {hasFilter && <Button variant="outline" size="sm" onClick={() => { setQuery(''); setFilter('all'); setPage(0); }}>{t("Clear filters")}</Button>}
+    </div>}
     {loaded && visible.length > 0 && <Pagination label={t('任务分页')} page={currentPage} pageSize={pageSize} count={visible.length} complete
       loading={loading} disabled={state.busy || pending} onPage={setPage} onPageSize={size => { setPageSize(size); setPage(0); }} />}
       </TabsContent>

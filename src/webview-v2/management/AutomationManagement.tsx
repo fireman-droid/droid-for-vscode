@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Clock, Plus, RefreshCw, Search } from 'lucide-react';
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { Button } from '@droidvisx/chat-ui/ui/button';
 import { ListToolbar } from '@droidvisx/chat-ui/ui/list-toolbar';
@@ -67,8 +67,12 @@ export function AutomationManagement({ state, active }: { state: ManagementState
   const visible = rows.filter(row => (filter === 'all' || (filter === 'paused' ? row.status === 'paused' : ['active', 'running'].includes(row.status)))
     && `${row.name} ${row.description}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const currentPage = Math.min(page, Math.max(0, Math.ceil(visible.length / pageSize) - 1));
+  const hasFilter = query.trim() !== '' || filter !== 'all';
   const detail = rows.find(row => row.id === selected);
-  if (state.settings && !available) return <p data-ui-notice="" role="status" className="management-empty">{t('Automations require daemon mode.')}</p>;
+  if (state.settings && !available) return <div data-ui-notice="" role="status" className="management-list-card management-empty-state">
+    <span className="management-empty-icon" aria-hidden="true"><Clock /></span>
+    <p className="management-empty-title">{t('Automations require daemon mode.')}</p>
+  </div>;
   return <>
     {error && <p role="alert" data-ui-notice="" className="management-caption text-destructive">{t(error)}</p>}
     {selected ? detail
@@ -90,7 +94,7 @@ export function AutomationManagement({ state, active }: { state: ManagementState
             options={[['all', t('All')], ['active', t('Enabled')], ['paused', t('Paused')]]} />
         </ListToolbar>
         {loading && <p role="status" data-ui-notice="" className="sr-only">{t('Loading automations…')}</p>}
-        <div className="management-list-card">
+        {((!loaded && loading) || visible.length > 0) && <div className="management-list-card">
         <ScrollArea orientation="horizontal" nonce={document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce}>
           <table className="management-mission-table management-automation-table" aria-busy={loading}>
             <colgroup><col className="management-automation-name-col" /><col className="management-automation-status-col" /><col className="management-automation-schedule-col" /><col className="management-automation-next-col" /><col className="management-automation-actions-col" /></colgroup>
@@ -108,8 +112,12 @@ export function AutomationManagement({ state, active }: { state: ManagementState
             </tr>)}</tbody>
           </table>
         </ScrollArea>
-        </div>
-        {loaded && !visible.length && !error && <p data-ui-notice="" className="management-empty">{t(rows.length ? 'No matching automations' : 'No local automations yet')}</p>}
+        </div>}
+        {loaded && !visible.length && !error && <div data-ui-notice="" className="management-list-card management-empty-state">
+          <span className="management-empty-icon" aria-hidden="true">{hasFilter ? <Search /> : <Clock />}</span>
+          <p className="management-empty-title">{t(rows.length ? 'No matching automations' : 'No local automations yet')}</p>
+          {hasFilter && <Button variant="outline" size="sm" onClick={() => { setQuery(''); setFilter('all'); setPage(0); }}>{t('Clear filters')}</Button>}
+        </div>}
         {loaded && visible.length > 0 && <Pagination label={t('Automation pages')} page={currentPage} pageSize={pageSize} count={visible.length} complete
           loading={loading} disabled={disabled} onPage={setPage} onPageSize={size => { setPageSize(size); setPage(0); }} />}
       </section>}

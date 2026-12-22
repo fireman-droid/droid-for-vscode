@@ -1,6 +1,6 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, Plus, RefreshCw } from 'lucide-react';
+import { ChevronRight, Layers, Plus, RefreshCw, Search } from 'lucide-react';
 import type { ModelConnection } from '../../shared/protocol/modelManagerProtocol';
 import type { ModelsTransport } from './useModels';
 import type { ModelSourceRequest } from '../../shared/protocol/modelSourceProtocol';
@@ -72,7 +72,7 @@ export function ModelsPage({ transport }: { readonly transport: ModelsTransport 
           </SelectContent></Select>
         </ListToolbar>
         {!snapshot.canApply && snapshot.applyMessage && <p data-ui-notice="" id="models-apply-status" className="management-caption">{snapshot.applyMessage === 'Connect a chat before selecting a model here.' ? t("连接聊天后可切换当前模型。") : t("当前聊天暂时不能切换模型；仍可管理渠道和模型配置。")}</p>}
-        <div className={connections.length ? 'models-connection-list management-list-card' : 'models-connection-list'}>
+        {connections.length > 0 && <div className="models-connection-list management-list-card">
         {connections.map(c => {
           const models = snapshot.models.filter(m => m.connectionId === c.id);
           return <Button key={c.id} variant="plain" size="none" className="models-connection-row"
@@ -84,9 +84,17 @@ export function ModelsPage({ transport }: { readonly transport: ModelsTransport 
             <ChevronRight aria-hidden />
           </Button>;
         })}
-        </div>
-        {snapshot.connections.length > 0 && connections.length === 0 ? <p data-ui-notice="" className="management-caption">{t("没有匹配的模型")}</p> : null}
-        {snapshot.connections.length === 0 && <div data-ui-notice="" className="management-empty"><p>{t("还没有渠道")}</p><Button variant="plain" disabled={disabled} onClick={createChannel}><Plus />{t("创建渠道")}</Button></div>}
+        </div>}
+        {snapshot.connections.length > 0 && connections.length === 0 ? <div data-ui-notice="" className="models-connection-list management-list-card management-empty-state">
+          <span className="management-empty-icon" aria-hidden="true"><Search /></span>
+          <p className="management-empty-title">{t("没有匹配的模型")}</p>
+          <Button variant="outline" size="sm" onClick={() => { setSearch(''); setFilter('all'); }}>{t("Clear filters")}</Button>
+        </div> : null}
+        {snapshot.connections.length === 0 && <div data-ui-notice="" className="models-connection-list management-list-card management-empty-state">
+          <span className="management-empty-icon" aria-hidden="true"><Layers /></span>
+          <p className="management-empty-title">{t("还没有渠道")}</p>
+          <Button variant="outline" size="sm" disabled={disabled} onClick={createChannel}><Plus />{t("创建渠道")}</Button>
+        </div>}
       </>}
     </section>
     <DialogContent className="management-dialog models-workspace-dialog" closeDisabled={busy} closeLabel={t('Close')}
