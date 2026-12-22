@@ -3,7 +3,6 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Layers, Link2, RefreshCw, Search } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
-import { RadioGroup, RadioGroupItem } from '../../ui/controls';
 import { ScrollArea } from '@droidvisx/chat-ui/ui/scroll-area';
 
 import {
@@ -61,7 +60,6 @@ export function ModelPopover({
   const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [providerFilter, setProviderFilter] = useState<ModelProviderId | 'all'>('all');
-  const [editingReasoning, setEditingReasoning] = useState(false);
   const [view, setView] = useState<'root' | 'spec'>('root');
   const listRef = useRef<HTMLDivElement>(null);
   const { mode: sourceMode } = useModelSource();
@@ -83,7 +81,6 @@ export function ModelPopover({
       : modelCatalog.items.find((item) => item.id === effectiveModelId);
   const goToView = (next: 'root' | 'spec'): void => {
     setView(next);
-    setEditingReasoning(false);
     setQuery('');
   };
   const sourceModels = useMemo(() => {
@@ -114,7 +111,7 @@ export function ModelPopover({
   };
 
   useLayoutEffect(() => {
-    if (editingReasoning || modelCatalog.status !== 'ready' || query.trim()) return;
+    if (modelCatalog.status !== 'ready' || query.trim()) return;
     const container = listRef.current;
     const active = container?.querySelector<HTMLElement>('[aria-current="true"]');
     if (!container || !active) return;
@@ -128,42 +125,7 @@ export function ModelPopover({
     if (top < container.scrollTop || bottom > container.scrollTop + container.clientHeight) {
       container.scrollTop = Math.max(0, top - Math.floor((container.clientHeight - height) / 2));
     }
-  }, [editingReasoning, modelCatalog.status, rowMatchId, sourceMode, view]);
-
-  if (editingReasoning && selected !== undefined) {
-    return (
-      <div
-        id={id}
-        className="dvx-composer-popover dvx-model-popover"
-        role="dialog"
-        aria-label={t("Reasoning effort")}
-      >
-        <div className="dvx-model-panel">
-          <div className="dvx-panel-head">
-            <Button variant="plain" size="none"
-              type="button"
-              className="dvx-panel-back"
-              autoFocus
-              onClick={() => setEditingReasoning(false)}
-            >
-              <ChevronLeftIcon />
-              <span className="dvx-panel-title">{t("Back to models")}</span>
-            </Button>
-          </div>
-          <div className="dvx-reasoning-flyout">
-            <ReasoningEditor
-              model={selected}
-              current={scopedReasoning}
-              disabled={disabled || selected.disabled}
-              {...(isSpecView ? { defaultOptionLabel: 'Model default' } : {})}
-              onSelect={selectEffort}
-            />
-          </div>
-          {settings !== undefined ? <SettingsStatus settings={settings} /> : null}
-        </div>
-      </div>
-    );
-  }
+  }, [modelCatalog.status, rowMatchId, sourceMode, view]);
 
   return (
     <div
@@ -187,10 +149,6 @@ export function ModelPopover({
                   <ChevronLeftIcon />
                   <span className="dvx-panel-title">{t("Spec drafting")}</span>
                 </Button>
-                {selected && !filtered.some(model => model.id === selected.id) ? <Button variant="plain" size="none"
-                  className="dvx-model-edit" aria-label={t('Edit reasoning for {p0}', { p0: selected.displayName })}
-                  title={selected.displayName} disabled={disabled || selected.disabled || selected.supportedReasoningEfforts.length === 0}
-                  onClick={() => setEditingReasoning(true)}><PencilIcon /></Button> : null}
               </div>
             ) : null}
             <label className="dvx-visually-hidden" htmlFor={`${id}-search`}>{t("Search models")}</label>
@@ -238,7 +196,11 @@ export function ModelPopover({
                   {filtered.map((model) => {
                     const isSelected = model.id === rowMatchId;
                     const modelLabel = model.displayName;
-                    const modelDetails = `${modelLabel} (${model.id}) · ${model.isCustom ? 'BYOK' : t('官方')} · ${t(model.supportsImages ? 'Images' : 'Text only')}${model.supportsImageGeneration ? ` · ${t('Image generation')}` : ''}${model.disabledReason ? ` · ${model.disabledReason}` : ''}`;
+                    const multiplierLabel =
+                      !model.isCustom && !model.disabled && model.tokenMultiplier !== undefined
+                        ? formatTokenMultiplier(model.tokenMultiplier)
+                        : undefined;
+                    const modelDetails = `${modelLabel} (${model.id}) · ${model.isCustom ? 'BYOK' : t('官方')}${multiplierLabel !== undefined ? ` · ${multiplierLabel}` : ''} · ${t(model.supportsImages ? 'Images' : 'Text only')}${model.supportsImageGeneration ? ` · ${t('Image generation')}` : ''}${model.disabledReason ? ` · ${model.disabledReason}` : ''}`;
                     return (
                       <div
                         key={model.id}
@@ -269,32 +231,21 @@ export function ModelPopover({
                         >
                           <ModelProviderMark model={model} />
                           <span className="dvx-model-name">{modelLabel}</span>
-                          {isSelected ? (
-                            <span className="dvx-model-effort-suffix">
-                              {isSpecView && scopedReasoning === undefined
-                                ? t("Default")
-                                : t(formatReasoningLabel(scopedReasoning))}
+                          <span className="dvx-model-meta">
+                            {model.disabled ? (
+                              <span className="dvx-model-source">{t("Unavailable")}</span>
+                            ) : model.isCustom ? (
+                              sourceMode === 'mixed' ? (
+                                <span className="dvx-model-source">BYOK</span>
+                              ) : null
+                            ) : multiplierLabel !== undefined ? (
+                              <span className="dvx-model-multiplier">{multiplierLabel}</span>
+                            ) : null}
+                            <span className="dvx-model-check-slot" aria-hidden="true">
+                              {isSelected ? <CheckIcon className="dvx-model-check" /> : null}
                             </span>
-                          ) : null}
-                          {model.disabled ? <span className="dvx-model-source">{t("Unavailable")}</span>
-                            : model.isCustom && sourceMode === 'mixed' && !isSelected ? <span className="dvx-model-source">BYOK</span> : null}
+                          </span>
                         </Button>
-                        {isSelected ? (
-                          <>
-                            <Button variant="plain" size="none"
-                              type="button"
-                              className="dvx-model-edit"
-                              aria-label={t("Edit reasoning for {p0}", { p0: modelLabel })}
-                              disabled={
-                                disabled || model.disabled || model.supportedReasoningEfforts.length === 0
-                              }
-                              onClick={() => setEditingReasoning(true)}
-                            >
-                              <PencilIcon />
-                            </Button>
-                            <CheckIcon className="dvx-model-check" />
-                          </>
-                        ) : null}
                       </div>
                     );
                   })}
@@ -314,12 +265,21 @@ export function ModelPopover({
                   ) : null}
                   {selected.supportedReasoningEfforts.map((effort) => {
                     const active = scopedReasoning === effort;
+                    const isDefault = effort === selected.defaultReasoningEffort;
+                    const effortLabel = t(formatReasoningLabel(effort));
+                    const ariaLabel = isDefault ? `${effortLabel}${t("(default)")}` : effortLabel;
                     return (
                       <Button key={effort} variant="plain" size="none" type="button"
-                        className="dvx-model-effort-pill" data-active={active || undefined}
-                        aria-pressed={active} disabled={disabled}
+                        className="dvx-model-effort-pill"
+                        data-active={active || undefined}
+                        data-default={isDefault || undefined}
+                        aria-pressed={active}
+                        aria-label={ariaLabel}
+                        title={ariaLabel}
+                        disabled={disabled}
                         onClick={() => selectEffort(effort)}>
-                        {t(formatReasoningLabel(effort))}
+                        {effortLabel}
+                        {isDefault ? <span className="dvx-model-effort-default-dot" aria-hidden="true" /> : null}
                       </Button>
                     );
                   })}
@@ -371,46 +331,8 @@ export function ModelPopover({
   );
 }
 
-function ReasoningEditor({
-  model,
-  current,
-  disabled,
-  defaultOptionLabel,
-  onSelect,
-}: {
-  readonly model: ModelCatalogItem;
-  readonly current?: SessionReasoningEffort;
-  readonly disabled: boolean;
-  /** When set, offers a null reset row (used by the spec scope). */
-  readonly defaultOptionLabel?: string;
-  readonly onSelect: (effort: SessionReasoningEffort | null) => void;
-}): React.JSX.Element {
-  const { t } = useI18n();
-  return (
-    <>
-      <h3 className="dvx-reasoning-heading">{t("Reasoning effort")}</h3>
-      <RadioGroup className="dvx-option-list" aria-label={t("Reasoning")} disabled={disabled}
-        value={current ?? 'default'} onValueChange={(value) => onSelect(value === 'default' ? null : value as SessionReasoningEffort)}>
-        {defaultOptionLabel !== undefined ? (
-          <label
-            className="dvx-option-row dvx-reasoning-option"
-          >
-            <span className="dvx-reasoning-label">{defaultOptionLabel}</span>
-            <RadioGroupItem value="default" aria-label={defaultOptionLabel} />
-          </label>
-        ) : null}
-        {model.supportedReasoningEfforts.map((effort) => (
-          <label
-            key={effort}
-            className="dvx-option-row dvx-reasoning-option"
-          >
-            <span className="dvx-reasoning-label">{t(formatReasoningLabel(effort))}{effort === model.defaultReasoningEffort ? t("(default)") : ''}</span>
-            <RadioGroupItem value={effort} aria-label={t(formatReasoningLabel(effort))} />
-          </label>
-        ))}
-      </RadioGroup>
-    </>
-  );
+function formatTokenMultiplier(value: number): string {
+  return `×${Number(value.toFixed(3))}`;
 }
 
 function ModelCatalogStatus({
@@ -502,20 +424,6 @@ function formatModelId(modelId: string): string {
     })
     .join(' ')
     .replace(/^GPT (?=\d)/, 'GPT-');
-}
-
-function PencilIcon(): React.JSX.Element {
-  return (
-    <svg className="dvx-pencil-icon" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path
-        d="m3 10.75.55-2.25 5.9-5.9a.85.85 0 0 1 1.2 0l.75.75a.85.85 0 0 1 0 1.2l-5.9 5.9-2.25.55a.2.2 0 0 1-.25-.25Z"
-        stroke="currentColor"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 function CheckIcon({ className }: { readonly className?: string }): React.JSX.Element {

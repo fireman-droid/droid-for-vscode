@@ -314,13 +314,20 @@ export function parseModelCatalogItem(value: unknown): ModelCatalogItem | undefi
   if (
     !isStrictRecord(value) ||
     !hasExactKeys(value, ['id', 'displayName', 'supportedReasoningEfforts', 'defaultReasoningEffort',
-      'isCustom', 'supportsImages', 'supportsImageGeneration', 'disabled'], ['disabledReason']) ||
+      'isCustom', 'supportsImages', 'supportsImageGeneration', 'disabled'], ['disabledReason', 'tokenMultiplier']) ||
     !isSafeModelId(value.id) ||
     !isSafeDisplayName(value.displayName) ||
     !isExactArray(value.supportedReasoningEfforts, 0, SESSION_REASONING_EFFORTS.length) ||
     !isSessionReasoningEffort(value.defaultReasoningEffort) ||
     typeof value.isCustom !== 'boolean' || typeof value.supportsImages !== 'boolean' ||
     typeof value.supportsImageGeneration !== 'boolean' || typeof value.disabled !== 'boolean' ||
+    (value.isCustom
+      ? value.tokenMultiplier !== undefined
+      : value.tokenMultiplier !== undefined &&
+        (typeof value.tokenMultiplier !== 'number' ||
+          !Number.isFinite(value.tokenMultiplier) ||
+          value.tokenMultiplier < 0 ||
+          value.tokenMultiplier > 1000)) ||
     (value.disabled ? !isBoundedString(value.disabledReason, 512) || !value.disabledReason.trim() :
       value.disabledReason !== undefined)
   ) {
@@ -346,5 +353,6 @@ export function parseModelCatalogItem(value: unknown): ModelCatalogItem | undefi
     supportsImageGeneration: value.supportsImageGeneration,
     disabled: value.disabled,
     ...(value.disabledReason === undefined ? {} : { disabledReason: value.disabledReason as string }),
+    ...(value.tokenMultiplier === undefined ? {} : { tokenMultiplier: value.tokenMultiplier as number }),
   };
 }

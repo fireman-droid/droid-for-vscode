@@ -105,6 +105,7 @@ export interface RuntimeModelCatalogItem {
   readonly supportsImageGeneration: boolean;
   readonly disabled: boolean;
   readonly disabledReason?: string;
+  readonly tokenMultiplier?: number;
 }
 
 export interface RuntimeMissionSettings {

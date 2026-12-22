@@ -122,18 +122,28 @@ function baseSnapshot(
           displayName: 'GPT-5.6',
           supportedReasoningEfforts: ['low', 'medium', 'high'],
           defaultReasoningEffort: 'low', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
+          tokenMultiplier: 1.3,
         },
         {
           id: 'factory/claude-opus-4-6',
           displayName: 'Claude Opus 4.6',
           supportedReasoningEfforts: ['low', 'medium', 'high'],
           defaultReasoningEffort: 'low', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
+          tokenMultiplier: 2,
         },
         {
           id: 'factory/gemini-2.5-pro',
           displayName: 'Gemini 2.5 Pro',
           supportedReasoningEfforts: ['low', 'medium', 'high'],
           defaultReasoningEffort: 'medium', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
+          tokenMultiplier: 0.5,
+        },
+        {
+          id: 'factory/kimi-k2-5',
+          displayName: 'Kimi K2.5',
+          supportedReasoningEfforts: ['low', 'medium', 'high'],
+          defaultReasoningEffort: 'medium', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
+          tokenMultiplier: 0.25,
         },
         {
           id: 'custom:deepseek-r1',

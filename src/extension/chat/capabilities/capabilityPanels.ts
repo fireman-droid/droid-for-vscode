@@ -598,6 +598,13 @@ export function projectModelCatalog(catalog: RuntimeModelCatalog): ModelCatalogS
       (efforts.size > 0 && !efforts.has(item.defaultReasoningEffort)) ||
       typeof item.isCustom !== 'boolean' || typeof item.supportsImages !== 'boolean' ||
       typeof item.supportsImageGeneration !== 'boolean' || typeof item.disabled !== 'boolean' ||
+      (item.isCustom
+        ? item.tokenMultiplier !== undefined
+        : item.tokenMultiplier !== undefined &&
+          (typeof item.tokenMultiplier !== 'number' ||
+            !Number.isFinite(item.tokenMultiplier) ||
+            item.tokenMultiplier < 0 ||
+            item.tokenMultiplier > 1000)) ||
       (item.disabled ? typeof item.disabledReason !== 'string' || !item.disabledReason.trim() ||
         item.disabledReason.length > 512 : item.disabledReason !== undefined)
     ) {
@@ -614,6 +621,7 @@ export function projectModelCatalog(catalog: RuntimeModelCatalog): ModelCatalogS
       supportsImageGeneration: item.supportsImageGeneration,
       disabled: item.disabled,
       ...(item.disabledReason === undefined ? {} : { disabledReason: item.disabledReason }),
+      ...(item.tokenMultiplier === undefined ? {} : { tokenMultiplier: item.tokenMultiplier }),
     };
   });
   return { status: 'ready', items };

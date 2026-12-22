@@ -202,6 +202,7 @@ export interface ModelCatalogItem {
   readonly supportsImageGeneration: boolean;
   readonly disabled: boolean;
   readonly disabledReason?: string;
+  readonly tokenMultiplier?: number;
 }
 
 export type ModelCatalogState =

@@ -103,6 +103,11 @@ export function projectModelCatalog(
         (model.disabled !== undefined && typeof model.disabled !== 'boolean') ||
         (model.noImageSupport !== undefined && typeof model.noImageSupport !== 'boolean') ||
         (model.supportsImageGeneration !== undefined && typeof model.supportsImageGeneration !== 'boolean') ||
+        (model.tokenMultiplier !== undefined &&
+          (typeof model.tokenMultiplier !== 'number' ||
+            !Number.isFinite(model.tokenMultiplier) ||
+            model.tokenMultiplier < 0 ||
+            model.tokenMultiplier > 1000)) ||
         (model.disabled === true && (typeof model.disabledReason !== 'string' || !model.disabledReason.trim()))) {
       throw new Error('Invalid model capabilities.');
     }
@@ -119,6 +124,9 @@ export function projectModelCatalog(
       ...(model.disabled === true ? {
         disabledReason: model.disabledReason.replace(/[\u0000-\u001f\u007f-\u009f]/gu, ' ').trim().slice(0, 512),
       } : {}),
+      ...(!model.isCustom && model.tokenMultiplier !== undefined
+        ? { tokenMultiplier: model.tokenMultiplier }
+        : {}),
     };
   });
   return projected;

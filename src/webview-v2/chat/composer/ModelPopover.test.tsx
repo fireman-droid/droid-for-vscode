@@ -33,14 +33,32 @@ describe('model selection capabilities', () => {
     expect(onUpdate).toHaveBeenCalledExactlyOnceWith({ field: 'specModeModelId', value: 'other' });
   });
 
-  it('shows the official default reasoning level and sends a supported choice', async () => {
+  it('shows the official default reasoning level in the bottom bar and sends a supported choice without an extra edit button', async () => {
     const user = userEvent.setup(), onUpdate = vi.fn();
     render(<ModelPopover id="models" settings={settings} disabled={false} onUpdate={onUpdate} onManageModels={vi.fn()}
       modelCatalog={{ status: 'ready', items: [builtin] }} />);
-    await user.click(screen.getByRole('button', { name: 'Edit reasoning for Built-in model' }));
-    expect(screen.getByText('High(default)')).toBeDefined();
-    await user.click(screen.getByRole('radio', { name: 'High' }));
+    expect(screen.queryByRole('button', { name: /Edit reasoning/i })).toBeNull();
+    const defaultEffort = screen.getByRole('button', { name: 'High(default)' });
+    await user.click(defaultEffort);
     expect(onUpdate).toHaveBeenCalledExactlyOnceWith({ field: 'reasoningEffort', value: 'high' });
+  });
+
+  it('displays official billing multipliers only on non-BYOK models', () => {
+    const items: ModelCatalogItem[] = [
+      { ...builtin, id: 'factory/gpt-5.6', displayName: 'GPT-5.6', isCustom: false, tokenMultiplier: 1.3 },
+      { ...builtin, id: 'factory/claude-opus-4-6', displayName: 'Claude Opus 4.6', isCustom: false, tokenMultiplier: 2 },
+      { ...builtin, id: 'custom:deepseek-r1', displayName: 'DeepSeek R1', isCustom: true },
+    ];
+    render(<ModelPopover id="models" settings={{
+      status: 'ready',
+      value: { ...settings.value!, modelId: 'factory/gpt-5.6', reasoningEffort: 'high' },
+    }} disabled={false} onUpdate={vi.fn()} onManageModels={vi.fn()} modelCatalog={{ status: 'ready', items }} />);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows[0].textContent).toContain('×1.3');
+    expect(rows[1].textContent).toContain('×2');
+    expect(rows[2].textContent).toContain('DeepSeek R1');
+    expect(rows[2].textContent).toContain('BYOK');
+    expect(rows[2].textContent).not.toContain('×');
   });
 
   it('preserves the current model and offers a retry after catalog failure', async () => {
@@ -66,8 +84,7 @@ describe('model selection capabilities', () => {
     const list = screen.getByRole('list', { name: 'Available models' });
     const current = screen.getAllByRole('listitem').find(row => row.getAttribute('aria-current') === 'true')!;
     expect(current.textContent).toContain('Model 10');
-    expect(current.textContent).toContain('High');
-    expect(screen.getByRole('button', { name: 'Edit reasoning for Model 10' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'High(default)' }).getAttribute('aria-pressed')).toBe('true');
     expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Search models' }));
     expect(list.scrollTop).toBeGreaterThanOrEqual(0);
   });
