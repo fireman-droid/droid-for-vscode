@@ -1,5 +1,8 @@
 import type { SessionSummary } from './sessions';
 
+export type SessionGroupBy = 'time' | 'worktree' | 'none';
+export type SessionSortBy = 'updated' | 'messages' | 'title';
+
 interface SessionGroup<T extends SessionSummary> {
   readonly key: string;
   readonly label: string | null;
@@ -22,9 +25,49 @@ function timeBucket(stamp: number, startOfToday: number): TimeBucket {
   return 'older';
 }
 
-/** Favorites first, then newest-first relative-time groups, independent of catalog order. */
-export function groupSessions<T extends SessionSummary>(items: readonly T[], now = new Date()): readonly SessionGroup<T>[] {
-  const sorted = [...items].sort((a, b) => modifiedStamp(b) - modifiedStamp(a));
+function compareSessions(a: SessionSummary, b: SessionSummary, sortBy: SessionSortBy): number {
+  if (sortBy === 'messages') {
+    return (b.messageCount ?? 0) - (a.messageCount ?? 0) || modifiedStamp(b) - modifiedStamp(a);
+  }
+  if (sortBy === 'title') {
+    return a.title.localeCompare(b.title);
+  }
+  return modifiedStamp(b) - modifiedStamp(a);
+}
+
+/** Favorites first, then relative-time, worktree, or flat groups sorted by the active criterion. */
+export function groupSessions<T extends SessionSummary>(
+  items: readonly T[],
+  now = new Date(),
+  options?: { readonly groupBy?: SessionGroupBy; readonly sortBy?: SessionSortBy },
+): readonly SessionGroup<T>[] {
+  const sortBy = options?.sortBy ?? 'updated';
+  const groupBy = options?.groupBy ?? 'time';
+  const sorted = [...items].sort((a, b) => compareSessions(a, b, sortBy));
+  if (groupBy === 'none') {
+    return sorted.length > 0 ? [{ key: 'all', label: null, items: sorted }] : [];
+  }
+  if (groupBy === 'worktree') {
+    const groups: SessionGroup<T>[] = [];
+    const main: T[] = [];
+    const byWorktree = new Map<string, { label: string; items: T[] }>();
+    for (const session of sorted) {
+      if (!session.worktree) {
+        main.push(session);
+        continue;
+      }
+      const key = session.worktree.path || session.worktree.branch || 'worktree';
+      const label = session.worktree.branch || session.worktree.path;
+      const existing = byWorktree.get(key);
+      if (existing === undefined) byWorktree.set(key, { label, items: [session] });
+      else existing.items.push(session);
+    }
+    if (main.length > 0) groups.push({ key: 'main', label: 'Main workspace', items: main });
+    for (const [key, entry] of byWorktree) {
+      groups.push({ key: `worktree:${key}`, label: entry.label, items: entry.items });
+    }
+    return groups;
+  }
   const groups: SessionGroup<T>[] = [];
   const favorites = sorted.filter((session) => session.isFavorite);
   if (favorites.length > 0) groups.push({ key: 'favorites', label: 'Favorites', items: favorites });

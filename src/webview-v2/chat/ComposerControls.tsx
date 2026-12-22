@@ -94,7 +94,7 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
         align={!editorOwner && kind === 'model' ? 'center' : (kind === 'model' || (kind === 'mode' && editorOwner) ? 'end' : 'start')}
         sideOffset={editorOwner ? 12 : 16}
         className={`v2-composer-panel overflow-y-auto rounded-[16px] p-0 max-h-[min(520px,var(--radix-popover-content-available-height))] ${
-          kind === 'mode' ? 'w-max min-w-[164px]'
+          kind === 'mode' ? 'w-[min(248px,calc(100vw-24px))]'
           : kind === 'model' ? 'w-[min(372px,calc(100vw-24px))]'
           : 'w-[min(324px,calc(100vw-24px))]'
         }`}

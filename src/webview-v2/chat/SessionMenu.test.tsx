@@ -63,16 +63,26 @@ describe('V2 session catalog actions', () => {
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it('filters starred sessions and triggers new chat from the footer', async () => {
+  it('filters starred sessions and toggles display options including archived view', async () => {
     const user = userEvent.setup();
     const props = fixture();
     props.state.sessions.items[1] = { ...props.state.sessions.items[1], isFavorite: true };
+    props.state = {
+      ...props.state,
+      archived: { status: 'ready', items: [{ id: 'old-archived', title: 'Archived task', archivedTime: '2026-09-01T10:00:00Z' }] },
+    };
     render(<SessionMenu {...props} />);
     await user.click(screen.getByRole('button', { name: /Starred/ }));
     expect(screen.queryByText('Current chat')).toBeNull();
     expect(screen.getByText('Previous chat')).toBeDefined();
-    await user.click(screen.getByRole('button', { name: 'New chat' }));
-    expect(props.actions.handleNewSession).toHaveBeenCalledOnce();
-    expect(props.onOpenChange).toHaveBeenCalledWith(false);
+    await user.click(screen.getByRole('button', { name: 'Display options' }));
+    await user.click(screen.getByRole('button', { name: 'Title' }));
+    await user.click(screen.getByRole('button', { name: 'Worktree' }));
+    expect(screen.getByText('Main workspace')).toBeDefined();
+    await user.click(screen.getByRole('switch', { name: 'Archived Only' }));
+    expect(props.actions.handleRefreshArchived).toHaveBeenCalledOnce();
+    expect(screen.getByText('Archived task')).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Show active' }));
+    expect(screen.getByText('Previous chat')).toBeDefined();
   });
 });

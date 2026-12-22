@@ -73,6 +73,7 @@ function baseSnapshot(
           modifiedTime: '2026-08-23T11:42:00.000Z',
           active: false,
           isFavorite: false,
+          worktree: { path: 'D:\\workspace\\droidvisx-glass', branch: 'feat/reply-reading-polish' },
         },
         {
           id: 'studio-reference',
@@ -84,6 +85,7 @@ function baseSnapshot(
         },
       ],
     },
+    worktreeCreateAvailable: true,
     settings: {
       status: 'ready',
       value: {

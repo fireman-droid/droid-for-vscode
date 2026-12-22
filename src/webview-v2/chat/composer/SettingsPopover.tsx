@@ -2,6 +2,7 @@ import { useI18n } from '@droidvisx/chat-ui/i18n';
 // The `+` popover keeps attachments, session settings and capability search together.
 
 import { useRef, useState } from 'react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 import { AnimatedCollapsibleContent, Collapsible, CollapsibleTrigger } from '../../ui/collapsible';
@@ -257,41 +258,73 @@ export function SettingsPopover({
         />
       ) : null}
       {showAutonomy ? (
-        <SettingsDropdown
-          id={`${id}-autonomy`}
-          icon="autonomy"
-          title={t("Autonomy")}
-          expanded={view === 'autonomy'}
-          current={confirmed.autonomyLevel}
-          options={AUTONOMY_OPTIONS}
-          disabled={disabled}
-          onToggle={() => onViewChange(view === 'autonomy' ? 'root' : 'autonomy')}
-          onSelect={(value) => {
-            onViewChange('root');
-            if (value !== confirmed.autonomyLevel) {
-              onUpdate({ field: 'autonomyLevel', value });
-            }
-          }}
-        />
+        <div className="dvx-setting-block">
+          <div className="dvx-setting-head">
+            <SettingsSelectIcon kind="autonomy" />
+            <strong>{t("Autonomy")}</strong>
+            <span className="dvx-setting-hint">
+              {t(AUTONOMY_OPTIONS.find((option) => option.value === confirmed.autonomyLevel)?.description ?? '')}
+            </span>
+          </div>
+          <RadioGroup
+            className="dvx-seg-group grid-cols-4"
+            aria-label={t("Autonomy")}
+            value={confirmed.autonomyLevel}
+            disabled={disabled}
+            onValueChange={(value) => {
+              if (value !== confirmed.autonomyLevel) {
+                onUpdate({ field: 'autonomyLevel', value: value as typeof confirmed.autonomyLevel });
+              }
+            }}
+          >
+            {AUTONOMY_OPTIONS.map((option) => (
+              <RadioGroupItem
+                key={option.value}
+                className="dvx-seg-item"
+                value={option.value}
+                aria-label={t(option.label)}
+                title={t(option.description)}
+              >
+                {t(option.label)}
+              </RadioGroupItem>
+            ))}
+          </RadioGroup>
+        </div>
       ) : null}
       {showTheme ? (
-        <SettingsDropdown
-          id={`${id}-theme`}
-          icon="theme"
-          title={t("Theme")}
-          expanded={view === 'theme'}
-          current={theme.preference}
-          options={THEME_OPTIONS}
-          // Pure webview appearance — never blocked by a running turn.
-          disabled={false}
-          onToggle={() => onViewChange(view === 'theme' ? 'root' : 'theme')}
-          onSelect={(value) => {
-            onViewChange('root');
-            if (value !== theme.preference) {
-              theme.onPreferenceChange(value);
-            }
-          }}
-        />
+        <div className="dvx-setting-inline-row">
+          <span className="dvx-setting-label">
+            <SettingsSelectIcon kind="theme" />
+            <strong>{t("Theme")}</strong>
+          </span>
+          <RadioGroup
+            className="dvx-seg-group grid-cols-3"
+            aria-label={t("Theme")}
+            value={theme.preference}
+            onValueChange={(value) => {
+              if (value !== theme.preference) {
+                theme.onPreferenceChange(value as typeof theme.preference);
+              }
+            }}
+          >
+            {THEME_OPTIONS.map((option) => (
+              <RadioGroupItem
+                key={option.value}
+                className="dvx-seg-item"
+                value={option.value}
+                aria-label={t(option.label)}
+                title={t(option.label)}
+              >
+                {option.value === 'auto'
+                  ? <Monitor className="size-3 shrink-0" aria-hidden="true" />
+                  : option.value === 'light'
+                    ? <Sun className="size-3 shrink-0" aria-hidden="true" />
+                    : <Moon className="size-3 shrink-0" aria-hidden="true" />}
+                <span>{t(option.label)}</span>
+              </RadioGroupItem>
+            ))}
+          </RadioGroup>
+        </div>
       ) : null}
       {showSkills || showMcp ? <div className="dvx-settings-divider" /> : null}
       {showSkills ? (

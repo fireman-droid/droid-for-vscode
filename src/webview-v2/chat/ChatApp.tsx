@@ -2,7 +2,7 @@ import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { renderMermaid } from '../content/mermaidRenderer';
 import { ChatLayout } from '@droidvisx/chat-ui/chat/ChatLayout';
 import type { TranscriptHandle } from '@droidvisx/chat-ui/chat/TranscriptView';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import { ChevronDown, Plus, Settings2 } from 'lucide-react';
@@ -202,11 +202,6 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
     (!turnBusy || state.turn?.status === 'submitting')
     ? state.sessions.items.find(item => item.running && item.id !== state.sessionId && item.worktree?.path === activeSession.worktree?.path)
     : undefined;
-  const headerSlotRef = useRef<HTMLDivElement>(null);
-  const headerAnchorRef = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    headerAnchorRef.current = headerSlotRef.current?.closest('header') ?? null;
-  }, []);
   return (
     <ModelSourceProvider postMessage={postModelSource}>
     <ContentProvider value={content}>
@@ -214,18 +209,15 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
     <ChatLayout data-transition-phase={transition.phase} aria-busy={transition.blocking}
       starfield={theme.resolved === 'dark' ? theme.starfield : 'off'}
       header={<>
-        <div ref={headerSlotRef} className="flex min-w-0 flex-1 items-center gap-1.5">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           {!childChat ? <AppInfo /> : null}
           {!childChat && capabilities.navigateSessions ? <SessionMenu
               state={state}
               actions={sessions}
-              onManageSessions={() => port.postMessage({ type: 'management.open', page: 'sessions' })}
               disabled={sessionActionsDisabled}
               open={navigation.page === 'sessions'}
               openSignal={navigation.id}
               onOpenChange={(open) => setNavigation(open ? 'sessions' : null)}
-              anchorRef={headerAnchorRef}
-              align="center"
               trigger={
                 <Button
                   variant="plain"

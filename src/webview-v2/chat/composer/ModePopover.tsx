@@ -47,8 +47,13 @@ export function ModePopover({
             title={t(option.description)}
             onClick={() => { if (option.value === 'mission' && shownMode === 'mission') onSelect('mission'); }}
           >
-            <ModeIcon mode={option.value} />
-            <span className="dvx-mode-option-label">{t(option.label)}</span>
+            <span className="dvx-mode-icon-box" data-mode={option.value} aria-hidden="true">
+              <ModeIcon mode={option.value} />
+            </span>
+            <span className="dvx-mode-option-copy">
+              <span className="dvx-mode-option-label">{t(option.label)}</span>
+              <span className="dvx-mode-option-desc">{t(option.description)}</span>
+            </span>
             <span className="dvx-radio-mark" aria-hidden="true" />
           </RadioGroupItem>
         ))}

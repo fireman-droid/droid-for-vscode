@@ -90,7 +90,7 @@ export function SelectionToolbar({ viewport, selectionRoot = viewport, onQuote, 
     setSelection(null);
   };
   return createPortal(<div ref={toolbar} role="toolbar" aria-label={t("Selected text actions")} data-webview-overlay=""
-    className="fixed z-30 flex max-w-[calc(100vw-16px)] flex-wrap select-none items-center gap-0.5 rounded-md border border-[var(--panel-edge)] bg-popover p-0.5 shadow-sm"
+    className="dvx-overlay-surface fixed z-30 flex max-w-[calc(100vw-16px)] flex-wrap select-none items-center gap-0.5 rounded-[10px] p-1"
     style={{ left: selection.left, top: selection.top }} onMouseDown={(event) => event.preventDefault()}>
     <Button size="none" variant="ghost" className="h-6 rounded-[4px] px-2 text-[11px] leading-none" onClick={() => {
       const current = readQuoteSelection(selectionRoot.current);

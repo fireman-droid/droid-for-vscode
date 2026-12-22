@@ -18,13 +18,13 @@
   .v2-composer-panel .dvx-visually-hidden { @apply sr-only; }
   .v2-composer-panel .dvx-composer-popover { @apply min-w-0; }
   .v2-composer-panel .dvx-settings-popover { @apply p-1.5; }
-  .v2-composer-panel .dvx-mode-popover { @apply p-1; }
+  .v2-composer-panel .dvx-mode-popover { @apply p-1.5; }
   .v2-composer-panel .dvx-settings-view { @apply grid min-w-0 gap-px; }
   .v2-composer-panel button { @apply outline-none; }
   .v2-composer-panel button:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
   .v2-composer-panel button:disabled { @apply cursor-default; }
-  .v2-composer-panel button:hover:where(:not(:disabled, [role='radio'], [role='switch'], [role='checkbox'], .dvx-model-popover button, .dvx-context-icon-button, .dvx-limits-tab, .dvx-context-compact-button, .dvx-session-filter-pill, .dvx-session-clear-btn, .dvx-session-content-btn, .dvx-session-footer-btn, .v2-session-row > button)) { background: var(--control-surface-hover); }
-  .v2-composer-panel button:active:where(:not(:disabled, [role='radio'], [role='switch'], [role='checkbox'], .dvx-model-popover button, .dvx-context-icon-button, .dvx-limits-tab, .dvx-context-compact-button, .dvx-session-filter-pill, .dvx-session-clear-btn, .dvx-session-content-btn, .dvx-session-footer-btn, .v2-session-row > button)) { background: var(--control-surface-active); }
+  .v2-composer-panel button:hover:where(:not(:disabled, [role='radio'], [role='switch'], [role='checkbox'], .dvx-model-popover button, .dvx-context-icon-button, .dvx-limits-tab, .dvx-context-compact-button, .dvx-session-filter-pill, .dvx-session-clear-btn, .dvx-session-head-btn, .dvx-session-opt-pill, .dvx-session-content-btn, .dvx-seg-item, .v2-session-row > button)) { background: var(--control-surface-hover); }
+  .v2-composer-panel button:active:where(:not(:disabled, [role='radio'], [role='switch'], [role='checkbox'], .dvx-model-popover button, .dvx-context-icon-button, .dvx-limits-tab, .dvx-context-compact-button, .dvx-session-filter-pill, .dvx-session-clear-btn, .dvx-session-head-btn, .dvx-session-opt-pill, .dvx-session-content-btn, .dvx-seg-item, .v2-session-row > button)) { background: var(--control-surface-active); }
   .v2-composer-panel .dvx-popover-message { @apply m-[5px] break-words text-xs text-muted-foreground; }
   .v2-composer-panel .dvx-error-text { @apply text-destructive; }
   .v2-composer-panel .dvx-settings-divider { @apply mx-0.5 my-[5px] h-px; background: var(--glass-inner-edge, var(--hairline)); }
@@ -73,19 +73,38 @@
   .v2-composer-panel .dvx-settings-inline-option:has([data-state='checked']) { background: var(--control-surface-active); }
   .v2-composer-panel .dvx-settings-select-option { @apply flex min-h-7 w-full items-center justify-between px-2 py-1 text-left text-xs text-muted-foreground; }
   .v2-composer-panel .dvx-check-icon { @apply size-4; }
-  .v2-composer-panel .dvx-option-list { @apply grid gap-px; }
+  .v2-composer-panel .dvx-option-list { @apply grid gap-1; }
   .v2-composer-panel .dvx-option-row { @apply flex min-h-8 w-full items-center justify-between gap-2 rounded px-2 text-left text-[13px]; }
-  .v2-composer-panel .dvx-mode-option,
   .v2-composer-panel .dvx-settings-inline-option { @apply min-h-[30px] rounded-[8px] text-xs; }
-  .v2-composer-panel .dvx-mode-option:hover:not(:disabled) { background: var(--fill-2); }
+  .v2-composer-panel .dvx-mode-option { @apply flex min-h-0 w-full items-center gap-2.5 rounded-[9px] px-2 py-1.5 text-left transition-colors; }
+  .v2-composer-panel .dvx-mode-option:hover:not(:disabled):not([aria-checked='true']) { background: var(--fill-2); }
   .v2-composer-panel .dvx-mode-option[aria-checked='true'] { background: var(--sel-bg); box-shadow: var(--sel-shadow); color: var(--strong-ink); }
-  .v2-composer-panel .dvx-mode-option-icon { @apply size-3.5 shrink-0 text-muted-foreground; }
-  .v2-composer-panel .dvx-mode-option-label { @apply min-w-0 flex-1 truncate font-normal; }
+  .v2-composer-panel .dvx-mode-icon-box { @apply grid size-7 shrink-0 place-items-center rounded-[7px] text-muted-foreground; background: var(--glass-well, var(--fill-2)); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline)); }
+  .v2-composer-panel .dvx-mode-icon-box[data-mode='auto'] { color: var(--accent, var(--ink)); }
+  .v2-composer-panel .dvx-mode-icon-box[data-mode='spec'] { color: oklch(68% 0.14 295); }
+  .v2-composer-panel .dvx-mode-icon-box[data-mode='mission'] { color: oklch(72% 0.14 55); }
+  .v2-composer-panel .dvx-mode-option-icon { @apply size-3.5 shrink-0; }
+  .v2-composer-panel .dvx-mode-option-copy { @apply flex min-w-0 flex-1 flex-col gap-0.5; }
+  .v2-composer-panel .dvx-mode-option-label { @apply truncate text-[12px] font-medium leading-4 text-foreground; }
+  .v2-composer-panel .dvx-mode-option-desc { @apply line-clamp-1 text-[10.5px] leading-[14px] text-muted-foreground; }
   .v2-composer-panel .dvx-radio-mark { @apply relative size-3 shrink-0; }
   .v2-composer-panel [aria-checked='true'] .dvx-radio-mark::after {
     content: '';
     @apply absolute left-[3px] top-px h-2 w-[4.5px] rotate-[42deg] border-b-[1.6px] border-r-[1.6px] border-foreground;
   }
+  .v2-composer-panel .dvx-setting-block { @apply grid gap-1.5 px-2 py-1.5; }
+  .v2-composer-panel .dvx-setting-head { @apply flex items-center gap-2 text-xs; }
+  .v2-composer-panel .dvx-setting-head > svg { @apply size-3.5 shrink-0 text-muted-foreground; }
+  .v2-composer-panel .dvx-setting-head > strong { @apply shrink-0 font-normal text-foreground; }
+  .v2-composer-panel .dvx-setting-hint { @apply ml-auto min-w-0 truncate text-[10.5px] text-muted-foreground; }
+  .v2-composer-panel .dvx-setting-inline-row { @apply flex items-center justify-between gap-2 px-2 py-1.5; }
+  .v2-composer-panel .dvx-setting-label { @apply inline-flex min-w-0 shrink-0 items-center gap-2 text-xs text-foreground; }
+  .v2-composer-panel .dvx-setting-label > svg { @apply size-3.5 shrink-0 text-muted-foreground; }
+  .v2-composer-panel .dvx-setting-label > strong { @apply font-normal; }
+  .v2-composer-panel .dvx-seg-group { @apply grid gap-0.5 rounded-[8px] p-0.5; background: var(--glass-well, var(--well-surface)); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline)); }
+  .v2-composer-panel .dvx-seg-item { @apply inline-flex h-[25px] min-w-0 items-center justify-center gap-1 rounded-[6px] px-2 text-[11px] font-medium text-muted-foreground transition-colors; }
+  .v2-composer-panel .dvx-seg-item:hover:not(:disabled):not([aria-checked='true']) { background: var(--fill-2); color: var(--ink); }
+  .v2-composer-panel .dvx-seg-item[aria-checked='true'] { background: var(--sel-bg); box-shadow: var(--sel-shadow); color: var(--strong-ink); }
   .v2-composer-panel .dvx-model-scope-tabs { @apply inline-flex shrink-0 items-center gap-0.5 rounded-[8px] p-0.5; background: var(--glass-well, var(--well-surface)); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline)); }
   .v2-composer-panel .dvx-model-scope-tab { @apply inline-flex h-6 items-center gap-1 rounded-[6px] px-2 text-[11px] font-medium leading-4 text-muted-foreground transition-colors; }
   .v2-composer-panel .dvx-model-scope-tab:hover:not(:disabled):not([data-active='true']) { color: var(--ink); background: var(--fill-2); }
@@ -264,6 +283,16 @@
   .v2-composer-panel .dvx-limits-extra { @apply mt-2.5 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground; border-color: var(--glass-inner-edge, var(--hairline)); }
   .dvx-session-clear-btn { @apply grid size-5 place-items-center rounded-[5px] text-muted-foreground transition-colors; }
   .dvx-session-clear-btn:hover { background: var(--fill-2); color: var(--ink); }
+  .dvx-session-head-btn { @apply grid size-6 place-items-center rounded-[6px] text-muted-foreground transition-colors disabled:opacity-45; }
+  .dvx-session-head-btn:hover:not(:disabled) { background: var(--fill-2); color: var(--ink); }
+  .dvx-session-head-btn[data-active='true'] { background: var(--sel-bg); box-shadow: var(--sel-shadow); color: var(--strong-ink); }
+  .dvx-session-opts-row { @apply grid gap-1; }
+  .dvx-session-opts-label { @apply text-[11.5px] font-medium text-muted-foreground; }
+  .dvx-session-opts-pills { @apply grid grid-cols-3 gap-0.5 rounded-[8px] p-0.5; background: var(--glass-well, var(--well-surface)); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline)); }
+  .dvx-session-opt-pill { @apply inline-flex h-6 min-w-0 items-center justify-center rounded-[6px] px-1.5 text-[11px] font-medium text-muted-foreground transition-colors; }
+  .dvx-session-opt-pill:hover:not(:disabled):not([data-active='true']) { background: var(--fill-2); color: var(--ink); }
+  .dvx-session-opt-pill[data-active='true'] { background: var(--sel-bg); box-shadow: var(--sel-shadow); color: var(--strong-ink); }
+  .dvx-session-opts-switch { @apply flex min-h-6 items-center justify-between gap-2; }
   .dvx-session-filters { @apply flex items-center justify-between gap-2 border-b px-3 py-1.5; border-color: var(--glass-inner-edge, var(--hairline)); background: var(--glass-well, var(--fill-1)); }
   .dvx-session-filter-pills { @apply inline-flex items-center gap-0.5 rounded-[8px] p-0.5; background: var(--glass-well, var(--fill-1)); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline)); }
   .dvx-session-filter-pill { @apply inline-flex h-6 items-center gap-1 rounded-[6px] px-2 text-[11px] font-medium text-muted-foreground transition-colors; }
@@ -272,7 +301,7 @@
   .dvx-session-content-btn { @apply h-6 rounded-[6px] px-2 text-[11px] font-medium text-[var(--link-ink)] transition-colors; }
   .dvx-session-content-btn:hover:not(:disabled) { background: var(--fill-2); }
   .dvx-session-scroll { min-height: 0; }
-  .dvx-session-viewport { height: auto; max-height: 304px; padding-right: 2px; }
+  .dvx-session-viewport { height: auto; max-height: 336px; padding-right: 2px; }
   .v2-session-row { transition: background-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease); }
   .v2-session-row[data-current='true'] { background: var(--sel-bg); box-shadow: var(--sel-shadow); }
   .v2-session-row:hover:not([data-current='true']),
@@ -281,11 +310,6 @@
   .dvx-session-active-dot { @apply size-2 rounded-full; background: var(--accent, #48b8ff); box-shadow: 0 0 8px color-mix(in srgb, var(--accent, #48b8ff) 65%, transparent); }
   .v2-session-row-actions { background: var(--overlay-surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 2px 8px rgb(0 0 0 / 16%), inset 0 0 0 1px var(--glass-inner-edge, var(--hairline)); }
   .v2-session-row-actions > button:hover:not(:disabled) { background: var(--fill-2); color: var(--strong-ink); }
-  .dvx-session-footer { @apply flex items-center justify-between gap-2 border-t px-2.5 py-2; border-color: var(--glass-inner-edge, var(--hairline)); background: var(--glass-well, var(--fill-1)); }
-  .dvx-session-footer-btn { @apply inline-flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 text-[11.5px] font-medium text-muted-foreground transition-colors disabled:opacity-50; }
-  .dvx-session-footer-btn:hover:not(:disabled) { background: var(--fill-2); color: var(--strong-ink); }
-  .dvx-session-footer-primary { background: var(--sel-bg); box-shadow: var(--sel-shadow); color: var(--strong-ink); }
-  .dvx-session-footer-primary:hover:not(:disabled) { background: var(--fill-3); }
   .v2-composer-panel .dvx-panel-head { @apply flex min-h-9 items-center justify-between gap-2 border-b border-[var(--panel-edge)] px-3 py-1.5; }
   .v2-composer-panel .dvx-panel-title { @apply min-w-0 truncate text-xs font-medium; }
   .v2-composer-panel .dvx-panel-back { @apply -ml-1.5 inline-flex min-w-0 items-center gap-[5px] rounded-md py-[3px] pl-1 pr-2; }

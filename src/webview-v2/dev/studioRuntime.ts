@@ -1,5 +1,6 @@
 import {
   BRIDGE_PROTOCOL_VERSION,
+  type ArchivedSessionSummary,
   type ConfirmedSessionSettings,
   type HostSnapshotMessage,
   type HostToWebviewMessage,
@@ -93,6 +94,15 @@ export function createStudioRuntime(
   let lastSnapshot: HostSnapshotMessage | null = null;
   let currentSessionId: string | null = null;
   let currentSessions: SessionSummary[] = [];
+  const defaultArchived = (): ArchivedSessionSummary[] => [
+    {
+      id: 'studio-archived-1',
+      title: 'Legacy sidebar audit',
+      modifiedTime: '2026-08-20T16:15:00.000Z',
+      archivedTime: '2026-08-20T16:15:00.000Z',
+    },
+  ];
+  let archivedSessions: ArchivedSessionSummary[] = defaultArchived();
   let currentSettings: ConfirmedSessionSettings | null = null;
   let currentCatalog: readonly ModelCatalogItem[] = [];
   const timers = new Set<number>();
@@ -141,8 +151,10 @@ export function createStudioRuntime(
   const replay = (): void => {
     clearScheduled();
     sequence = 0;
+    archivedSessions = defaultArchived();
     emitTheme();
     const scenario = getStudioScenario(config.scenario);
+    let hasArchivedEvent = false;
     for (const message of scenario.build(() => sequence++)) {
       if (message.type === 'host.snapshot') {
         lastSnapshot = message;
@@ -151,7 +163,14 @@ export function createStudioRuntime(
         currentSettings = message.settings.value;
         currentCatalog = message.modelCatalog.status === 'ready' ? message.modelCatalog.items : [];
       }
+      if (message.type === 'session.archived') {
+        hasArchivedEvent = true;
+        archivedSessions = [...message.archived.items];
+      }
       emit(message);
+    }
+    if (!hasArchivedEvent) {
+      emit({ type: 'session.archived', sequence: sequence++, archived: { status: 'ready', items: archivedSessions } });
     }
   };
 
@@ -203,7 +222,55 @@ export function createStudioRuntime(
         return;
       }
       if (message.type === 'session.archive') {
+        const archivedItem = currentSessions.find((item) => item.id === message.sessionId);
         currentSessions = currentSessions.filter((item) => item.id !== message.sessionId);
+        if (archivedItem) {
+          archivedSessions = [
+            {
+              id: archivedItem.id,
+              title: archivedItem.title,
+              modifiedTime: archivedItem.modifiedTime,
+              archivedTime: new Date().toISOString(),
+            },
+            ...archivedSessions,
+          ];
+        }
+        emit({ type: 'session.archived', sequence: sequence++, archived: { status: 'ready', items: archivedSessions } });
+        emitSessionsSnapshot();
+        return;
+      }
+      if (message.type === 'sessions.archivedRefresh') {
+        emit({ type: 'session.archived', sequence: sequence++, archived: { status: 'ready', items: archivedSessions } });
+        return;
+      }
+      if (message.type === 'session.unarchive') {
+        const restored = archivedSessions.find((item) => item.id === message.sessionId);
+        archivedSessions = archivedSessions.filter((item) => item.id !== message.sessionId);
+        if (restored) {
+          currentSessions = [
+            { id: restored.id, title: restored.title, messageCount: 6, modifiedTime: restored.modifiedTime, active: false, isFavorite: false },
+            ...currentSessions,
+          ];
+        }
+        emit({ type: 'session.archived', sequence: sequence++, archived: { status: 'ready', items: archivedSessions } });
+        emitSessionsSnapshot();
+        return;
+      }
+      if (message.type === 'worktree.createSession') {
+        const nextId = `studio-worktree-${sequence + 1}`;
+        currentSessionId = nextId;
+        currentSessions = [
+          {
+            id: nextId,
+            title: 'New worktree chat',
+            messageCount: 0,
+            modifiedTime: new Date().toISOString(),
+            active: true,
+            isFavorite: false,
+            worktree: { path: `D:\\workspace\\wt-${sequence + 1}`, branch: `feat/wt-${sequence + 1}` },
+          },
+          ...currentSessions.map((item) => ({ ...item, active: false })),
+        ];
         emitSessionsSnapshot();
         return;
       }
