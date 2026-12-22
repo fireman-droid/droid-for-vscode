@@ -255,21 +255,41 @@
   /* Subtle 1px top-edge context hairline + tabular % label + running monochrome comet along composer roof. */
   .dvx-composer-hairline {
     position: absolute;
-    top: 0;
+    top: -13px;
     left: 16px;
     right: 16px;
     z-index: 2;
-    height: 1px;
+    height: 15px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
     pointer-events: none;
   }
+  .dvx-composer-hairline-btn {
+    pointer-events: auto;
+    cursor: pointer;
+    outline: none;
+  }
+  .dvx-composer-hairline-btn:disabled { cursor: default; }
   .dvx-composer-hairline-track {
-    position: relative;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
     display: block;
-    width: 100%;
     height: 1px;
     overflow: hidden;
     border-radius: 999px;
     background: color-mix(in srgb, var(--ink) 8%, transparent);
+    transition: height 140ms var(--motion-ease), background-color 140ms var(--motion-ease);
+  }
+  .dvx-composer-hairline-btn:not(:disabled):is(:hover, :focus-visible) .dvx-composer-hairline-track {
+    height: 2.5px;
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  .dvx-composer-hairline-btn:focus-visible .dvx-composer-hairline-track {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
   }
   .dvx-composer-hairline-fill {
     display: block;
@@ -291,16 +311,22 @@
   }
   .dvx-composer-hairline-label {
     position: absolute;
-    bottom: 2px;
+    bottom: 3px;
     transform: translateX(-50%);
     font: 400 10.5px/12px var(--font-sans);
     font-variant-numeric: tabular-nums;
     color: var(--muted-ink);
     white-space: nowrap;
+    transition: color 140ms var(--motion-ease);
+  }
+  .dvx-composer-hairline-btn:not(:disabled, [data-warn='true']):is(:hover, :focus-visible) .dvx-composer-hairline-label {
+    color: var(--strong-ink);
   }
   .dvx-composer-hairline[data-warn='true'] .dvx-composer-hairline-label { color: var(--warn-ink); }
   .v2-chat-composer:has(> .dvx-composer-hairline > .dvx-composer-hairline-label) { margin-top: 10px; }
   .v2-composer-panels:not(:empty) + .v2-chat-composer { margin-top: 0; }
+  .v2-composer-panels:not(:empty) + .v2-chat-composer > .dvx-composer-hairline { top: -3px; height: 6px; }
+  .v2-composer-panels:not(:empty) + .v2-chat-composer > .dvx-composer-hairline > .dvx-composer-hairline-track { bottom: 2px; }
   .v2-composer-panels:not(:empty) + .v2-chat-composer > .dvx-composer-hairline > .dvx-composer-hairline-label { display: none; }
   @keyframes dvx-hud-shimmer {
     0% { background-position: 100% 0; }

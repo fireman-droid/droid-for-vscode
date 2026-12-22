@@ -11,10 +11,9 @@ import { LimitsPopover } from './composer/LimitsPopover';
 import { ModePopover } from './composer/ModePopover';
 import { ModelPopover, getModelName } from './composer/ModelPopover';
 import { SettingsPopover } from './composer/SettingsPopover';
-import { getContextLabel, getContextPercent, hasUsableContextRatio } from './composer/contextPresentation';
 import { MODE_OPTIONS, formatReasoningLabel, type SettingsView } from './composer/shared';
 import { ThemeContext, type ThemeContextValue } from '../shell/themeController';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger, Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../ui/overlays';
+import { Dialog, DialogContent, DialogTitle, Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../ui/overlays';
 import { Button } from '../ui/button';
 
 type Panel = 'settings' | 'context' | 'mode' | 'model' | 'limits';
@@ -58,7 +57,6 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
   const effort = confirmed?.interactionMode === 'spec'
     ? (confirmed.specModeReasoningEffort ?? confirmed.reasoningEffort)
     : confirmed?.reasoningEffort;
-  const percent = getContextPercent(state.context);
   const open = (next: Panel) => {
     setView('root'); setPanel(next);
     if (next === 'context' && panel !== 'context' && !disabled && state.context.status !== 'loading')
@@ -128,17 +126,6 @@ export function ComposerControls({ state, port, blocked, page, navigationId, onP
     {button('mode', t('Mode: {mode}', { mode: modeLabel }), <><span>{modeLabel}</span><ChevronDown className="dvx-select-icon size-3" aria-hidden="true" /></>, editorOwner ? 'ml-auto shrink-0' : 'v2-composer-mode shrink-0')}
     <div className={editorOwner ? 'contents' : 'v2-composer-actions'}>
     {!editorOwner ? <Dialog open={panel === 'context'} onOpenChange={(value) => value ? open('context') : close()}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="sm"
-          aria-label={getContextLabel(state.context, t)} title={getContextLabel(state.context, t)} disabled={disabled}
-          className="h-6 min-w-0 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:bg-transparent data-[state=open]:text-foreground v2-composer-context w-[22px] shrink-0 p-0 [&_svg]:size-[18px]">
-          <svg className="block" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" opacity=".25" />
-            {state.context.value && hasUsableContextRatio(state.context.value) ? <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2"
-              pathLength="100" strokeDasharray={`${percent} 100`} transform="rotate(-90 12 12)" /> : null}
-          </svg>
-        </Button>
-      </DialogTrigger>
       <DialogContent centered hideClose overlayClassName="bg-transparent backdrop-blur-none" className="v2-composer-panel" aria-describedby={undefined}>
         <DialogTitle className="sr-only">{t('Context Usage')}</DialogTitle>
         <ContextPopover id={`${id}-context`} context={state.context} tokenUsage={state.tokenUsage}

@@ -1,32 +1,46 @@
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
+import { ComposerView } from '@droidvisx/chat-ui/chat/ComposerView';
+import { UiEnvironmentProvider } from '@droidvisx/chat-ui/environment';
 import { initialAssistantWebviewState } from '../state/initialState';
+import type { AssistantWebviewState } from '../state/types';
 import { ComposerControls } from './ComposerControls';
-import { getContextLabel } from './composer/contextPresentation';
+import { getContextLabel, getContextPercent, hasUsableContextRatio } from './composer/contextPresentation';
 
 afterEach(cleanup);
 
-it('refreshes context once on every opening, without refreshing again on status updates or while already loading', async () => {
+it('refreshes context once on every opening from the top hairline, without refreshing again on status updates or while already loading', async () => {
   const user = userEvent.setup();
   const postMessage = vi.fn();
-  const state = { ...initialAssistantWebviewState, sessionId: 'session', connection: { status: 'connected' as const },
+  const state: AssistantWebviewState = { ...initialAssistantWebviewState, sessionId: 'session', connection: { status: 'connected' as const },
     context: { status: 'ready' as const, value: { availability: 'available' as const, used: 10, remaining: 90, limit: 100 } } };
   const props = { port: { postMessage }, blocked: false, theme: { preference: 'auto' as const, resolved: 'light' as const, onPreferenceChange: vi.fn() } };
-  const view = render(<ComposerControls {...props} state={state} />);
-  await user.click(screen.getByRole('button', { name: 'Session controls' }));
+  function Harness({ current }: { current: AssistantWebviewState }) {
+    const [nav, setNav] = useState<{ page: string | null; id: number }>({ page: null, id: 0 });
+    const percent = current.context.value && hasUsableContextRatio(current.context.value) ? getContextPercent(current.context) : null;
+    return <UiEnvironmentProvider value={{ assistantName: 'Droid', copyText: async () => undefined }}>
+      <ComposerView value="" onSend={vi.fn()} contextPercent={percent} contextLabel={getContextLabel(current.context)}
+        onContextOpen={() => setNav((c) => ({ page: 'context', id: c.id + 1 }))}
+        renderInputRow={(input, action) => (
+          <ComposerControls {...props} state={current} page={nav.page} navigationId={nav.id}
+            onPageChange={(next) => setNav((c) => ({ page: next, id: c.id + 1 }))} input={input} action={action} />
+        )} />
+    </UiEnvironmentProvider>;
+  }
+  const view = render(<Harness current={state} />);
   await user.click(screen.getByRole('button', { name: getContextLabel(state.context) }));
+  expect(screen.getByRole('dialog', { name: 'Context Usage' })).toBeDefined();
   expect(postMessage).toHaveBeenCalledExactlyOnceWith({ type: 'session.context.refresh', sessionId: 'session' });
-  const loading = { ...state, context: { ...state.context, status: 'loading' as const } };
-  view.rerender(<ComposerControls {...props} state={loading} />);
+  const loading: AssistantWebviewState = { ...state, context: { ...state.context, status: 'loading' as const } };
+  view.rerender(<Harness current={loading} />);
   await user.keyboard('{Escape}');
-  await user.click(screen.getByRole('button', { name: 'Session controls' }));
   await user.click(screen.getByRole('button', { name: getContextLabel(loading.context) }));
   expect(postMessage).toHaveBeenCalledOnce();
-  view.rerender(<ComposerControls {...props} state={state} />);
+  view.rerender(<Harness current={state} />);
   await user.keyboard('{Escape}');
-  await user.click(screen.getByRole('button', { name: 'Session controls' }));
   await user.click(screen.getByRole('button', { name: getContextLabel(state.context) }));
   expect(postMessage).toHaveBeenCalledTimes(2);
 });

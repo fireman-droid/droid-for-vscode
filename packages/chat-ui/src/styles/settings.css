@@ -6,8 +6,8 @@
     --settings-inset: 16px;
   }
   .dvx-settings-section + .dvx-settings-section { margin-top: 22px; }
-  .dvx-settings-title { margin: 0 0 8px; padding-left: 14px; color: var(--muted-ink); font-size: 11.5px; font-weight: 550; line-height: 16px; letter-spacing: 0.01em; }
-  .dvx-settings-group { padding-inline: var(--settings-inset); border: 0; border-radius: var(--settings-radius); background: var(--glass-card, var(--card-surface, var(--surface))); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%); box-shadow: var(--glass-card-shadow, var(--card-shadow)); }
+  .dvx-settings-title { margin: 0 0 8px; padding-left: 14px; color: var(--secondary-ink); font-size: 12px; font-weight: 550; line-height: 16px; letter-spacing: 0.01em; }
+  .dvx-settings-group { padding-inline: var(--settings-inset); border: 0; border-radius: var(--settings-radius); background: var(--glass-card, var(--card-surface, var(--surface))); box-shadow: var(--glass-card-shadow, var(--card-shadow)); }
   .dvx-settings-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 46px; padding-block: 10px; }
   .dvx-settings-row + .dvx-settings-row { border-top: 1px solid var(--settings-divider, var(--panel-edge)); }
   .dvx-settings-label { flex: 1 1 0%; min-width: 0; color: var(--ink); font-size: 13px; font-weight: 500; line-height: 20px; overflow-wrap: anywhere; }

@@ -141,11 +141,11 @@
     --motion-ease: cubic-bezier(.2, .8, .2, 1);
     --control-radius: 7px;
     --overlay-radius: 16px;
-    --surface: #eceff4;
-    --chrome-surface: #e5e9f0;
-    --soft-surface: #dfe5ee;
-    --well-surface: #e3e8f1;
-    --card-surface: #f8f9fc;
+    --surface: #eceff5;
+    --chrome-surface: #e1e5ee;
+    --soft-surface: #dfe4ee;
+    --well-surface: #e3e7f0;
+    --card-surface: #e4e8f0;
     --code-surface: #f5f7fb;
     --code-header: #edf1f7;
     --field-surface: #ffffff;
@@ -155,17 +155,13 @@
     --glass-inner-edge: rgb(46 52 64 / 8%);
     --sel-bg: #ffffff;
     --sel-shadow:
-      0 1px 2px rgb(30 38 56 / 8%),
-      0 0 0 1px rgb(46 52 64 / 8%);
+      0 1px 2px rgb(30 40 64 / 8%),
+      0 0 0 1px rgb(30 40 64 / 7%);
     --card-shadow:
       0 1px 2px rgb(30 38 56 / 5%),
       0 4px 14px -6px rgb(30 38 56 / 7%);
-    --glass-card: rgb(255 255 255 / 72%);
-    --glass-card-shadow:
-      0 1px 2px rgb(30 38 56 / 5%),
-      0 6px 18px -8px rgb(30 38 56 / 8%),
-      0 0 0 1px rgb(46 52 64 / 9%),
-      inset 0 1px 0 rgb(255 255 255 / 92%);
+    --glass-card: rgb(30 40 64 / 4.2%);
+    --glass-card-shadow: inset 0 0 0 1px rgb(30 40 64 / 7.5%);
     --fig-lift:
       0 12px 28px -10px rgb(24 32 52 / 14%),
       0 2px 6px -1px rgb(24 32 52 / 6%);
@@ -173,10 +169,10 @@
     --ink: #2e3440;
     --secondary-ink: #4c566a;
     --muted-ink: #697282;
-    --fill-1: rgb(36 46 66 / 3.5%);
-    --fill-2: rgb(36 46 66 / 6.5%);
-    --fill-3: rgb(36 46 66 / 10.5%);
-    --fill-4: rgb(36 46 66 / 15%);
+    --fill-1: rgb(30 40 64 / 3.5%);
+    --fill-2: rgb(30 40 64 / 6.5%);
+    --fill-3: rgb(30 40 64 / 10.5%);
+    --fill-4: rgb(30 40 64 / 15%);
     --hairline: rgb(46 52 64 / 10%);
     --edge: rgb(46 52 64 / 12%);
     --edge-strong: rgb(46 52 64 / 20%);
@@ -200,7 +196,7 @@
       inset 0 1px 0 rgb(255 255 255 / 98%),
       inset 0 0 0 1px rgb(255 255 255 / 48%);
     --overlay-shadow: var(--shadow-popover);
-    --composer-surface: rgb(250 252 255 / 72%);
+    --composer-surface: rgb(252 253 255 / 78%);
     --composer-filter: blur(20px) saturate(185%);
     --shadow-composer:
       0 12px 30px -12px rgb(24 32 52 / 14%),
@@ -250,12 +246,8 @@
     --card-shadow:
       0 1px 2px rgb(0 0 0 / 28%),
       0 6px 18px -8px rgb(0 0 0 / 36%);
-    --glass-card: rgb(26 33 46 / 58%);
-    --glass-card-shadow:
-      0 1px 2px rgb(0 0 0 / 28%),
-      0 8px 22px -10px rgb(0 0 0 / 42%),
-      0 0 0 1px rgb(214 228 255 / 11%),
-      inset 0 1px 0 rgb(255 255 255 / 10%);
+    --glass-card: rgb(210 226 255 / 4.5%);
+    --glass-card-shadow: inset 0 0 0 1px rgb(214 228 255 / 10%);
     --fig-lift:
       0 16px 38px -12px rgb(0 0 0 / 56%),
       0 4px 12px -2px rgb(0 0 0 / 32%);

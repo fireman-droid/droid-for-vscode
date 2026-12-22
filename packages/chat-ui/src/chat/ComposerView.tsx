@@ -20,6 +20,9 @@ export interface ComposerViewProps {
   readonly onStop?: () => void;
   readonly running?: boolean;
   readonly contextPercent?: number | null;
+  readonly contextLabel?: string;
+  readonly contextDisabled?: boolean;
+  readonly onContextOpen?: () => void;
   readonly sendDisabled?: boolean;
   readonly sendLabel?: string;
   readonly stopLabel?: string;
@@ -56,7 +59,7 @@ export interface ComposerLayout {
 }
 
 export function ComposerView({
-  value, codeDraft, onChange, onSelectionChange, onSend, onStop, running, contextPercent = null, sendDisabled, sendLabel = 'Send', stopLabel = 'Stop', placeholder, placeholderContent,
+  value, codeDraft, onChange, onSelectionChange, onSend, onStop, running, contextPercent = null, contextLabel, contextDisabled, onContextOpen, sendDisabled, sendLabel = 'Send', stopLabel = 'Stop', placeholder, placeholderContent,
   maxLength, focusSignal = 0, quote, onQuoteClear, quotes, onQuoteRemove, notice, inputReplacement, attachments,
   suggestions, suggestionsOpen = false, onSuggestionsOpenChange, suggestionsListId, activeSuggestionId,
   onKeyDown, onPaste, onDrop, onDragOver, renderInputRow, onLayout,
@@ -144,29 +147,14 @@ export function ComposerView({
       {showPlaceholderContent ? <div data-ui-notice="" className="v2-composer-placeholder">{placeholderContent}</div> : null}
     </div>;
   const clampedPercent = contextPercent !== null ? Math.min(100, Math.max(0, contextPercent)) : null;
+  const hairlineLabel = contextLabel ?? (clampedPercent !== null ? `${Math.round(clampedPercent)}%` : t('Context Usage'));
   const action = running && onStop ? <Button size="icon-sm" variant="plain" className="v2-composer-send" aria-label={t(stopLabel)} title={t(stopLabel)} onClick={onStop}><Square className="size-3 fill-current" /></Button>
     : <Button size="icon-sm" variant="plain" className="v2-composer-send" type="submit" aria-label={t(sendLabel)} title={t(sendLabel)} disabled={sendDisabled}><ArrowUp className="size-3.5" /></Button>;
   return <Popover open={suggestionsOpen} onOpenChange={onSuggestionsOpenChange}>
     <PopoverAnchor asChild>
       <form ref={surface} data-composer-surface="" className="v2-chat-composer" onDrop={onDrop} onDragEnter={onDragOver} onDragOver={onDragOver}
         onSubmit={(event) => { event.preventDefault(); submit(); }}>
-        {(clampedPercent !== null || running) ? (
-          <div aria-hidden="true" className="dvx-composer-hairline"
-            data-running={running || undefined}
-            data-warn={(clampedPercent !== null && clampedPercent >= 85) || undefined}>
-            <span className="dvx-composer-hairline-track">
-              {clampedPercent !== null ? (
-                <span className="dvx-composer-hairline-fill" style={{ width: `${clampedPercent}%` }} />
-              ) : null}
-            </span>
-            {clampedPercent !== null ? (
-              <span className="dvx-composer-hairline-label"
-                style={{ left: `clamp(14px, ${clampedPercent}%, calc(100% - 14px))` }}>
-                {Math.round(clampedPercent)}%
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+        <ComposerHairline percent={clampedPercent} running={running} label={hairlineLabel} disabled={contextDisabled} onOpen={onContextOpen} />
         {inputReplacement == null ? <>
           <QuoteChips quotes={quotedContext} previewAnchor={surface} onRemove={removeQuote ? (index) => { removeQuote(index); focusInput(); } : undefined} className="px-3 pt-2" />
           {attachments}
@@ -177,4 +165,45 @@ export function ComposerView({
     </PopoverAnchor>
     {suggestionsOpen ? suggestions : null}
   </Popover>;
+}
+
+function ComposerHairline({
+  percent, running, label, disabled, onOpen,
+}: {
+  readonly percent: number | null;
+  readonly running?: boolean;
+  readonly label?: string;
+  readonly disabled?: boolean;
+  readonly onOpen?: () => void;
+}) {
+  if (!onOpen && percent === null && !running) return null;
+  const warn = (percent !== null && percent >= 85) || undefined;
+  const content = (
+    <>
+      <span className="dvx-composer-hairline-track">
+        {percent !== null ? <span className="dvx-composer-hairline-fill" style={{ width: `${percent}%` }} /> : null}
+      </span>
+      {percent !== null ? (
+        <span className="dvx-composer-hairline-label"
+          style={{ left: `clamp(14px, ${percent}%, calc(100% - 14px))` }}>
+          {Math.round(percent)}%
+        </span>
+      ) : null}
+    </>
+  );
+  if (onOpen) {
+    return (
+      <button type="button" className="dvx-composer-hairline dvx-composer-hairline-btn"
+        aria-label={label} title={label} disabled={disabled} onClick={onOpen}
+        data-running={running || undefined} data-warn={warn}>
+        {content}
+      </button>
+    );
+  }
+  return (
+    <div aria-hidden="true" className="dvx-composer-hairline"
+      data-running={running || undefined} data-warn={warn}>
+      {content}
+    </div>
+  );
 }

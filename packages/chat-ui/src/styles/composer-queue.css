@@ -4,19 +4,17 @@
   .v2-queue-item {
     display: flex; min-width: 0; min-height: 30px; align-items: center; gap: 8px; padding: 4px 6px 4px 10px;
     border-radius: 9px;
-    background: light-dark(rgb(255 255 255 / 62%), rgb(255 255 255 / 4.5%));
-    backdrop-filter: blur(14px) saturate(160%);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    background: var(--fill-2);
     box-shadow: inset 0 0 0 1px var(--hairline);
     transition: background-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
   }
   .v2-queue-item:is(:hover, :focus-within) {
-    background: light-dark(rgb(255 255 255 / 82%), rgb(255 255 255 / 7.5%));
+    background: var(--fill-3);
     box-shadow: inset 0 0 0 1px var(--edge);
     transition-duration: 0ms;
   }
   .v2-queue-item[data-editing='true'] {
-    background: light-dark(rgb(255 255 255 / 84%), rgb(255 255 255 / 8%));
+    background: var(--fill-3);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 44%, transparent);
   }
   .v2-queue-icon { width: 13px; height: 13px; flex: none; color: var(--muted-ink); opacity: .76; }

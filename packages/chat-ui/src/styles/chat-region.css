@@ -224,7 +224,6 @@
   .v2-composer-actions { display: flex; min-width: 0; max-width: 62%; flex: 0 1 auto; align-items: center; gap: 4px; }
   .v2-composer-input-row .v2-composer-model { flex: 0 1 auto; padding-inline: 4px; }
   .v2-composer-input-row .v2-composer-mode { display: none; }
-  .v2-composer-input-row .v2-composer-context { flex: 0 0 22px; }
   .v2-composer-input-row:is([data-multiline='true'], :has(> .v2-composer-replacement)) { flex-wrap: wrap; align-items: flex-end; }
   .v2-composer-input-row:is([data-multiline='true'], :has(> .v2-composer-replacement)) > :is(.v2-composer-editor, [data-composer-input], .v2-composer-replacement) {
     order: -1;
