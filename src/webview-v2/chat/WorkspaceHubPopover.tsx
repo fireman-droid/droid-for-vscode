@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import {
   AlertCircle,
   Check,
-  Cpu,
   FileDiff,
   Flag,
   Loader2,
@@ -16,7 +15,6 @@ import type { ChatPort } from '../host/chatIntent';
 import type { AssistantWebviewState } from '../state/types';
 import { Button } from '../ui/button';
 import { Popover, PopoverContent, PopoverTrigger, Tooltip } from '../ui/overlays';
-import { getModelName } from './composer/ModelPopover';
 import { createOperationSummarySelector } from './operationSummary';
 import { presentNavigationAgent } from './subagents/agentPresentation';
 import type { useSubagentPanelFlow } from './subagents/subagentPanelFlow';
@@ -176,11 +174,6 @@ export function WorkspaceHubPopover({
   }, [state.transcript, state.sessionId, agentNavigation, subagents, port, t]);
 
   const runningCount = subagentItems.filter((item) => item.status === 'running' || item.status === 'pending').length;
-  const activeSettings = state.settings.value;
-  const activeModelId = activeSettings?.interactionMode === 'spec'
-    ? (activeSettings.specModeModelId ?? activeSettings.modelId)
-    : activeSettings?.modelId;
-  const currentModelName = activeModelId ? getModelName(activeModelId, state.modelCatalog) : '';
   const connected = state.connection.status === 'connected';
   const canOpenReview = !disabled && state.sessionId !== null && connected;
   const activeBtwQuestion = state.btw?.pendingQuestion?.trim() || state.btw?.entries.at(-1)?.question.trim();
@@ -207,7 +200,7 @@ export function WorkspaceHubPopover({
         align="end"
         side="bottom"
         sideOffset={8}
-        className="v2-composer-panel dvx-workspace-hub w-[min(300px,calc(100vw-24px))] p-0"
+        className="v2-composer-panel dvx-workspace-hub w-[min(264px,calc(100vw-24px))] p-0"
       >
         <section className="dvx-hub-section" aria-label={t('Overview')}>
           <div data-ui-notice="" className="dvx-hub-label">
@@ -251,19 +244,6 @@ export function WorkspaceHubPopover({
               ) : null}
             </Button>
           ) : null}
-          <Button
-            variant="plain"
-            size="none"
-            className="dvx-hub-row"
-            onClick={() => {
-              setOpen(false);
-              port.postMessage({ type: 'models.open' });
-            }}
-          >
-            <Cpu aria-hidden="true" />
-            <span className="dvx-hub-row-title">{t('Models')}</span>
-            {currentModelName ? <span className="dvx-hub-row-meta">{currentModelName}</span> : null}
-          </Button>
         </section>
 
         <section className="dvx-hub-section" aria-label={t('Subagents')}>
