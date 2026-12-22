@@ -192,7 +192,7 @@ describe('V2 Markdown actions', () => {
     selection.removeAllRanges();
   });
 
-  it('holds back unfinished table separators and trailing rows while streaming, then renders them once complete', () => {
+  it('holds back unfinished table separators and trailing rows while streaming, then renders them once complete', async () => {
     const partialSeparator = '| Name | Role |\n| --- | --';
     const partialRow = '| Name | Role |\n| --- | --- |\n| Alice | Eng';
     const fullTable = `${partialRow} |\n`;
@@ -203,10 +203,32 @@ describe('V2 Markdown actions', () => {
     expect(within(screen.getByRole('table')).queryAllByRole('cell')).toHaveLength(0);
 
     rerender(<Markdown text={fullTable} streaming />);
-    expect(within(screen.getByRole('table')).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['Alice', 'Eng']);
+    await waitFor(() =>
+      expect(within(screen.getByRole('table')).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['Alice', 'Eng']),
+    );
 
     rerender(<Markdown text="Preview ![Architecture](https://example.com/arch" streaming />);
     expect(container.textContent).toBe('Preview');
     expect(screen.queryByRole('link', { name: 'Architecture' })).toBeNull();
+  });
+
+  it('holds back trailing pure block markers and partial closing fences while streaming', () => {
+    const { container, rerender } = render(<Markdown text={'Summary\n---'} streaming />);
+    expect(container.querySelector('h2')).toBeNull();
+    expect(container.textContent).toBe('Summary');
+
+    rerender(<Markdown text={'Summary\n---'} streaming={false} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Summary' })).toBeTruthy();
+
+    rerender(<Markdown text={'Next\n###'} streaming />);
+    expect(container.textContent).toBe('Next');
+    rerender(<Markdown text={'Next\n### Heading'} streaming />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Heading' })).toBeTruthy();
+
+    rerender(<Markdown text={'```ts\nconst a = 1;\n``'} streaming />);
+    expect(screen.getByRole('region', { name: 'ts code' }).textContent).toBe('const a = 1;\n');
+
+    rerender(<Markdown text={'```ts\nconst a = 1;\n```'} streaming={false} />);
+    expect(screen.getByRole('region', { name: 'ts code' }).textContent).toBe('const a = 1;\n');
   });
 });

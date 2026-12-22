@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n';
-import { Fragment, isValidElement, memo, useContext, useDeferredValue, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { Fragment, isValidElement, memo, useContext, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Components } from 'react-markdown';
 import type { RootContent } from 'hast';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
@@ -16,6 +16,7 @@ import { Button, isTextSelectionClick } from '../ui/button';
 import { StreamingSpan, StreamingTextBoundary } from '../chat/streamingText';
 import { useParsedMarkdown } from '../markdown/useParsedMarkdown';
 import { useMarkdownMount } from '../markdown/useMarkdownMount';
+import { useStreamPacer } from '../markdown/useStreamPacer';
 
 function SafeLink({ href, children }: ComponentProps<'a'>) {
   return isSafeMarkdownUrl(href) ? <a href={href} target="_blank" rel="noreferrer noopener" draggable={false}
@@ -97,8 +98,7 @@ export const Markdown = memo(function Markdown({ text, streaming = false, thinki
   readonly thinking?: boolean;
 }) {
   const { t } = useI18n();
-  const deferred = useDeferredValue(text);
-  const displayed = streaming ? deferred : text;
+  const displayed = useStreamPacer(text, streaming);
   const parsed = useParsedMarkdown(displayed, thinking, streaming);
   const mounted = useMarkdownMount(parsed.nodes, parsed.background, displayed);
   const pending = parsed.pending || mounted.pending;

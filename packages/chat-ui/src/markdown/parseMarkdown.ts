@@ -14,6 +14,7 @@ import {
   hasReferenceDefinitions,
   projectUnclosedCodeFence,
   splitMarkdownBlocks,
+  stripTrailingPartialClosingFence,
   type StreamParseState,
 } from './markdownStream';
 import { rehypeStreamingText } from './streamingTree';
@@ -144,7 +145,11 @@ export function parseMarkdown(text: string, thinking: boolean, streaming = false
     if (block.mode === 'full') {
       nodes.push(...getCachedBlock(block.raw, thinking, block.offset));
     } else {
-      const source = streaming && !hasOpenFence ? completeStreamingInlineMarkdown(block.raw) : block.raw;
+      let source = streaming && !hasOpenFence ? completeStreamingInlineMarkdown(block.raw) : block.raw;
+      if (streaming && openFence && openFence.blockOffset === block.offset) {
+        const relOffset = openFence.contentOffset - block.offset;
+        source = `${block.raw.slice(0, relOffset)}${stripTrailingPartialClosingFence(block.raw.slice(relOffset), openFence.marker, openFence.length)}`;
+      }
       nodes.push(...parseSingleBlock(source, thinking, block.offset));
     }
   }

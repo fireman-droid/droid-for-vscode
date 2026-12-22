@@ -34,6 +34,23 @@ const LATEX_BEGIN = /\\begin\{(?:array|aligned|gathered|matrix|pmatrix|bmatrix|c
 const LATEX_END = /\\end\{(?:array|aligned|gathered|matrix|pmatrix|bmatrix|cases)\}/gu;
 const TABLE_DELIMITER_LINE = /^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/u;
 const PARTIAL_TABLE_DELIMITER_LINE = /^\s*\|[\s:|-]*$/u;
+const PURE_BLOCK_MARKER_LINE = /^[ \t]*(?:`{1,}|~{1,}|#{1,6}|[-*+=_>][-*+=_> \t]*)$/u;
+
+export function stripTrailingPartialClosingFence(
+  rawBody: string,
+  marker: '`' | '~',
+  length: number,
+): string {
+  if (!rawBody || rawBody.endsWith('\n')) return rawBody;
+  const lastNl = rawBody.lastIndexOf('\n');
+  const tail = rawBody.slice(lastNl + 1).replace(/\r$/u, '');
+  let spaces = 0;
+  while (spaces < 3 && tail[spaces] === ' ') spaces += 1;
+  let count = 0;
+  while (tail[spaces + count] === marker) count += 1;
+  if (count === 0 || count >= length || spaces + count !== tail.length) return rawBody;
+  return lastNl === -1 ? '' : rawBody.slice(0, lastNl + 1);
+}
 
 export function hasReferenceDefinitions(text: string): boolean {
   return text.includes(']:') && REFERENCE_DEFINITION.test(text);
@@ -213,7 +230,10 @@ export function projectUnclosedCodeFence(
     cursor = nl + 1;
   }
 
-  const rawBody = text.slice(fence.contentOffset).replace(/\r\n?/gu, '\n');
+  const trimmedBody = streaming
+    ? stripTrailingPartialClosingFence(text.slice(fence.contentOffset), fence.marker, fence.length)
+    : text.slice(fence.contentOffset);
+  const rawBody = trimmedBody.replace(/\r\n?/gu, '\n');
   const codeValue = rawBody.length === 0 ? '' : rawBody.endsWith('\n') ? rawBody : `${rawBody}\n`;
   const lastNode = previous.nodes.at(-1);
   if (!lastNode || lastNode.type !== 'element' || lastNode.tagName !== 'pre') return null;
@@ -278,6 +298,9 @@ export function completeStreamingInlineMarkdown(blockText: string): string {
     }
   }
   if (/^\s*\|/u.test(rawLastLine)) return blockText;
+  if (PURE_BLOCK_MARKER_LINE.test(rawLastLine)) {
+    return lastLineBreak === -1 ? '' : blockText.slice(0, lastLineBreak);
+  }
 
   const prefixMatch = LINE_BLOCK_PREFIX.exec(rawLastLine);
   const prefixLen = prefixMatch?.[0].length ?? 0;

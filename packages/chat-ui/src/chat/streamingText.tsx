@@ -66,6 +66,30 @@ export function StreamingSpan({
   );
 }
 
+interface TextSegment {
+  readonly start: number;
+  readonly end: number;
+}
+
+interface FadingState {
+  readonly text: string;
+  readonly settled: number;
+  readonly segments: readonly TextSegment[];
+}
+
+const MAX_ACTIVE_SEGMENTS = 8;
+
+function alignBoundary(text: string, index: number): number {
+  if (index > 0 && index < text.length) {
+    const prev = text.charCodeAt(index - 1);
+    const curr = text.charCodeAt(index);
+    if (prev >= 0xd800 && prev <= 0xdbff && curr >= 0xdc00 && curr <= 0xdfff) {
+      return index - 1;
+    }
+  }
+  return index;
+}
+
 export const FadingText = memo(function FadingText({
   text,
   start,
@@ -81,37 +105,58 @@ export const FadingText = memo(function FadingText({
   }, [end, committedLength]);
   const selected =
     typeof window !== 'undefined' && window.getSelection()?.isCollapsed === false;
-  const [rendered, setRendered] = useState(() => ({
-    text,
-    prefix: running && !selected && start >= committedLength.current ? 0 : text.length,
-  }));
+  const [rendered, setRendered] = useState<FadingState>(() =>
+    running && !selected && start >= committedLength.current && text.length > 0
+      ? { text, settled: 0, segments: [{ start: 0, end: text.length }] }
+      : { text, settled: text.length, segments: [] },
+  );
   if (rendered.text !== text) {
-    setRendered({
-      text,
-      prefix: text.startsWith(rendered.text) && (running || selected)
-        ? rendered.prefix
-        : text.length,
-    });
-  } else if (!running && !selected && rendered.prefix !== text.length) {
-    setRendered({ text, prefix: text.length });
+    if (running && !selected && text.startsWith(rendered.text) && text.length > rendered.text.length) {
+      const segStart = alignBoundary(text, rendered.text.length);
+      let nextSettled = Math.min(rendered.settled, segStart);
+      const nextSegments = rendered.segments
+        .map((seg, index, all) =>
+          index === all.length - 1 && seg.end > segStart ? { start: seg.start, end: segStart } : seg,
+        )
+        .filter((seg) => seg.end > seg.start);
+      nextSegments.push({ start: segStart, end: text.length });
+      while (nextSegments.length > MAX_ACTIVE_SEGMENTS) {
+        const overflow = nextSegments.shift()!;
+        nextSettled = Math.max(nextSettled, overflow.end);
+      }
+      setRendered({ text, settled: nextSettled, segments: nextSegments });
+    } else {
+      setRendered({ text, settled: text.length, segments: [] });
+    }
+  } else if ((!running || selected) && (rendered.settled !== text.length || rendered.segments.length > 0)) {
+    setRendered({ text, settled: text.length, segments: [] });
   }
-  let prefix = running || selected ? rendered.prefix : text.length;
-  if (prefix >= text.length || rendered.text !== text) return <>{text}</>;
-  // Stream boundaries can split a UTF-16 surrogate pair.
-  if (prefix > 0 && (text.charCodeAt(prefix - 1) & 0xfc00) === 0xd800) prefix -= 1;
+  if (!running || selected || rendered.text !== text || rendered.settled >= text.length || rendered.segments.length === 0) {
+    return <>{text}</>;
+  }
   return (
     <>
-      {text.slice(0, prefix)}
-      <span
-        key={prefix}
-        className={selected ? undefined : 'dvx-stream-in'}
-        onAnimationEnd={() => {
-          if (window.getSelection()?.isCollapsed === false) return;
-          setRendered((current) => ({ text: current.text, prefix: current.text.length }));
-        }}
-      >
-        {text.slice(prefix)}
-      </span>
+      {rendered.settled > 0 ? text.slice(0, rendered.settled) : null}
+      {rendered.segments.map((segment) => (
+        <span
+          key={segment.start}
+          className="dvx-stream-in"
+          onAnimationEnd={() => {
+            if (window.getSelection()?.isCollapsed === false) return;
+            setRendered((current) => {
+              if (current.settled >= segment.end) return current;
+              const nextSettled = Math.max(current.settled, segment.end);
+              return {
+                text: current.text,
+                settled: nextSettled,
+                segments: current.segments.filter((item) => item.end > nextSettled),
+              };
+            });
+          }}
+        >
+          {text.slice(segment.start, segment.end)}
+        </span>
+      ))}
     </>
   );
 });
