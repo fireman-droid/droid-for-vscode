@@ -19,12 +19,13 @@ export function ReplyView({ children, replyText, running = false, completedAt, r
   const showActions = replyText !== undefined && !running && (!diagnosticOnly || replyText.length > 0);
   const hasTimestamp = completedAt !== undefined && completedAt > 0 && !Number.isNaN(new Date(completedAt).getTime());
   const showTime = showTimestamp && !running && !diagnosticOnly && replyText !== undefined && hasTimestamp;
-  const reveal = revealActions || copied || copyError ? 'always' : 'hover';
-  return <div className="v2-assistant-reply flex min-w-0 flex-col gap-1.5" aria-label={label ?? assistantName}>
+  const reveal = revealActions ? 'always' : 'hover';
+  const pinned = !revealActions && (copied || copyError);
+  return <div className="v2-assistant-reply relative flex min-w-0 flex-col gap-1.5" aria-label={label ?? assistantName}>
     {children}
     {showActions || showTime ? (
-      <div data-transcript-selection-exclude="" data-reveal={reveal} className="v2-reply-footer flex min-h-6 select-none items-center gap-1 text-[11px] text-muted-foreground">
-        {showActions ? <div className="v2-reply-actions flex items-center gap-0.5 [&_button]:size-6 [&_button]:p-0 [&_svg]:size-[13px]">
+      <div data-transcript-selection-exclude="" data-reveal={reveal} data-pinned={pinned || undefined} className="v2-reply-footer flex min-h-[22px] select-none items-center gap-1 text-[11px] text-muted-foreground">
+        {showActions ? <div className="v2-reply-actions flex items-center gap-0.5 [&_button]:size-[22px] [&_button]:p-0 [&_svg]:size-[13px]">
         <Button variant="ghost" size="icon-sm" aria-label={copied ? t("Copied reply") : t("Copy reply")} disabled={!replyText} onClick={() => {
           void copyText(replyText).then(() => {
             setCopied(true); setCopyError(false);

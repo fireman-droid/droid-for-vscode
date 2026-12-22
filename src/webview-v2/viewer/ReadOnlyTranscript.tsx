@@ -53,7 +53,7 @@ export const ReadOnlyTranscript = memo(function ReadOnlyTranscript({ items, runn
     const operationsLive = replyOperationsLive(status, replyPending, running && turnId === descriptor.turnId);
     return <AssistantReply descriptor={descriptor} status={status} waiting={null}
       replyText={replyPending ? undefined : replyTails.get(descriptor.id)} readOnly
-      operationSummary={replySummaries.get(descriptor.id)} operationsLive={operationsLive} onInteract={stopFollowing}
+      operationSummary={replySummaries.get(descriptor.id)} operationsLive={operationsLive} isLatest={descriptor.id === lastReplyId} onInteract={stopFollowing}
       completedAt={replyPending || status.type === 'running' ? undefined : replyTimestamps.get(descriptor.id)} regenerate={undefined} fork={undefined} />;
   }, [byId, plans, running, turnId, planChoices, pendingIds, lastReplyId, active, replyTails, replySummaries, replyTimestamps]);
   return <ReadOnlyTranscriptView messages={messages} truncated={truncated} renderMessage={renderMessage} paging={paging} />;

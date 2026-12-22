@@ -24,25 +24,53 @@
   [data-markdown-row]:has([data-markdown-pending]) { min-height: var(--markdown-row-height); }
   .markdown-prose {
     color: var(--ink);
-    font-size: 13px;
-    line-height: 1.62;
+    font-size: 14px;
+    line-height: 1.58;
+    letter-spacing: -0.004em;
+    font-variant-ligatures: common-ligatures contextual;
   }
   .markdown-prose :is(h1, h2, h3, h4, h5, h6) {
-    margin: 1.3em 0 0.48em;
+    margin: 1.25em 0 0.5em;
     color: var(--strong-ink);
     font-size: 1em;
     font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.012em;
+    line-height: 1.32;
+    letter-spacing: -0.016em;
   }
-  .markdown-prose h1 { font-size: 1.2em; }
-  .markdown-prose h2 { font-size: 1.1em; }
-  .markdown-prose h3 { font-size: 1.02em; }
-  .markdown-prose :is(p, ul, ol, blockquote) { margin: 0 0 11px; }
+  .markdown-prose h1 { font-size: 1.36em; }
+  .markdown-prose h2 { font-size: 1.18em; margin-top: 1.35em; }
+  .markdown-prose h3 { font-size: 1.07em; }
+  .markdown-prose :is(h1, h2, h3, h4) code { font-size: 0.86em; }
+  .markdown-prose :is(p, ul, ol, blockquote) { margin: 0 0 10px; }
   .markdown-prose :is(ul, ol) { padding-left: 22px; }
   .markdown-prose ul { list-style-type: disc; }
   .markdown-prose ol { list-style-type: decimal; }
-  .markdown-prose li + li { margin-top: 6px; }
+  .markdown-prose ol > li::marker { color: var(--muted-ink); font-variant-numeric: tabular-nums; }
+  .markdown-prose ul:not(.contains-task-list) {
+    list-style: none;
+    padding-left: 0;
+  }
+  .markdown-prose ul:not(.contains-task-list) > li {
+    position: relative;
+    padding-left: 17px;
+  }
+  .markdown-prose ul:not(.contains-task-list) > li::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 0.68em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--muted-ink) 78%, transparent);
+  }
+  .markdown-prose ul:not(.contains-task-list) ul:not(.contains-task-list) > li::before {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted-ink) 82%, transparent);
+  }
+  .markdown-prose li > :is(ul, ol) { margin: 5px 0 2px; }
+  .markdown-prose li li { color: var(--secondary-ink); }
+  .markdown-prose li + li { margin-top: 5px; }
   .markdown-prose strong { font-weight: 600; color: var(--strong-ink); }
   .markdown-prose hr {
     border: 0;

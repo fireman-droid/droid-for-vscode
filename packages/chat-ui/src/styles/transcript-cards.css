@@ -33,8 +33,115 @@
   .v2-thinking-row .v2-thinking-trigger > svg:first-child { opacity: 0; width: 10px; margin-right: -4px; transition: opacity var(--motion-fast) var(--motion-ease); }
   .v2-thinking-row:is(:hover, :focus-within) .v2-thinking-trigger > svg:first-child,
   .v2-thinking-row[data-state='open'] .v2-thinking-trigger > svg:first-child { opacity: .8; width: 12px; margin-right: 0; }
-  .v2-thinking-detail { border-left: 1px solid var(--chat-edge); padding-left: 10px; }
+  .v2-thinking-detail { padding-left: 18px; }
+  .v2-thinking-detail:has(.v2-thought-rail) { padding-left: 0; }
   .v2-thinking-detail strong { color: var(--secondary-ink); font-weight: 560; }
+  .v2-thought-rail {
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .v2-thought-step {
+    position: relative;
+    min-width: 0;
+    padding-left: 20px;
+  }
+  .v2-thought-step::before {
+    content: '';
+    position: absolute;
+    left: 6.5px;
+    top: 10px;
+    bottom: -15px;
+    width: 1px;
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .v2-thought-step:last-child::before { display: none; }
+  .v2-thought-step::after {
+    content: '';
+    position: absolute;
+    left: 4.5px;
+    top: 7.5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--muted-ink) 55%, transparent);
+    box-shadow: 0 0 0 2px var(--surface);
+    transition: left 180ms var(--motion-ease), top 180ms var(--motion-ease), width 180ms var(--motion-ease), height 180ms var(--motion-ease), background-color 180ms var(--motion-ease);
+  }
+  .v2-thought-step[data-open='true']::after {
+    left: 3.5px;
+    top: 6.5px;
+    width: 7px;
+    height: 7px;
+    background: var(--secondary-ink);
+  }
+  .v2-thought-step-head {
+    min-height: 20px;
+    font-size: 12.5px;
+    line-height: 20px;
+    color: var(--muted-ink);
+  }
+  .v2-thought-step[data-title='true'] > .v2-thought-step-head { font-weight: 500; }
+  .v2-thought-step[data-open='true'] > .v2-thought-step-head {
+    color: var(--secondary-ink);
+    font-weight: 560;
+  }
+  .v2-thought-step-trigger {
+    border-radius: 4px;
+    transition: color var(--motion-fast) var(--motion-ease);
+  }
+  .v2-thought-step-trigger:is(:hover, :focus-visible) { color: var(--ink); }
+  .v2-thought-step-trigger:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+  .v2-thought-step-chev {
+    opacity: 0;
+    color: var(--muted-ink);
+    transition: opacity var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
+  }
+  .v2-thought-step-trigger:is(:hover, :focus-visible) .v2-thought-step-chev,
+  .v2-thought-step[data-open='true'] > .v2-thought-step-trigger .v2-thought-step-chev { opacity: .65; }
+  .v2-thought-step-rep {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-ink);
+  }
+  .v2-thought-step-ring {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--muted-ink) 28%, transparent);
+    border-top-color: var(--secondary-ink);
+    animation: v2-thought-spin 800ms linear infinite;
+  }
+  @keyframes v2-thought-spin {
+    to { transform: rotate(360deg); }
+  }
+  .v2-thought-step-body {
+    margin-top: 2px;
+    padding-bottom: 3px;
+    font-size: 12.5px;
+    line-height: 1.56;
+    color: var(--muted-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .v2-thought-step-body p { margin: 0 0 6px; }
+  .v2-thought-step-body p:last-child { margin-bottom: 0; }
+  .v2-thought-code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 0.5px 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    color: var(--secondary-ink);
+  }
   .v2-reply-footer { margin-top: 2px; }
   .v2-reply-actions { margin-left: -4px; }
   .v2-reply-actions button {
@@ -42,18 +149,30 @@
   }
   .v2-reply-actions button:active:not(:disabled) { transform: scale(.95); }
   .v2-reply-sep { opacity: .55; padding-inline: 2px; }
-  .v2-reply-footer .dvx-message-time { font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .v2-reply-footer .dvx-message-time { font-size: 11px; font-variant-numeric: tabular-nums; }
   @media (hover: hover) {
     .v2-reply-footer[data-reveal='hover'] {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 1;
+      margin-top: 0;
+      padding-top: 3px;
       opacity: 0;
-      transition: opacity 120ms var(--motion-ease) 360ms;
+      transition: opacity 120ms var(--motion-ease) 420ms;
     }
     .v2-reply-footer[data-reveal='hover'] > * { pointer-events: none; }
-    .v2-assistant-reply:is(:hover, :focus-within) > .v2-reply-footer[data-reveal='hover'] {
+    .v2-assistant-reply:hover > .v2-reply-footer[data-reveal='hover'] {
       opacity: 1;
-      transition: opacity 160ms var(--motion-ease) 0ms;
+      transition: opacity 160ms var(--motion-ease) 140ms;
     }
-    .v2-assistant-reply:is(:hover, :focus-within) > .v2-reply-footer[data-reveal='hover'] > * {
+    .v2-assistant-reply:focus-within > .v2-reply-footer[data-reveal='hover'],
+    .v2-reply-footer[data-reveal='hover'][data-pinned='true'] {
+      opacity: 1;
+      transition: opacity 140ms var(--motion-ease) 0ms;
+    }
+    .v2-assistant-reply:is(:hover, :focus-within) > .v2-reply-footer[data-reveal='hover'] > *,
+    .v2-reply-footer[data-reveal='hover'][data-pinned='true'] > * {
       pointer-events: auto;
     }
     .v2-reply-footer[data-reveal='always'] {
@@ -564,8 +683,10 @@
   @media (prefers-reduced-motion: reduce) {
     .v2-chat-disclosure, .v2-chat-choice, .v2-session-row,
     .v2-reply-footer, .v2-reply-actions button,
+    .v2-thought-step::after, .v2-thought-step-trigger, .v2-thought-step-chev,
     .dvx-agent-task-icon, .dvx-agent-task-title, .dvx-agent-task-trailing, .dvx-agent-task-chevron,
     .v2-activity-target-link { transition: none; }
+    .v2-thought-step-ring { animation: none; }
     .v2-reply-actions button:active:not(:disabled) { transform: none; }
     .dvx-subagent-sheet { animation: none; }
     .dvx-agent-check path { animation: none; }

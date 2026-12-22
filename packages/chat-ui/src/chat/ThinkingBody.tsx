@@ -1,7 +1,11 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useSmoothFollowScroll } from '../navigation/useSmoothFollowScroll';
+import { Button } from '../ui/button';
+import { cn } from '../ui/cn';
 import { ScrollArea } from '../ui/scroll-area';
+import { parseThinkingSteps, type ThinkingStep } from './thinkingSteps';
 
 const CHUNK_SIZE = 4_096;
 const STREAM_INTERVAL_MS = 100;
@@ -40,6 +44,19 @@ function appendChunks(previous: ChunkedText, text: string): ChunkedText {
   return { text, chunks };
 }
 
+function renderThoughtInline(text: string): ReactNode {
+  const parts: ReactNode[] = [];
+  let offset = 0;
+  for (const match of text.matchAll(/`([^`\n]+)`|\*\*([^*\n]{1,180})\*\*/gu)) {
+    if (match.index > offset) parts.push(text.slice(offset, match.index));
+    if (match[1] !== undefined) parts.push(<code key={match.index} className="v2-thought-code">{match[1]}</code>);
+    else if (match[2] !== undefined) parts.push(<strong key={match.index} className="font-medium">{match[2]}</strong>);
+    offset = match.index + match[0].length;
+  }
+  if (offset < text.length) parts.push(text.slice(offset));
+  return parts;
+}
+
 const TextChunkView = memo(function TextChunkView({ chunk }: { readonly chunk: TextChunk }) {
   const matches = [...chunk.text.matchAll(/\*\*([^*\n]{1,180})\*\*/gu)];
   const onlyHeadings = matches.length > 0 && chunk.text.replace(/\*\*[^*\n]{1,180}\*\*/gu, '').trim() === '';
@@ -57,6 +74,52 @@ const TextChunkView = memo(function TextChunkView({ chunk }: { readonly chunk: T
   return <span>{content}</span>;
 });
 
+function ThoughtRail({ steps, running }: { readonly steps: readonly ThinkingStep[]; readonly running: boolean }) {
+  const [overrides, setOverrides] = useState<ReadonlyMap<number, boolean>>(() => new Map());
+  const defaultOpenIndex = useMemo(() => {
+    for (let i = steps.length - 1; i >= 0; i--) {
+      if (steps[i]!.body.length > 0) return i;
+    }
+    return -1;
+  }, [steps]);
+
+  return <ol className="v2-thought-rail">
+    {steps.map((step, index) => {
+      const foldable = step.body.length > 0;
+      const open = foldable ? (overrides.get(index) ?? (running || index === defaultOpenIndex)) : false;
+      const isLast = index === steps.length - 1;
+      const active = open || (running && isLast);
+      const repeatBadge = step.repeats > 1 ? (
+        <span className="v2-thought-step-rep">
+          {running && isLast ? <span aria-hidden="true" className="v2-thought-step-ring" /> : null}
+          <span className="v2-thought-step-count">×{step.repeats}</span>
+        </span>
+      ) : null;
+      return <li key={index} className="v2-thought-step" data-open={active ? 'true' : undefined} data-title={step.isTitle ? 'true' : undefined}>
+        {foldable ? (
+          <Button variant="plain" size="none" aria-expanded={open}
+            onClick={() => setOverrides((prev) => new Map(prev).set(index, !open))}
+            className="v2-thought-step-head v2-thought-step-trigger flex w-full min-w-0 items-baseline gap-1.5 text-left">
+            <span className={cn('v2-thought-step-label min-w-0', open ? 'break-words' : 'truncate')}>{step.heading}</span>
+            {repeatBadge}
+            <ChevronRight aria-hidden="true" className={cn('v2-thought-step-chev ml-auto size-3 shrink-0 self-center transition-transform motion-reduce:transition-none', open && 'rotate-90')} />
+          </Button>
+        ) : (
+          <div className="v2-thought-step-head flex min-w-0 items-baseline gap-1.5">
+            <span className="v2-thought-step-label min-w-0 break-words">{step.isTitle ? step.heading : renderThoughtInline(step.heading)}</span>
+            {repeatBadge}
+          </div>
+        )}
+        {open ? (
+          <div className="v2-thought-step-body">
+            {step.body.map((paragraph, pIndex) => <p key={pIndex}>{renderThoughtInline(paragraph)}</p>)}
+          </div>
+        ) : null}
+      </li>;
+    })}
+  </ol>;
+}
+
 export const ThinkingBody = memo(function ThinkingBody({ text, running, truncated }: {
   readonly text: string;
   readonly running: boolean;
@@ -73,11 +136,13 @@ export const ThinkingBody = memo(function ThinkingBody({ text, running, truncate
   }, [running]);
   // Finishing or replacing a stream must show its complete current value now.
   const displayed = running && text.startsWith(sample) ? sample : text;
+  const steps = useMemo(() => parseThinkingSteps(displayed, running), [displayed, running]);
   const previous = useRef<ChunkedText>({ text: '', chunks: [] });
   const chunks = useMemo(() => {
+    if (steps !== null) return [];
     previous.current = appendChunks(previous.current, displayed);
     return previous.current.chunks;
-  }, [displayed]);
+  }, [displayed, steps]);
   // Settled history is read from the start. Only a live stream needs observers
   // and frame-by-frame tail following while the surrounding group opens.
   const { viewportRef, contentRef, followNewest } = useSmoothFollowScroll<HTMLDivElement>(running);
@@ -85,9 +150,10 @@ export const ThinkingBody = memo(function ThinkingBody({ text, running, truncate
 
   return <ScrollArea className="v2-thinking-detail select-none text-muted-foreground [&_*]:select-none"
     viewportRef={viewportRef} viewportClassName="max-h-64" aria-label={t('Thinking')}>
-    <div ref={contentRef} className="whitespace-pre-wrap break-words text-[13px] leading-[1.5]">
-      {/\S/u.test(displayed) ? chunks.map((chunk, index) => <TextChunkView key={index} chunk={chunk} />)
-        : <p role="status">{running ? t('Waiting for thinking text…') : t('No thinking text returned.')}</p>}
+    <div ref={contentRef} className={steps ? 'min-w-0' : 'whitespace-pre-wrap break-words text-[13px] leading-[1.55]'}>
+      {steps ? <ThoughtRail steps={steps} running={running} />
+        : /\S/u.test(displayed) ? chunks.map((chunk, index) => <TextChunkView key={index} chunk={chunk} />)
+          : <p role="status">{running ? t('Waiting for thinking text…') : t('No thinking text returned.')}</p>}
       {truncated ? <p role="note" className="mt-2 text-[11px]">{t('Thinking reached the local safety limit; later reasoning is not retained.')}</p> : null}
     </div>
   </ScrollArea>;
