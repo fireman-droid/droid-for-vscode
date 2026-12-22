@@ -184,4 +184,38 @@ describe('Activity state and grouping', () => {
       latestTargetTitle: 'src/webview-v2/chat/ChatApp.tsx',
     });
   });
+
+  it('surfaces explicit reasoning step headings while keeping unheaded prose inside Thinking', () => {
+    const headingView = present(
+      [{ type: 'reasoning', text: '**Planning**\nChecking edge cases\n\n**Inspecting table streaming**', status: { type: 'running' } }],
+      { messageRunning: true },
+    );
+    expect(headingView).toMatchObject({
+      action: 'Thinking',
+      target: 'Inspecting table streaming',
+      targetTitle: 'Inspecting table streaming',
+      latestTarget: 'Inspecting table streaming',
+      targetTone: 'thought',
+    });
+
+    const stillHeadingView = present(
+      [{ type: 'reasoning', text: '**Still checking `markdownStream.ts`', status: { type: 'running' } }],
+      { messageRunning: true },
+    );
+    expect(stillHeadingView).toMatchObject({
+      action: 'Thinking',
+      target: 'Checking markdownStream.ts',
+      targetTone: 'thought',
+    });
+
+    const proseView = present(
+      [{ type: 'reasoning', text: 'Plain unheaded reasoning body.', status: { type: 'running' } }],
+      { messageRunning: true },
+    );
+    expect(proseView).toMatchObject({
+      action: 'Thinking',
+      target: null,
+      latestTarget: null,
+    });
+  });
 });

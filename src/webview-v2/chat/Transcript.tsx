@@ -186,7 +186,7 @@ export function Transcript({
       const operationsLive = replyOperationsLive(status, replyPending,
         state.turn?.turnId === message.turnId && state.turn.status === 'stopping');
       return <AssistantReply descriptor={message} status={status} waiting={activeWaiting} replyText={replyPending ? undefined : replyTails.get(message.id)}
-        operationSummary={summary} operationsLive={operationsLive} onInteract={stopFollowing}
+        operationSummary={summary} operationsLive={operationsLive} isLatest={message.id === lastReplyId} onInteract={stopFollowing}
         completedAt={replyPending || status.type === 'running' ? undefined : replyTimestamps.get(message.id)}
         regenerate={message.id === lastReplyId && canResend && actions.regenerateAnchor !== null ? actions.handleRegenerate : undefined}
         fork={message.id === lastReplyId && canResend ? onFork : undefined} />;

@@ -46,7 +46,7 @@ function InlineCode({ children }: ComponentProps<'code'>) {
   const text = nodeText(children);
   const path = actions?.openPath && !thinking ? detectPathLink(text) : null;
   const compact = !path && text.length <= 24 && !/\s/u.test(text);
-  return <code className="v2-inline-code rounded bg-muted px-1 py-0.5 text-[0.92em]" data-nowrap={compact || undefined}>
+  return <code className="v2-inline-code rounded bg-muted/85 px-1.5 py-[1px] text-[0.91em]" data-nowrap={compact || undefined}>
     {path && actions ? <Button asChild textSelectable variant="plain" size="none" className="hover:underline">
       <a href={`#file:${encodeURIComponent(path.path)}`} draggable={false} className="select-text" title={t("Open {p0}", { p0: path.path })}
         onClick={(event) => { event.preventDefault(); if (!isTextSelectionClick(event)) actions.openPath?.(path); }}>
@@ -84,7 +84,7 @@ function ReferencedImage({ path, alt }: { readonly path: string; readonly alt: s
 
 const components: Components = {
   a: SafeLink, pre: MarkdownPre, code: InlineCode, img: MarkdownImage, span: StreamingSpan,
-  table: ({ children }) => <div className="v2-markdown-table my-3 max-w-full overflow-x-auto"><table className="w-auto border-collapse text-xs">{children}</table></div>,
+  table: ({ children }) => <div className="v2-markdown-table my-3 max-w-full overflow-x-auto"><table className="w-full border-collapse text-xs">{children}</table></div>,
 };
 
 const ParsedNode = memo(function ParsedNode({ node }: { readonly node: RootContent }) {
@@ -110,7 +110,7 @@ export const Markdown = memo(function Markdown({ text, streaming = false, thinki
     : 'markdown-prose';
   return <MarkdownState.Provider value={markdownState}>
     <StreamingTextBoundary initialLength={initialLength} running={renderingStream}>
-    <div aria-busy={pending || undefined} data-markdown-pending={pending || undefined} className={`markdown-content min-w-0 break-words ${typography} [&_th]:border [&_th]:border-border [&_th]:bg-muted [&_th]:px-2 [&_th]:py-1 [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1`}>
+    <div aria-busy={pending || undefined} data-markdown-pending={pending || undefined} className={`markdown-content min-w-0 break-words ${typography}`}>
       {mounted.nodes.map((node, index) => <ParsedNode key={index} node={node} />)}
       {pending && !streaming ? <div role="status" className="py-2 text-xs text-muted-foreground">{t("Preparing reply…")}</div> : null}
     </div>

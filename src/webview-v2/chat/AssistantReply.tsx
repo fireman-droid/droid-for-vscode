@@ -11,7 +11,7 @@ import { TranscriptRow } from './TranscriptRow';
 import { AiOperationSummary } from './AiOperationSummary';
 import type { OperationSummary } from './operationSummary';
 
-export const AssistantReply = memo(function AssistantReply({ descriptor, status, waiting, replyText, completedAt, regenerate, fork, renderItem, readOnly = false, operationSummary, operationsLive = status.type === 'running', onInteract }: {
+export const AssistantReply = memo(function AssistantReply({ descriptor, status, waiting, replyText, completedAt, regenerate, fork, renderItem, readOnly = false, operationSummary, operationsLive = status.type === 'running', isLatest = true, onInteract }: {
   readonly descriptor: AssistantGroupDescriptor;
   readonly status: TranscriptStatus;
   readonly waiting: ProcessWaiting | null;
@@ -23,6 +23,7 @@ export const AssistantReply = memo(function AssistantReply({ descriptor, status,
   readonly readOnly?: boolean;
   readonly operationSummary?: OperationSummary;
   readonly operationsLive?: boolean;
+  readonly isLatest?: boolean;
   readonly onInteract?: () => void;
 }) {
   const { t } = useI18n();
@@ -37,7 +38,7 @@ export const AssistantReply = memo(function AssistantReply({ descriptor, status,
   const render = renderItem ?? renderDefault;
   const diagnosticOnly = descriptor.items.every((item) => item.kind === 'diagnostic');
   return <ReplyView label={diagnosticOnly ? t("System notice") : readOnly ? t("Subagent") : 'Droid'} diagnosticOnly={diagnosticOnly}
-    readOnly={readOnly} replyText={replyText} running={status.type === 'running'} completedAt={completedAt} regenerate={regenerate} fork={fork}>
+    readOnly={readOnly} replyText={replyText} running={status.type === 'running'} completedAt={completedAt} regenerate={regenerate} fork={fork} revealActions={isLatest}>
     {clusters.map((cluster, index) => cluster.grouped ? (
       <ActivityGroup
         key={cluster.id} messageId={descriptor.id} cluster={cluster} turnId={descriptor.turnId}

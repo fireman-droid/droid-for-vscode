@@ -42,15 +42,60 @@ export function currentProcessWaiting(
     : { turnId: turn.turnId, permissions, questions };
 }
 
+const HEADING_RECENCY_WINDOW = 360;
+
+function cleanReasoningHeading(raw: string): string {
+  const collapsed = raw
+    .replaceAll('*', '')
+    .replaceAll('`', '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (!collapsed) return '';
+  if (/^Still\s+\S/u.test(collapsed)) {
+    const rest = collapsed.slice(6).trimStart();
+    return rest ? rest[0]!.toUpperCase() + rest.slice(1) : collapsed;
+  }
+  return collapsed;
+}
+
+/**
+ * Surfaces only explicit model step headings (`**Heading**`) in the collapsed
+ * running shimmer; plain reasoning body text stays inside the Thinking disclosure.
+ */
+export function extractReasoningHeading(text: string): { readonly label: string; readonly title: string } | null {
+  if (!text || !text.includes('**')) return null;
+  const unclosedHeading = /\*\*([^*\n]{4,140})$/u.exec(text);
+  if (unclosedHeading) {
+    const cleaned = cleanReasoningHeading(unclosedHeading[1]!);
+    if (cleaned) return { label: cleaned, title: cleaned };
+  }
+  let lastHeading: { readonly text: string; readonly end: number } | null = null;
+  for (const match of text.matchAll(/\*\*([^*\n]{2,140})\*\*/gu)) {
+    const cleaned = cleanReasoningHeading(match[1]!);
+    if (cleaned) lastHeading = { text: cleaned, end: (match.index ?? 0) + match[0].length };
+  }
+  if (lastHeading && text.length - lastHeading.end <= HEADING_RECENCY_WINDOW) {
+    return { label: lastHeading.text, title: lastHeading.text };
+  }
+  return null;
+}
+
 function formatShimmerTarget(
   active: GroupCandidatePart | undefined,
   activeTool: ReturnType<typeof readToolActivity> | null,
-): { readonly label: string | null; readonly title: string | null } {
-  const raw = activeTool?.filePath ?? activeTool?.target ?? null;
-  if (!raw) return { label: null, title: null };
-  const compacted = compactExploreTarget(raw, classifyExploreTool(active?.toolName ?? ''));
-  const label = [compacted.label, compacted.detail].filter(Boolean).join(' · ');
-  return { label, title: raw };
+): { readonly label: string | null; readonly title: string | null; readonly tone?: 'thought' } {
+  if (activeTool) {
+    const raw = activeTool.filePath ?? activeTool.target ?? null;
+    if (!raw) return { label: null, title: null };
+    const compacted = compactExploreTarget(raw, classifyExploreTool(active?.toolName ?? ''));
+    const label = [compacted.label, compacted.detail].filter(Boolean).join(' · ');
+    return { label, title: raw };
+  }
+  if (active?.type === 'reasoning' && typeof active.text === 'string') {
+    const heading = extractReasoningHeading(active.text);
+    if (heading) return { label: heading.label, title: heading.title, tone: 'thought' };
+  }
+  return { label: null, title: null };
 }
 
 export function presentActivity({
@@ -146,6 +191,10 @@ export function presentActivity({
       running && wait === null && active !== undefined
         ? shimmerTarget.title
         : null,
+    targetTone:
+      running && wait === null && active !== undefined
+        ? shimmerTarget.tone
+        : undefined,
     facts,
     detailFacts,
     failed,

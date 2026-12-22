@@ -25,23 +25,30 @@
   .markdown-prose {
     color: var(--ink);
     font-size: 13px;
-    line-height: 1.625;
+    line-height: 1.62;
   }
   .markdown-prose :is(h1, h2, h3, h4, h5, h6) {
-    margin: 1.45em 0 0.58em;
+    margin: 1.3em 0 0.48em;
     color: var(--strong-ink);
     font-size: 1em;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.35;
+    letter-spacing: -0.012em;
   }
-  .markdown-prose h1 { font-size: 1.18em; }
-  .markdown-prose h2 { font-size: 1.08em; }
-  .markdown-prose :is(p, ul, ol, blockquote) { margin: 0 0 12px; }
-  .markdown-prose :is(ul, ol) { padding-left: 24px; }
+  .markdown-prose h1 { font-size: 1.2em; }
+  .markdown-prose h2 { font-size: 1.1em; }
+  .markdown-prose h3 { font-size: 1.02em; }
+  .markdown-prose :is(p, ul, ol, blockquote) { margin: 0 0 11px; }
+  .markdown-prose :is(ul, ol) { padding-left: 22px; }
   .markdown-prose ul { list-style-type: disc; }
   .markdown-prose ol { list-style-type: decimal; }
-  .markdown-prose li + li { margin-top: 8px; }
-  .markdown-prose strong { font-weight: 700; }
+  .markdown-prose li + li { margin-top: 6px; }
+  .markdown-prose strong { font-weight: 600; color: var(--strong-ink); }
+  .markdown-prose hr {
+    border: 0;
+    border-top: 1px solid var(--chat-edge, var(--panel-edge));
+    margin: 16px 0;
+  }
   .markdown-content blockquote {
     margin: 12px 0;
     padding: 0 0 0 10px;

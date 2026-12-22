@@ -191,4 +191,22 @@ describe('V2 Markdown actions', () => {
     expect(streamKeys[1]).toBe(streamKeys[0]);
     selection.removeAllRanges();
   });
+
+  it('holds back unfinished table separators and trailing rows while streaming, then renders them once complete', () => {
+    const partialSeparator = '| Name | Role |\n| --- | --';
+    const partialRow = '| Name | Role |\n| --- | --- |\n| Alice | Eng';
+    const fullTable = `${partialRow} |\n`;
+    const { container, rerender } = render(<Markdown text={partialSeparator} streaming />);
+    expect(container.textContent).not.toContain('| ---');
+
+    rerender(<Markdown text={partialRow} streaming />);
+    expect(within(screen.getByRole('table')).queryAllByRole('cell')).toHaveLength(0);
+
+    rerender(<Markdown text={fullTable} streaming />);
+    expect(within(screen.getByRole('table')).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['Alice', 'Eng']);
+
+    rerender(<Markdown text="Preview ![Architecture](https://example.com/arch" streaming />);
+    expect(container.textContent).toBe('Preview');
+    expect(screen.queryByRole('link', { name: 'Architecture' })).toBeNull();
+  });
 });

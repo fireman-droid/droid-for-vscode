@@ -34,6 +34,36 @@
   .v2-thinking-row:is(:hover, :focus-within) .v2-thinking-trigger > svg:first-child,
   .v2-thinking-row[data-state='open'] .v2-thinking-trigger > svg:first-child { opacity: .8; width: 12px; margin-right: 0; }
   .v2-thinking-detail { border-left: 1px solid var(--chat-edge); padding-left: 10px; }
+  .v2-thinking-detail strong { color: var(--secondary-ink); font-weight: 560; }
+  .v2-reply-footer { margin-top: 2px; }
+  .v2-reply-actions { margin-left: -4px; }
+  .v2-reply-actions button {
+    transition: background-color 140ms var(--motion-ease), color 140ms var(--motion-ease), transform 180ms var(--motion-ease);
+  }
+  .v2-reply-actions button:active:not(:disabled) { transform: scale(.95); }
+  .v2-reply-sep { opacity: .55; padding-inline: 2px; }
+  .v2-reply-footer .dvx-message-time { font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  @media (hover: hover) {
+    .v2-reply-footer[data-reveal='hover'] {
+      opacity: 0;
+      transition: opacity 120ms var(--motion-ease) 360ms;
+    }
+    .v2-reply-footer[data-reveal='hover'] > * { pointer-events: none; }
+    .v2-assistant-reply:is(:hover, :focus-within) > .v2-reply-footer[data-reveal='hover'] {
+      opacity: 1;
+      transition: opacity 160ms var(--motion-ease) 0ms;
+    }
+    .v2-assistant-reply:is(:hover, :focus-within) > .v2-reply-footer[data-reveal='hover'] > * {
+      pointer-events: auto;
+    }
+    .v2-reply-footer[data-reveal='always'] {
+      opacity: .78;
+      transition: opacity 160ms var(--motion-ease);
+    }
+    .v2-assistant-reply:is(:hover, :focus-within) > .v2-reply-footer[data-reveal='always'] {
+      opacity: 1;
+    }
+  }
   .v2-activity-detail { padding-inline-start: 0; }
   .v2-activity-items { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding-top: 2px; padding-left: 6px; }
   .v2-activity-items > * { min-width: 0; }
@@ -77,6 +107,7 @@
   }
   .v2-shimmer-text { font-weight: 500; }
   .v2-shimmer-sub { min-width: 0; max-width: 100%; font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+  .v2-shimmer-sub[data-tone='thought'] { font-style: italic; opacity: .92; }
   @keyframes v2-running-push-up {
     from { opacity: 0; transform: translateY(65%); }
     to { opacity: 1; transform: translateY(0); }
@@ -532,8 +563,10 @@
   .v2-user-edit-send:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     .v2-chat-disclosure, .v2-chat-choice, .v2-session-row,
+    .v2-reply-footer, .v2-reply-actions button,
     .dvx-agent-task-icon, .dvx-agent-task-title, .dvx-agent-task-trailing, .dvx-agent-task-chevron,
     .v2-activity-target-link { transition: none; }
+    .v2-reply-actions button:active:not(:disabled) { transform: none; }
     .dvx-subagent-sheet { animation: none; }
     .dvx-agent-check path { animation: none; }
     .v2-command-card, .v2-command-chevron, .v2-command-body, .v2-user-message, .v2-attachment-remove,

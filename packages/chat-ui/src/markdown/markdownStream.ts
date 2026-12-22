@@ -32,6 +32,8 @@ const INDENTED_CODE = /^(?: {4,}|\t)/u;
 const LINE_BLOCK_PREFIX = /^(?: {0,3}>[ \t]?)*(?: {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]+| {0,3}#{1,6}[ \t]+)?/u;
 const LATEX_BEGIN = /\\begin\{(?:array|aligned|gathered|matrix|pmatrix|bmatrix|cases)\}/gu;
 const LATEX_END = /\\end\{(?:array|aligned|gathered|matrix|pmatrix|bmatrix|cases)\}/gu;
+const TABLE_DELIMITER_LINE = /^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/u;
+const PARTIAL_TABLE_DELIMITER_LINE = /^\s*\|[\s:|-]*$/u;
 
 export function hasReferenceDefinitions(text: string): boolean {
   return text.includes(']:') && REFERENCE_DEFINITION.test(text);
@@ -248,15 +250,33 @@ function isBalancedLatexFragment(fragment: string): boolean {
 }
 
 /**
- * Completes unclosed inline Markdown tokens on the trailing line of a live block
- * while streaming so raw syntax markers (**bold, *italic, ~~strike, `code, [text](url, $math)
- * do not flash before their closing delimiter arrives.
+ * Stabilizes the trailing live block while streaming:
+ * - holds back unfinished GFM table separators/body rows and dangling display-math openers
+ * - holds back unclosed Markdown image destinations (`![alt](url`) so partial URLs never trigger loads
+ * - completes unclosed inline tokens (**bold, *italic, ~~strike, `code, [text](url, $math)
  */
 export function completeStreamingInlineMarkdown(blockText: string): string {
   if (!blockText || ANY_FENCE_LINE.test(blockText)) return blockText;
   const lastLineBreak = blockText.lastIndexOf('\n');
   const rawLastLine = blockText.slice(lastLineBreak + 1);
   if (!rawLastLine || rawLastLine.endsWith('\r') || INDENTED_CODE.test(rawLastLine)) return blockText;
+
+  if (lastLineBreak !== -1) {
+    const trimmedTail = rawLastLine.trim();
+    if (trimmedTail === '$$' || trimmedTail === '\\[') {
+      return blockText.slice(0, lastLineBreak);
+    }
+    if (/^\s*\|/u.test(blockText) && /^\s*\|/u.test(rawLastLine)) {
+      const lines = blockText.split('\n');
+      if (lines.length === 2 && PARTIAL_TABLE_DELIMITER_LINE.test(rawLastLine) && !TABLE_DELIMITER_LINE.test(rawLastLine)) {
+        return lines[0]!;
+      }
+      if (lines.length >= 3 && TABLE_DELIMITER_LINE.test(lines[1]!) && !/\|\s*$/u.test(rawLastLine)) {
+        return lines.slice(0, -1).join('\n');
+      }
+      return blockText;
+    }
+  }
   if (/^\s*\|/u.test(rawLastLine)) return blockText;
 
   const prefixMatch = LINE_BLOCK_PREFIX.exec(rawLastLine);
@@ -267,7 +287,11 @@ export function completeStreamingInlineMarkdown(blockText: string): string {
   let i = 0;
   const len = inlineLine.length;
   let openLinkParen = false;
+  let openLinkIsImage = false;
+  let openLinkStart = -1;
   let inBracketLabel = 0;
+  let bracketStart = -1;
+  let bracketIsImage = false;
   const emphasisStack: ('**' | '~~' | '*')[] = [];
   let openMath: { delimiter: '$' | '$$'; contentStart: number } | null = null;
 
@@ -324,6 +348,11 @@ export function completeStreamingInlineMarkdown(blockText: string): string {
     }
 
     if (ch === '[') {
+      if (inBracketLabel === 0) {
+        const isImg = i > 0 && inlineLine[i - 1] === '!' && !(i > 1 && inlineLine[i - 2] === '\\');
+        bracketIsImage = isImg;
+        bracketStart = isImg ? i - 1 : i;
+      }
       inBracketLabel++;
       i++;
       continue;
@@ -332,6 +361,8 @@ export function completeStreamingInlineMarkdown(blockText: string): string {
       inBracketLabel--;
       if (inBracketLabel === 0 && inlineLine[i + 1] === '(') {
         openLinkParen = true;
+        openLinkIsImage = bracketIsImage;
+        openLinkStart = bracketStart;
         i += 2;
         continue;
       }
@@ -339,7 +370,11 @@ export function completeStreamingInlineMarkdown(blockText: string): string {
       continue;
     }
     if (openLinkParen) {
-      if (ch === ')' || ch === ' ' || ch === '\t') openLinkParen = false;
+      if (ch === ')' || (!openLinkIsImage && (ch === ' ' || ch === '\t'))) {
+        openLinkParen = false;
+        openLinkIsImage = false;
+        openLinkStart = -1;
+      }
       i++;
       continue;
     }
@@ -388,6 +423,11 @@ export function completeStreamingInlineMarkdown(blockText: string): string {
       return `${blockText}${openMath.delimiter}`;
     }
     return blockText;
+  }
+
+  if (openLinkParen && openLinkIsImage && openLinkStart >= 0) {
+    const cut = lastLineBreak + 1 + prefixLen + openLinkStart;
+    return blockText.slice(0, cut).trimEnd();
   }
 
   let suffix = '';
