@@ -1,6 +1,5 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
-import { PinwheelIcon } from '@droidvisx/chat-ui/ui/pinwheel-icon';
-import { ArrowUpRight, BookOpen, Bug, FlaskConical, Folder, GitCompare, LoaderCircle } from 'lucide-react';
+import { BookOpen, Bug, FlaskConical, Folder, GitCompare, LoaderCircle } from 'lucide-react';
 import type { AssistantWebviewState } from '../state/types';
 import { Button } from '../ui/button';
 import type { ChatPort } from '../host/chatIntent';
@@ -10,29 +9,21 @@ import { ConnectionIssue } from './ConnectionIssue';
 const starters = [
   {
     label: 'Understand this project',
-    description: 'Map entry points & modules',
-    tone: 'architecture',
     icon: BookOpen,
     prompt: 'Explain this codebase: identify the main entry points and how the key modules fit together. Do not change files.',
   },
   {
     label: 'Review current changes',
-    description: 'Spot bugs & regressions in diff',
-    tone: 'review',
     icon: GitCompare,
     prompt: 'Review the current workspace changes for bugs and regressions. Explain your findings without changing files.',
   },
   {
     label: 'Find and fix a bug',
-    description: 'Trace root cause & patch safely',
-    tone: 'debug',
     icon: Bug,
     prompt: 'Help me diagnose and fix a bug in this codebase. Inspect the relevant files and explain the root cause before making edits.',
   },
   {
     label: 'Write targeted tests',
-    description: 'Cover key behavior & edge cases',
-    tone: 'test',
     icon: FlaskConical,
     prompt: 'Inspect the recent changes or target module and write focused tests covering the core behavior and edge cases.',
   },
@@ -64,41 +55,23 @@ export function ChatStartup({ state, blocked, port, onDraftSuggestion }: {
   const ready = settings.status === 'ready';
   const workspaceName = state.workspaceRoot?.replace(/[\\/]+$/, '').split(/[\\/]/).at(-1);
   return <section className="v2-chat-startup" aria-label={t("Start a conversation")}>
-    <div className="v2-startup-emblem" aria-hidden="true">
-      <PinwheelIcon className="v2-startup-emblem-icon" />
-    </div>
     <p className="v2-startup-workspace" title={state.workspaceRoot ?? undefined}>
       <Folder aria-hidden="true" />
-      <span className="v2-startup-workspace-name">{workspaceName || t("Your workspace")}</span>
-      {ready && modelName ? <>
-        <span className="v2-startup-pill-dot" aria-hidden="true" />
-        <span className="v2-startup-model">{modelName}</span>
-      </> : null}
+      <span>{workspaceName || t("Your workspace")}</span>
     </p>
     <h2>{ready ? t("What can I help with?") : t("Getting your session ready")}</h2>
     <p data-ui-notice="" className="v2-startup-description">{state.historyStatus === 'unavailable'
       ? t("Earlier messages are unavailable here. You can continue this session.")
       : t("Ask about your code, or describe a change.")}</p>
     {!ready ? <p data-ui-notice="" role="status" className="v2-startup-description mt-1">{t(modelStatus)}</p> : null}
-    {ready && onDraftSuggestion && !blocked ? <>
+    {ready && onDraftSuggestion && !blocked ? (
       <div className="v2-startup-actions">
         {starters.map(({ icon: Icon, ...starter }) => <Button key={t(starter.label)} variant="plain" size="none"
           className="v2-startup-action" title={t("Add this task to the draft")} onClick={() => onDraftSuggestion(starter.prompt)}>
-          <span className="v2-startup-action-icon" data-tone={starter.tone} aria-hidden="true">
-            <Icon />
-          </span>
-          <span className="v2-startup-action-copy">
-            <span className="v2-startup-action-title">{t(starter.label)}</span>
-            <span className="v2-startup-action-desc">{t(starter.description)}</span>
-          </span>
-          <ArrowUpRight aria-hidden="true" className="v2-startup-action-arrow" />
+          <Icon aria-hidden="true" className="v2-startup-action-icon" />
+          <span>{t(starter.label)}</span>
         </Button>)}
       </div>
-      <p data-ui-notice="" className="v2-startup-hints">
-        <kbd>@</kbd> <span>{t("reference files")}</span>
-        <span className="v2-startup-hint-sep" aria-hidden="true">·</span>
-        <kbd>/</kbd> <span>{t("commands")}</span>
-      </p>
-    </> : null}
+    ) : null}
   </section>;
 }
