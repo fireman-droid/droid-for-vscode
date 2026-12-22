@@ -32,14 +32,16 @@ export function FileDiffPreview({ patch, path, messageId = '', disclosureKey, on
     collapsing.current = disclosure.expanded;
     disclosure.toggle();
   }}>
-    {!disclosure.expanded ? <DiffView patch={patch} path={path} limit={PREVIEW_LINES} /> : null}
+    {!disclosure.expanded ? <div className="dvx-diff-preview-clamped"><DiffView patch={patch} path={path} limit={PREVIEW_LINES} /></div> : null}
     <CollapsibleContent><DiffView patch={patch} path={path} /></CollapsibleContent>
-    <CollapsibleTrigger asChild>
-      <Button ref={disclosure.buttonRef} variant="plain" size="none" className="dvx-change-more dvx-diff-preview-toggle"
-        aria-label={t(disclosure.expanded ? 'Collapse changes to {path}' : 'Show all changes to {path}', { path })}>
-        {disclosure.expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-        <span>{t(disclosure.expanded ? 'Collapse changes' : 'Show all changes')}</span>
-      </Button>
-    </CollapsibleTrigger>
+    <div className="dvx-diff-preview-footer">
+      <CollapsibleTrigger asChild>
+        <Button ref={disclosure.buttonRef} variant="plain" size="none" className="dvx-change-more dvx-diff-preview-toggle"
+          aria-label={t(disclosure.expanded ? 'Collapse changes to {path}' : 'Show all changes to {path}', { path })}>
+          {disclosure.expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+          <span>{t(disclosure.expanded ? 'Collapse changes' : 'Show all changes')}</span>
+        </Button>
+      </CollapsibleTrigger>
+    </div>
   </Collapsible>;
 }

@@ -61,10 +61,14 @@
   /* All three panels share one height budget; the editor stays outside their scroll area. */
   .v2-composer-panels {
     min-height: 0; max-height: min(240px, 30vh); overflow-y: auto; overscroll-behavior-y: contain;
-    margin-inline: 18px; border: 1px solid var(--glass-edge, var(--chat-edge)); border-bottom: 0; border-radius: 12px 12px 0 0;
+    margin-inline: 12px; padding: 4px 4px 5px;
+    border: 0; border-radius: 13px 13px 0 0;
     background: var(--glass-sheen, none), var(--glass-surface, var(--overlay-surface));
-    backdrop-filter: var(--glass-filter, blur(28px) saturate(185%));
-    -webkit-backdrop-filter: var(--glass-filter, blur(28px) saturate(185%));
+    backdrop-filter: var(--glass-filter, blur(22px) saturate(190%));
+    -webkit-backdrop-filter: var(--glass-filter, blur(22px) saturate(190%));
+    box-shadow:
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 72%), rgb(255 255 255 / 10%)),
+      0 0 0 1px var(--glass-edge, var(--chat-edge));
   }
   .v2-composer-panels:has(> .dvx-subagent-sheet) {
     display: flex; flex-direction: column; max-height: min(560px, 68vh); overflow: hidden;
@@ -325,26 +329,26 @@
     text-decoration-style: solid;
   }
   .v2-chat-surface .v2-code-block {
-    margin-block: 12px;
-    border-color: var(--edge, var(--chat-edge));
-    border-radius: 12px;
-    background: var(--chat-code-surface);
-    box-shadow: var(--card-shadow);
+    margin-block: 10px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--well-surface, var(--chat-code-surface));
+    box-shadow: inset 0 0 0 1px var(--hairline);
   }
   .v2-code-body { position: relative; min-width: 0; }
   .v2-chat-surface .v2-code-toolbar {
     display: flex;
-    min-height: 32px;
+    min-height: 28px;
     align-items: center;
     justify-content: space-between;
-    padding: 0 6px 0 14px;
-    border-bottom: 1px solid var(--hairline, color-mix(in srgb, var(--ink) 7%, transparent));
-    background: var(--fill-1, color-mix(in srgb, var(--ink) 2.5%, var(--chat-code-surface)));
+    padding: 0 6px 0 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+    background: transparent;
     user-select: none;
   }
   .v2-chat-surface .v2-code-language {
     display: block;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.01em;
     color: var(--muted-ink);
@@ -352,9 +356,9 @@
   .v2-chat-surface .v2-code-block pre {
     max-height: 480px;
     overflow: auto;
-    padding: 12px 14px;
+    padding: 10px 12px;
     background: transparent;
-    font: 12.5px/20.5px var(--font-mono);
+    font: 12.5px/20px var(--font-mono);
     white-space: pre;
     overflow-wrap: normal;
   }
@@ -394,21 +398,21 @@
   .v2-chat-surface .v2-markdown-table tbody tr:first-child td { border-top: 0; }
   .v2-chat-surface .v2-markdown-table td .v2-inline-code { font-size: 12px; }
   .v2-chat-surface .v2-command-card {
-    margin: 4px 0;
-    border-color: var(--chat-edge);
-    border-radius: 12px;
+    margin: 4px 0 6px;
+    border: 0;
+    border-radius: 10px;
     background: transparent;
   }
-  .v2-chat-surface .v2-command-head { min-height: 30px; border-color: var(--chat-edge); }
-  .v2-chat-surface :is(.v2-command-title, .v2-command-chips, .v2-command-target) { font-size: 13px; line-height: 18px; }
-  .v2-chat-surface .v2-command-body { border-radius: 0 0 11px 11px; background: var(--chat-code-surface); }
+  .v2-chat-surface .v2-command-head { min-height: 26px; padding: 1px 0; border: 0; }
+  .v2-chat-surface :is(.v2-command-title, .v2-command-chips, .v2-command-target) { font-size: 12.5px; line-height: 18px; }
+  .v2-chat-surface .v2-command-body { border-radius: 10px; background: var(--well-surface); }
   .v2-chat-surface .v2-command-well {
-    max-height: 228px;
-    padding: 12px;
-    border-radius: 0 0 11px 11px;
-    background: var(--chat-code-surface);
+    max-height: 240px;
+    padding: 8px 12px 10px;
+    border-radius: 0;
+    background: transparent;
     font-size: 12px;
-    line-height: 18px;
+    line-height: 19px;
   }
   .v2-chat-surface .v2-command-card[data-activity-inline='true'] {
     margin: 0;
@@ -449,32 +453,41 @@
     background: transparent;
   }
   .v2-chat-surface .operation-diff .dvx-change-file-header { padding: 1px 0; gap: 6px; }
-  .v2-chat-surface .operation-diff .dvx-change-row-static { min-height: 24px; padding: 1px 0; gap: 6px; color: var(--muted-ink); font-size: 13px; }
-  .v2-chat-surface .operation-diff .dvx-change-label { color: var(--muted-ink); font-size: 13px; }
+  .v2-chat-surface .operation-diff .dvx-change-row-static { min-height: 24px; padding: 1px 0; gap: 6px; color: var(--muted-ink); font-size: 12.5px; }
+  .v2-chat-surface .operation-diff .dvx-change-label { color: var(--ink); font-size: 12.5px; font-weight: 540; }
   .dvx-change-pill {
     display: inline-flex;
     min-width: 0;
     max-width: 100%;
-    align-items: center;
-    gap: 6px;
-    padding: 1px 7px;
-    border: 1px solid var(--chat-edge);
-    border-radius: 6px;
-    background: var(--well-surface);
-    color: var(--strong-ink);
+    align-items: baseline;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--secondary-ink);
+    font-family: var(--font-mono);
     font-size: 12px;
     line-height: 18px;
     text-decoration: none;
   }
-  button.dvx-change-pill { cursor: pointer; transition: border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease); }
-  button.dvx-change-pill:hover:not(:disabled) { border-color: var(--control-border-hover); background: var(--control-surface-hover); }
-  .dvx-change-pill-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dvx-change-pill-sep { width: 1px; height: 11px; flex: none; background: var(--chat-edge); }
+  button.dvx-change-pill { cursor: pointer; transition: color var(--motion-fast) var(--motion-ease); }
+  button.dvx-change-pill:hover:not(:disabled) { color: var(--strong-ink); }
+  button.dvx-change-pill:hover:not(:disabled) .dvx-change-pill-name {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 2px;
+  }
+  .dvx-change-pill-dir { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-ink); font-weight: 400; }
+  .dvx-change-pill-name { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 520; }
+  .dvx-change-pill-sep { display: none; }
   .dvx-operation-body {
     margin-top: 4px;
     overflow: hidden;
-    border: 1px solid var(--chat-edge);
-    border-radius: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--well-surface, var(--chat-code-surface));
+    box-shadow: inset 0 0 0 1px var(--hairline);
   }
   @media (hover: hover) {
     .operation-diff:not(:hover, :focus-within) .dvx-change-action { opacity: 0; }
@@ -484,11 +497,19 @@
   .operation-diff-stats i { font-style: normal; color: light-dark(#007041, #86b896); }
   .operation-diff-stats b { font-weight: 400; color: light-dark(#be1744, #d99598); }
   .v2-chat-surface .operation-diff .review-diff {
-    --diff-code-font-size: 13px;
+    --diff-code-font-size: 12px;
     --diff-line-height: 20px;
+    background: transparent;
   }
   .v2-chat-surface .operation-diff .diff-number { font-size: 11px; }
-  .v2-chat-surface .operation-diff .review-hunk { font-size: 11px; }
+  .v2-chat-surface .operation-diff .review-hunk {
+    padding: 2px 10px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--muted-ink);
+    background: var(--fill-1);
+    border-block: 1px solid var(--hairline);
+  }
   .v2-chat-surface .operation-diff footer { font-size: 11px; }
   .dvx-change-summary, .v2-composer-changes {
     --change-card-surface: var(--card-surface, var(--surface));
@@ -552,11 +573,29 @@
   }
   .dvx-change-details { padding-block: 4px 8px; overflow-x: auto; }
   .operation-diff .dvx-file-diff-preview .review-diff { max-height: none; }
-  .dvx-diff-preview-toggle {
-    justify-content: center; min-height: 32px; padding: 4px 8px;
-    border-top: 1px solid var(--panel-edge); border-radius: 0;
+  .dvx-diff-preview-clamped {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 32px), transparent);
   }
-  .dvx-diff-preview-toggle svg { width: 14px; height: 14px; }
+  .dvx-diff-preview-footer {
+    display: flex;
+    justify-content: center;
+    padding: 4px 8px 6px;
+  }
+  .dvx-diff-preview-toggle {
+    width: auto;
+    min-height: 22px;
+    justify-content: center;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill-2);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .dvx-diff-preview-toggle:hover { background: var(--fill-3); color: var(--strong-ink); }
+  .dvx-diff-preview-toggle svg { width: 12px; height: 12px; }
   .dvx-change-summary .dvx-change-details { padding-inline: 8px; }
   .dvx-change-note { padding: 6px 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); color: var(--muted-ink); font-size: 12px; overflow-wrap: anywhere; }
   .dvx-change-action, .dvx-change-row:not(.dvx-change-row-static), .dvx-change-more {

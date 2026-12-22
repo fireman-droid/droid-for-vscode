@@ -1,38 +1,67 @@
 @layer utilities {
   .v2-composer-queue { container: composer-queue / inline-size; min-width: 0; color: var(--muted-ink); }
-  .v2-queue-heading { display: flex; min-width: 0; min-height: var(--composer-panel-heading-height); align-items: center; gap: 8px; padding-inline: 6px; }
+  .v2-queue-heading { display: flex; min-width: 0; min-height: 24px; align-items: center; gap: 6px; padding-inline: 4px; }
   .v2-queue-toggle {
-    display: flex; flex: 1; min-width: 0; min-height: var(--composer-panel-heading-height); align-items: center; gap: 6px;
-    padding: 0 5px; color: var(--muted-ink); text-align: left; font-size: 12px; line-height: var(--composer-panel-line-height);
+    display: flex; flex: 1; min-width: 0; min-height: 24px; align-items: center; gap: 6px;
+    padding: 0 5px; border-radius: 6px; color: var(--secondary-ink); text-align: left; font-size: 11.5px; font-weight: 520; line-height: 18px;
   }
   .v2-queue-toggle > span:first-of-type { white-space: nowrap; }
-  .v2-queue-toggle:hover { color: var(--ink); }
-  .v2-queue-chevron { width: 12px; height: 12px; flex: 0 0 auto; transition: rotate 180ms var(--motion-ease); }
+  .v2-queue-toggle:hover { color: var(--strong-ink); }
+  .v2-queue-chevron { width: 12px; height: 12px; flex: 0 0 auto; color: var(--muted-ink); transition: rotate 180ms var(--motion-ease); }
   .v2-queue-toggle[data-state='open'] .v2-queue-chevron { rotate: 90deg; }
-  .v2-queue-status { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
-  .v2-queue-menu { width: var(--composer-panel-heading-height); height: var(--composer-panel-heading-height); }
-  .v2-queue-list { max-height: min(144px, 20vh); overflow-y: auto; padding: 0 6px; }
+  .v2-queue-status { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 400; color: var(--muted-ink); }
+  .v2-queue-menu { width: 22px; height: 22px; border-radius: 6px; color: var(--muted-ink); }
+  .v2-queue-menu:hover:not(:disabled) { background: var(--fill-2); color: var(--strong-ink); }
+  .v2-queue-list { display: grid; gap: 1px; max-height: min(144px, 20vh); overflow-y: auto; padding: 2px 2px 0; }
   .v2-queue-item {
-    display: flex; min-width: 0; min-height: var(--composer-panel-row-height); align-items: flex-start; gap: 6px; padding: 2px 5px;
-    border-radius: 5px; transition: background-color var(--motion-fast) var(--motion-ease);
+    display: flex; min-width: 0; min-height: 26px; align-items: center; gap: 7px; padding: 3px 6px;
+    border-radius: 7px; transition: background-color var(--motion-fast) var(--motion-ease);
   }
-  .v2-queue-item:is(:hover, :focus-within, [data-editing='true']) { background: var(--chat-message-surface, var(--soft-surface)); }
-  .v2-queue-marker { width: 12px; height: 12px; flex: 0 0 auto; margin-top: 3px; color: var(--control-border-hover); stroke-width: 1.5; }
-  .v2-queue-message { display: grid; flex: 1; min-width: 0; gap: 4px; }
+  .v2-queue-item:is(:hover, :focus-within, [data-editing='true'], [data-steering='true']) { background: var(--fill-2); }
+  .v2-queue-index {
+    display: grid; place-items: center; min-width: 17px; height: 17px; flex: 0 0 auto; padding-inline: 4px;
+    border-radius: 5px; background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline));
+    color: var(--muted-ink); font-size: 10.5px; font-weight: 550; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .v2-queue-index[data-steering='true'] {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  .v2-queue-index[data-steering='true']::before {
+    content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+  }
+  .v2-queue-message { display: grid; flex: 1; min-width: 0; gap: 3px; }
   .v2-queue-preview {
-    display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-    color: var(--ink); font-size: 12px; line-height: var(--composer-panel-line-height); white-space: nowrap;
+    display: flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    color: var(--ink); font-size: 12px; line-height: 18px; white-space: nowrap;
   }
-  .v2-queue-preview > span { white-space: nowrap; }
-  .v2-queue-attachment { margin-right: 4px; color: var(--muted-ink); font-size: 11px; }
+  .v2-queue-preview > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .v2-queue-attachment {
+    flex: none; margin-right: 5px; padding: 0 5px; border-radius: 4px;
+    background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--glass-inner-edge, var(--hairline));
+    color: var(--secondary-ink); font-size: 10.5px; line-height: 16px;
+  }
   .v2-queue-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 2px; opacity: 0; pointer-events: none; transition: opacity var(--motion-fast) var(--motion-ease); }
   .v2-queue-item:is(:hover, :focus-within) .v2-queue-actions { opacity: 1; pointer-events: auto; }
-  .v2-queue-actions > button { width: 20px; height: 20px; }
-  .v2-queue-actions .v2-queue-send { width: auto; padding-inline: 4px; font-size: 11px; }
-  .v2-queue-actions svg { width: 14px; height: 14px; }
-  .v2-queue-editing { align-self: center; padding-inline: 4px; font-size: 11px; }
-  .v2-queue-paused { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 4px 32px; font-size: 11px; }
-  .v2-queue-toggle:focus-visible { background: var(--control-surface-hover); color: var(--ink); outline: 1px solid var(--control-border-hover); outline-offset: -1px; border-radius: 4px; }
+  .v2-queue-actions > button { width: 20px; height: 20px; border-radius: 5px; }
+  .v2-queue-actions .v2-queue-send {
+    width: auto; height: 20px; gap: 3px; padding-inline: 7px; border-radius: 999px;
+    background: var(--fill-2); font-size: 11px; font-weight: 500; color: var(--strong-ink);
+  }
+  .v2-queue-actions .v2-queue-send:hover { background: var(--fill-3); }
+  .v2-queue-actions svg { width: 12px; height: 12px; }
+  .v2-queue-editing {
+    flex: none; align-self: center; padding: 1px 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent-ink); font-size: 10.5px; font-weight: 500;
+  }
+  .v2-queue-paused {
+    display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 3px; padding: 3px 8px 3px 10px; border-radius: 7px;
+    background: color-mix(in srgb, var(--warn-ink) 10%, transparent);
+    color: var(--warn-ink); font-size: 11px;
+  }
+  .v2-queue-toggle:focus-visible { background: var(--control-surface-hover); color: var(--ink); outline: 1px solid var(--control-border-hover); outline-offset: -1px; border-radius: 5px; }
   @container composer-queue (max-width: 380px) {
     .v2-queue-actions .v2-queue-send { width: 20px; padding: 0; }
     .v2-queue-send span { display: none; }

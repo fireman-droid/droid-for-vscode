@@ -1,6 +1,6 @@
 import { useI18n } from '@droidvisx/chat-ui/i18n';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ChevronRight, Circle, CornerDownLeft, Pencil, Trash2 } from 'lucide-react';
+import { ChevronRight, CornerDownLeft, Pencil, Trash2 } from 'lucide-react';
 import { QuoteChips } from '@droidvisx/chat-ui/chat/QuoteChips';
 import { MAX_QUEUED_MESSAGES, type QueuePausedReason, type SessionQueueState } from '../../shared/protocol/queueProtocol';
 import type { useComposerFlow } from './composer/useComposerFlow';
@@ -50,11 +50,11 @@ export function QueueBar({ queue, flow }: {
       </div>
       <AnimatedCollapsibleContent id={id} open={expanded}>
         <div className="v2-queue-list" role="list">
-          {queue.items.map((item) => {
+          {queue.items.map((item, index) => {
             const parsed = parseSelectionQuotes(item.text);
             const { body } = parseCodeReferences(parsed?.body ?? item.text);
-            return <div key={item.queueId} role="listitem" className="v2-queue-item" data-editing={flow.queueEditingId === item.queueId || undefined}>
-              <Circle aria-hidden="true" className="v2-queue-marker" />
+            return <div key={item.queueId} role="listitem" className="v2-queue-item" data-editing={flow.queueEditingId === item.queueId || undefined} data-steering={item.steering || undefined}>
+              <span aria-hidden="true" className="v2-queue-index" data-steering={item.steering || undefined}>{item.steering ? null : index + 1}</span>
               <div className="v2-queue-message">
                 <div className="v2-queue-preview" title={body}>
                   {item.attachments.map((attachment, index) => <span key={index} title={attachment.name} className="v2-queue-attachment">{markers[attachment.kind]}</span>)}

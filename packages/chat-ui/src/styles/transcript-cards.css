@@ -375,27 +375,22 @@
   .v2-chat-choice:has(button:focus-visible) { outline: 1px solid var(--focus); outline-offset: -1px; }
   .v2-chat-choice > button:focus-visible { outline: none; }
   .v2-command-card {
-    margin: 4px 0 12px;
+    margin: 4px 0 8px;
     overflow: visible;
-    border: 1px solid var(--panel-edge);
-    border-radius: 8px;
-    background: var(--well-surface);
-    transition: border-color var(--motion-fast) var(--motion-ease);
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
   }
   .v2-user-message:has([data-transcript-selectable]:enabled):hover {
     border-color: var(--control-border-hover);
   }
   .v2-command-head {
     display: flex;
-    min-height: 30px;
+    min-height: 26px;
     align-items: center;
-    gap: 7px;
-    padding: 4px 8px;
-    border-radius: 7px;
-  }
-  .v2-command-card[data-state='open'] > .v2-command-head {
-    border-bottom: 1px solid var(--panel-edge);
-    border-radius: 7px 7px 0 0;
+    gap: 6px;
+    padding: 1px 0;
+    border-radius: 6px;
   }
   .v2-command-toggle {
     display: flex;
@@ -403,14 +398,14 @@
     flex: 1;
     align-items: center;
     gap: 7px;
-    padding: 0;
+    padding: 1px 2px;
     border: 0;
     background: transparent;
     color: var(--strong-ink);
     text-align: left;
     cursor: pointer;
     user-select: text;
-    border-radius: 4px;
+    border-radius: 5px;
     transition: color var(--motion-fast) var(--motion-ease);
   }
   .v2-command-labels {
@@ -423,28 +418,38 @@
   }
   .v2-command-leading {
     display: grid;
-    width: 16px;
-    height: 16px;
-    flex: 0 0 16px;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
     place-items: center;
     color: var(--muted-ink);
+    transition: color var(--motion-fast) var(--motion-ease);
   }
+  .v2-command-icon { width: 13.5px; height: 13.5px; }
+  .v2-command-leading[data-running='true'] { color: var(--accent-ink); }
+  .v2-command-leading[data-running='true'] .v2-command-icon { animation: v2-cmd-pulse 1.6s var(--motion-ease) infinite; }
+  .v2-command-leading[data-failed='true'] { color: var(--error-ink); }
+  @keyframes v2-cmd-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .48; } }
   .v2-command-chevron {
     display: block;
-    width: 12px;
-    height: 12px;
-    transition: transform var(--motion-fast) var(--motion-ease);
+    width: 13px;
+    height: 13px;
+    flex: none;
+    color: var(--muted-ink);
+    opacity: .65;
+    transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
   }
-  .v2-command-card[data-state='open'] .v2-command-chevron { transform: rotate(90deg); }
+  .v2-command-toggle:hover .v2-command-chevron { opacity: 1; }
+  .v2-command-card[data-state='open'] .v2-command-chevron { transform: rotate(180deg); opacity: .9; }
   .v2-command-card[data-activity-inline='true'] { margin-block: 2px; }
-  .v2-command-card[data-activity-inline='true'] .v2-command-toggle { gap: 4px; }
+  .v2-command-card[data-activity-inline='true'] .v2-command-toggle { gap: 5px; }
   .v2-command-card[data-activity-inline='true'] .v2-command-leading { width: 14px; flex-basis: 14px; }
   .v2-command-title {
     min-width: 0;
     flex: 0 1 auto;
     overflow: hidden;
-    font-size: 11.5px;
-    font-weight: 520;
+    font-size: 12.5px;
+    font-weight: 540;
     line-height: 18px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -455,7 +460,7 @@
     flex: 0 4 auto;
     overflow: hidden;
     color: var(--muted-ink);
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 18px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -465,6 +470,7 @@
     margin-left: auto;
     color: var(--muted-ink);
     font-size: 11px;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .v2-command-state[data-failed='true'] { color: var(--error-ink); }
@@ -500,34 +506,79 @@
   .v2-command-body {
     display: grid;
     grid-template-rows: 0fr;
+    margin-top: 4px;
     overflow: hidden;
-    border-radius: 0 0 7px 7px;
+    border-radius: 10px;
     opacity: 0;
-    background: var(--well-surface);
+    background: var(--well-surface, var(--code-surface));
+    box-shadow: inset 0 0 0 1px var(--hairline);
     transition: grid-template-rows var(--motion-normal) var(--motion-ease), opacity var(--motion-fast) var(--motion-ease);
   }
+  .v2-command-body[data-failed='true'] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--error-ink) 32%, transparent);
+  }
   .v2-command-body[data-state='open'] { grid-template-rows: 1fr; opacity: 1; }
+  .v2-command-body[data-state='closed'] { margin-top: 0; box-shadow: none; }
   .v2-command-body-inner { min-height: 0; overflow: hidden; }
+  .v2-command-terminal {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--well-surface, var(--code-surface));
+  }
+  .v2-command-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 8px 12px;
+    box-shadow: inset 0 -1px 0 var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+  }
+  .v2-command-prompt { flex: none; color: var(--muted-ink); font-weight: 600; user-select: none; }
+  .v2-command-prompt[data-failed='true'] { color: var(--error-ink); }
+  .v2-command-code { min-width: 0; flex: 1; color: var(--strong-ink); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+  .v2-command-entry-meta { flex: none; margin-left: auto; font-family: var(--font-sans); font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted-ink); white-space: nowrap; }
+  .v2-command-entry-meta[data-failed='true'] { color: var(--error-ink); }
+  .v2-command-output-shell { position: relative; min-width: 0; }
+  .v2-command-more-wrap { display: flex; justify-content: center; padding: 6px 12px 0; }
+  .v2-command-output-shell[data-clamped='true'] .v2-command-more-wrap { position: relative; z-index: 2; }
+  .v2-command-more-pill {
+    display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 999px;
+    background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--hairline);
+    color: var(--secondary-ink); font-family: var(--font-sans); font-size: 11px; font-weight: 500;
+    transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+  }
+  .v2-command-more-pill:hover { background: var(--fill-3); color: var(--strong-ink); transition-duration: 0ms; }
   .v2-command-well {
-    max-height: 228px;
+    max-height: 240px;
     margin: 0;
-    padding: 8px 10px 11px;
+    padding: 8px 12px 10px;
     overflow: auto;
     border: 0;
-    border-radius: 0 0 7px 7px;
-    background: var(--well-surface);
+    background: transparent;
     color: var(--secondary-ink);
-    font-family: var(--vscode-editor-font-family, 'SFMono-Regular'), Consolas, monospace;
-    font-size: 11.5px;
-    line-height: 1.6;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.58;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     user-select: text;
   }
-  .v2-command-entry { display: flex; align-items: flex-start; gap: 8px; }
-  .v2-command-prompt { flex: none; color: var(--muted-ink); font-weight: 600; user-select: none; }
-  .v2-command-code { min-width: 0; flex: 1; color: var(--strong-ink); font: inherit; }
-  .v2-command-output { display: block; margin-top: 7px; color: var(--muted-ink); }
+  .v2-command-output-shell[data-clamped='true'] .v2-command-well {
+    padding-top: 4px;
+    -webkit-mask-image: linear-gradient(0deg, #000 calc(100% - 34px), transparent);
+    mask-image: linear-gradient(0deg, #000 calc(100% - 34px), transparent);
+  }
+  .v2-command-output { display: block; color: var(--secondary-ink); }
+  .v2-command-foot {
+    display: flex; align-items: center; gap: 6px; padding: 6px 12px 7px;
+    box-shadow: inset 0 1px 0 var(--hairline);
+    font-family: var(--font-sans); font-size: 11px; color: var(--muted-ink);
+  }
+  .v2-command-foot[data-failed='true'] { color: var(--error-ink); }
+  .v2-command-foot-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
   .v2-cmd-command { color: var(--ink); font-weight: 600; }
   .v2-cmd-flag { color: var(--secondary-ink); }
   .v2-cmd-string { color: var(--command-string); }
@@ -731,6 +782,7 @@
     .dvx-agent-check path { animation: none; }
     .v2-command-card, .v2-command-chevron, .v2-command-body, .v2-user-message, .v2-attachment-remove,
     .v2-user-edit-card, .v2-user-edit-send, .v2-command-toggle, .v2-command-actions, .v2-command-action,
-    .v2-attachment-file, .v2-attachment-image { transition: none; }
+    .v2-command-more-pill, .v2-command-leading, .v2-attachment-file, .v2-attachment-image { transition: none; }
+    .v2-command-leading[data-running='true'] .v2-command-icon { animation: none; }
   }
 }

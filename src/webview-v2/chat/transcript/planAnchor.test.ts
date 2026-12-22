@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type SessionTranscriptItem } from '../../../shared/protocol/transcript';
-import { isPlanLive, parsePlanSteps, selectPlanAnchors } from './planAnchor';
+import { isPlanLive, parsePlanSteps, selectLatestPlanAnchor, selectPlanAnchors } from './planAnchor';
 
 function user(id: string, text = 'do the thing'): SessionTranscriptItem {
   return { id, kind: 'user', text };
@@ -251,5 +251,17 @@ describe('isPlanLive', () => {
     expect(isPlanLive(anchor, true, 'turn-2')).toBe(false);
     expect(isPlanLive(anchor, false, 'turn-1')).toBe(false);
     expect(isPlanLive(anchor, true, null)).toBe(false);
+  });
+
+  it('returns the latest plan anchor across multiple turns', () => {
+    expect(selectLatestPlanAnchor([user('u1')])).toBeNull();
+    const latest = selectLatestPlanAnchor([
+      user('u1'),
+      planTool('turn-1', 'use-1', PLAN_V3),
+      user('u2'),
+      planTool('turn-2', 'use-2', '1. [in_progress] Dock in Composer HUD'),
+    ]);
+    expect(latest?.anchorToolUseId).toBe('use-2');
+    expect(latest?.title).toBe('Dock in Composer HUD');
   });
 });

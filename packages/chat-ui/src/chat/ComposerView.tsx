@@ -19,6 +19,7 @@ export interface ComposerViewProps {
   readonly onSend: () => void;
   readonly onStop?: () => void;
   readonly running?: boolean;
+  readonly contextPercent?: number | null;
   readonly sendDisabled?: boolean;
   readonly sendLabel?: string;
   readonly stopLabel?: string;
@@ -55,7 +56,7 @@ export interface ComposerLayout {
 }
 
 export function ComposerView({
-  value, codeDraft, onChange, onSelectionChange, onSend, onStop, running, sendDisabled, sendLabel = 'Send', stopLabel = 'Stop', placeholder, placeholderContent,
+  value, codeDraft, onChange, onSelectionChange, onSend, onStop, running, contextPercent = null, sendDisabled, sendLabel = 'Send', stopLabel = 'Stop', placeholder, placeholderContent,
   maxLength, focusSignal = 0, quote, onQuoteClear, quotes, onQuoteRemove, notice, inputReplacement, attachments,
   suggestions, suggestionsOpen = false, onSuggestionsOpenChange, suggestionsListId, activeSuggestionId,
   onKeyDown, onPaste, onDrop, onDragOver, renderInputRow, onLayout,
@@ -148,6 +149,15 @@ export function ComposerView({
     <PopoverAnchor asChild>
       <form ref={surface} data-composer-surface="" className="v2-chat-composer" onDrop={onDrop} onDragEnter={onDragOver} onDragOver={onDragOver}
         onSubmit={(event) => { event.preventDefault(); submit(); }}>
+        {(contextPercent !== null || running) ? (
+          <div aria-hidden="true" className="dvx-composer-hairline"
+            data-running={running || undefined}
+            data-warn={(contextPercent !== null && contextPercent >= 85) || undefined}>
+            {contextPercent !== null ? (
+              <span className="dvx-composer-hairline-fill" style={{ width: `${Math.min(100, Math.max(0, contextPercent))}%` }} />
+            ) : null}
+          </div>
+        ) : null}
         {inputReplacement == null ? <>
           <QuoteChips quotes={quotedContext} previewAnchor={surface} onRemove={removeQuote ? (index) => { removeQuote(index); focusInput(); } : undefined} className="px-3 pt-2" />
           {attachments}

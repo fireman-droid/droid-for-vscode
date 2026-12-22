@@ -16,10 +16,10 @@ export function CodeBlock({ text, language }: { readonly text: string; readonly 
   const [wrapped, setWrapped] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current !== null) clearTimeout(timer.current); }, []);
-  return <div className="v2-code-block my-3 min-w-0 overflow-hidden rounded-[12px] border border-border">
+  return <div className="v2-code-block my-3 min-w-0 overflow-hidden rounded-[10px]">
     <div className="v2-code-body">
-    <header data-ui-notice="" data-transcript-selection-exclude="" className="v2-code-toolbar flex min-h-8 select-none items-center justify-between border-b border-border pl-3.5 pr-1.5">
-      <span className="v2-code-language text-[11.5px] font-medium tracking-[0.01em] text-muted-foreground">{language ?? 'text'}</span>
+    <header data-ui-notice="" data-transcript-selection-exclude="" className="v2-code-toolbar flex min-h-7 select-none items-center justify-between pl-3 pr-1.5">
+      <span className="v2-code-language text-[11px] font-medium tracking-[0.01em] text-muted-foreground">{language ?? 'text'}</span>
       <div className="flex items-center gap-0.5">
       <CodeWrapToggle wrapped={wrapped} onChange={setWrapped} />
       <Button variant="ghost" size="icon-sm" aria-label={copied ? t("Copied") : t("Copy code")} onClick={() => {
@@ -32,7 +32,7 @@ export function CodeBlock({ text, language }: { readonly text: string; readonly 
       </div>
     </header>
     <pre tabIndex={0} role="region" data-code-wrap={wrapped || undefined} aria-label={t("{p0} code", { p0: language ?? 'Plain text' })}
-      className="max-h-[480px] max-w-full overflow-auto overscroll-contain bg-transparent px-3.5 py-3 text-[12.5px] leading-[1.62] outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring">
+      className="max-h-[480px] max-w-full overflow-auto overscroll-contain bg-transparent px-3 py-2.5 text-[12.5px] leading-[1.6] outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring">
       <CodeSyntax text={text} language={language} streaming={streaming} />
     </pre>
     </div>

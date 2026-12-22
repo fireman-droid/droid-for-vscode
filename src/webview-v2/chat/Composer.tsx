@@ -15,6 +15,7 @@ import { formatSelectionQuotes, parseSelectionQuotes } from '@droidvisx/chat-ui/
 import { getChatSurfaceCapabilities, type ChatSurfaceCapabilities } from '../../shared/chatSurfacePolicy';
 import { useCodeReferenceDraft } from '@droidvisx/chat-ui/chat/useCodeReferenceDraft';
 import { DroidActivity } from '../ui/droid-motion';
+import { getContextPercent, hasUsableContextRatio } from './composer/contextPresentation';
 
 export function Composer({ state, port, flow, blocked, quoteNotice, onNoticeChange, renderInputRow, onFileSearch, onNavigate, onBtwOpen, capabilities = getChatSurfaceCapabilities('main') }: {
   readonly state: AssistantWebviewState;
@@ -79,12 +80,13 @@ export function Composer({ state, port, flow, blocked, quoteNotice, onNoticeChan
     onNoticeChange?.(currentNotice);
     return () => onNoticeChange?.(null);
   }, [onNoticeChange, currentNotice]);
+  const contextPercent = state.context.value && hasUsableContextRatio(state.context.value) ? getContextPercent(state.context) : null;
   const submit = () => { if (!flow.callbacks.isSendDisabled && !ingress.isPreparing()) void flow.callbacks.onSend(flow.draft); };
   return <ComposerView value={body} codeDraft={references} quotes={quote?.quotes}
     onQuoteRemove={quote ? (index) => { suggestions.dismiss(); flow.handleDraftChange(formatSelectionQuotes(quote.quotes.filter((_, position) => position !== index), quote.body)); } : undefined}
     onChange={suggestions.change}
     onSelectionChange={suggestions.selectionChange}
-    onSend={submit} onStop={() => void flow.callbacks.onCancel()} running={running} sendDisabled={flow.callbacks.isSendDisabled || ingress.preparing > 0}
+    onSend={submit} onStop={() => void flow.callbacks.onCancel()} running={running} contextPercent={contextPercent} sendDisabled={flow.callbacks.isSendDisabled || ingress.preparing > 0}
     stopLabel={state.turn?.status === 'stopping' ? 'Retry Stop' : 'Stop'}
     sendLabel={flow.queueEditingId !== null ? 'Save queued message' : state.turn?.status === 'stopping' || flow.queuedCount > 0 ? 'Queue message' : 'Send'}
     placeholder={state.transcript.length ? t("Add a follow up") : t("Ask Droid about your workspace")}

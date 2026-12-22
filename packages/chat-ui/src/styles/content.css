@@ -1,13 +1,14 @@
 @layer utilities {
   .v2-code-block {
-    border-color: var(--edge, var(--panel-edge));
-    border-radius: 12px;
-    background: var(--chat-code-surface, var(--code-surface));
-    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 65%), rgb(255 255 255 / 4%));
+    border: 0;
+    border-radius: 10px;
+    background: var(--well-surface, var(--chat-code-surface, var(--code-surface)));
+    box-shadow: inset 0 0 0 1px var(--hairline);
   }
   .v2-code-toolbar, .v2-code-preview-head {
-    border-color: var(--hairline, var(--panel-edge));
-    background: var(--fill-1, color-mix(in srgb, var(--soft-surface) 44%, var(--chat-code-surface, var(--code-surface))));
+    min-height: 28px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+    background: transparent;
   }
   :is(.v2-code-block, .v2-activity-result) pre[data-code-wrap='true'],
   :is(.v2-code-block, .v2-activity-result) pre[data-code-wrap='true'] code {

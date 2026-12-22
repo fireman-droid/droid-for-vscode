@@ -14,7 +14,6 @@ import { currentProcessWaiting } from './transcript/activityPresentation';
 import { AssistantReply } from './AssistantReply';
 import { useEditAttachmentIngress } from './useEditAttachmentIngress';
 import { getHistoryNotice } from '../shell/statusMessage';
-import { createPlanAnchorSelector, isPlanLive } from './transcript/planAnchor';
 import { createOperationSummarySelector, summarizeReplyOperations } from './operationSummary';
 import { ChatStartup } from './ChatStartup';
 import { createTranscriptMessagesSelector, createTranscriptStructureSelector } from './transcriptProjection';
@@ -120,18 +119,8 @@ export function Transcript({
     ...ingress,
   };
   const selectors = useMemo(() => ({ transcript: createTranscriptSelector(), operations: createOperationSummarySelector(),
-    plans: createPlanAnchorSelector(), structure: createTranscriptStructureSelector(), messages: createTranscriptMessagesSelector() }), [state.conversationId]);
+    structure: createTranscriptStructureSelector(), messages: createTranscriptMessagesSelector() }), [state.conversationId]);
   const { descriptors, replyTails, replyTimestamps } = useMemo(() => selectors.transcript(items), [items, selectors]);
-  const plans = useMemo(() => selectors.plans(items), [items, selectors]);
-  const [planChoices, setPlanChoices] = useState<{ conversationId: string | null; values: ReadonlyMap<string, boolean> } | null>(null);
-  const currentPlanChoices = planChoices?.conversationId === state.conversationId ? planChoices.values : null;
-  const togglePlan = useCallback((id: string, expanded: boolean) => {
-    stopFollowing();
-    setPlanChoices((previous) => ({
-      conversationId: state.conversationId,
-      values: new Map(previous?.conversationId === state.conversationId ? previous.values : []).set(id, expanded),
-    }));
-  }, [state.conversationId, stopFollowing]);
   const operationSummaries = useMemo(() => selectors.operations(items), [items, selectors]);
   const replySummaries = useMemo(() => summarizeReplyOperations(operationSummaries, descriptors), [operationSummaries, descriptors]);
   const { turns } = useMemo(() => selectors.structure(descriptors), [descriptors, selectors]);
@@ -164,12 +153,8 @@ export function Transcript({
     renderMessage={(id, presentation) => {
       const message = byId.get(id)!;
       if (message.kind === 'user') {
-        const plan = plans.get(message.item.id);
-        const expanded = plan && currentPlanChoices?.get(plan.anchorToolUseId);
         return <QuestionCard item={message.item} images={message.images} editor={editor} edit={edit}
-          placeholder={presentation.placeholder} placeholderHeight={presentation.placeholderHeight} canResend={canResend} editAvailable={historyEditable}
-          plan={plan} planRunning={plan !== undefined && isPlanLive(plan, running, state.turn?.turnId ?? null)}
-          planChoice={plan && expanded !== undefined ? { id: plan.anchorToolUseId, expanded } : null} onPlanToggle={togglePlan} />;
+          placeholder={presentation.placeholder} placeholderHeight={presentation.placeholderHeight} canResend={canResend} editAvailable={historyEditable} />;
       }
       const replyPending = pendingIds.has(id);
       const isPendingTail = replyPending && message.id === lastReplyId;

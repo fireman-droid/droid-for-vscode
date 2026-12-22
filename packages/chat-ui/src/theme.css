@@ -150,8 +150,8 @@
     --code-header: #edf1f7;
     --field-surface: #ffffff;
     --fig-paper: #f8f9fc;
-    --overlay-surface: rgb(248 250 254 / 84%);
-    --glass-well: rgb(236 240 247 / 64%);
+    --overlay-surface: rgb(246 249 255 / 66%);
+    --glass-well: rgb(228 234 244 / 42%);
     --glass-inner-edge: rgb(46 52 64 / 8%);
     --sel-bg: #ffffff;
     --sel-shadow:
@@ -182,9 +182,9 @@
     --hover-surface: var(--control-surface-hover);
     --control-border-hover: rgb(46 52 64 / 19%);
     --control-border-focus: rgb(59 111 212 / 44%);
-    --glass-surface: rgb(248 250 254 / 84%);
-    --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 72%) 0%, rgb(255 255 255 / 16%) 32%, transparent 100%);
-    --glass-blur: blur(28px) saturate(180%) brightness(1.01);
+    --glass-surface: rgb(246 249 255 / 66%);
+    --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 36%) 0%, rgb(255 255 255 / 6%) 36%, transparent 100%);
+    --glass-blur: blur(22px) saturate(190%) brightness(1.02);
     --glass-filter: var(--glass-blur);
     --glass-edge: rgb(46 52 64 / 8%);
     --shadow-popover:
@@ -193,8 +193,8 @@
       0 0 0 1px rgb(34 44 66 / 9%),
       inset 0 1px 0 rgb(255 255 255 / 96%);
     --overlay-shadow: var(--shadow-popover);
-    --composer-surface: rgb(252 253 255 / 86%);
-    --composer-filter: blur(26px) saturate(180%);
+    --composer-surface: rgb(250 252 255 / 72%);
+    --composer-filter: blur(20px) saturate(185%);
     --shadow-composer:
       0 12px 30px -12px rgb(24 32 52 / 14%),
       0 3px 8px -2px rgb(24 32 52 / 6%),
@@ -232,8 +232,8 @@
     --code-header: #171c26;
     --field-surface: #1e2432;
     --fig-paper: #191f2a;
-    --overlay-surface: rgb(22 27 38 / 80%);
-    --glass-well: rgb(11 15 23 / 52%);
+    --overlay-surface: rgb(22 27 38 / 64%);
+    --glass-well: rgb(11 15 23 / 36%);
     --glass-inner-edge: rgb(220 234 255 / 10%);
     --sel-bg: rgb(218 232 255 / 11%);
     --sel-shadow:
@@ -265,9 +265,9 @@
     --hover-surface: var(--control-surface-hover);
     --control-border-hover: rgb(210 224 250 / 21%);
     --control-border-focus: rgb(72 184 255 / 44%);
-    --glass-surface: rgb(22 27 38 / 80%);
-    --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 9%) 0%, rgb(255 255 255 / 1.5%) 30%, transparent 100%);
-    --glass-blur: blur(28px) saturate(185%) brightness(1.04);
+    --glass-surface: rgb(22 27 38 / 64%);
+    --glass-sheen: linear-gradient(180deg, rgb(255 255 255 / 9%) 0%, rgb(255 255 255 / 1.5%) 32%, transparent 100%);
+    --glass-blur: blur(22px) saturate(190%) brightness(1.06);
     --glass-filter: var(--glass-blur);
     --glass-edge: rgb(210 226 255 / 12%);
     --shadow-popover:
@@ -277,8 +277,8 @@
       inset 0 1px 0 rgb(255 255 255 / 19%),
       inset 0 -1px 0 rgb(0 0 0 / 28%);
     --overlay-shadow: var(--shadow-popover);
-    --composer-surface: rgb(24 30 42 / 82%);
-    --composer-filter: blur(26px) saturate(180%) brightness(1.03);
+    --composer-surface: rgb(24 30 42 / 68%);
+    --composer-filter: blur(20px) saturate(185%) brightness(1.04);
     --shadow-composer:
       0 16px 38px -12px rgb(0 0 0 / 60%),
       0 3px 10px -3px rgb(0 0 0 / 38%),

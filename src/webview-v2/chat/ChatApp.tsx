@@ -17,6 +17,7 @@ import { createChatStore, selectChatShell } from './store';
 import { LiveTranscript } from './Transcript';
 import { useMessageActions } from './editing/useMessageActions';
 import { InteractionPanel } from './InteractionPanel';
+import { ComposerHud } from './ComposerHud';
 import { QueueBar } from './QueueBar';
 import { SessionMenu } from './SessionMenu';
 import { useSessionActions } from './sessions/useSessionActions';
@@ -249,6 +250,7 @@ export function ChatApp({ port, role = 'main' }: { readonly port: ChatPort; read
       footer={<>
         {footerInteraction ? interaction : null}
         <div className="v2-composer-dock">
+        <ComposerHud state={state} running={running} turnBusy={turnBusy} />
         <div className="v2-composer-panels">
         {runningPeer ? <div role="status" data-ui-notice="" className="flex min-w-0 items-baseline gap-1.5 text-xs text-muted-foreground select-none">
           {t('Running in this workspace:')}

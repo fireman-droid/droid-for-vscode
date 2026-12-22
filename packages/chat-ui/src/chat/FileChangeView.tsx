@@ -42,20 +42,21 @@ export function FileChangeView({ file, children, onInteract, onSelect, onOpenPat
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const hasDetails = !onSelect && children !== null && children !== undefined && children !== false;
-  const shortName = file.path.split(/[\\/]/u).pop() || file.path;
-  const hasStats = file.additions !== null || file.deletions !== null;
+  const parts = file.path.replace(/\\/gu, '/').split('/');
+  const shortName = parts.pop() || file.path;
+  const dirPath = parts.join('/');
   const pillBody = <>
+    {dirPath ? <span className="dvx-change-pill-dir">{dirPath}/</span> : null}
     <span className="dvx-change-pill-name">{shortName}</span>
-    {(hasStats || pillBadge) ? <span className="dvx-change-pill-sep" aria-hidden="true" /> : null}
-    <ChangeLineStats additions={file.additions} deletions={file.deletions} />
     {pillBadge ? <span className="text-[11px] text-muted-foreground">{pillBadge}</span> : null}
   </>;
   const contents = <>
     {!alwaysExpanded && (onSelect || compact) && <ChangeFileIcon path={file.path} />}
     {!alwaysExpanded && hasDetails && <ChevronRight className="dvx-change-chevron" aria-hidden="true" />}
     <span className="dvx-change-label">{label ?? file.kind ?? t("Edited")}</span>
-    {alwaysExpanded ? (
-      onOpenPath ? (
+    {alwaysExpanded ? <>
+      <ChangeLineStats additions={file.additions} deletions={file.deletions} />
+      {onOpenPath ? (
         <Button variant="plain" size="none" className="dvx-change-pill" title={pillTitle ?? file.path}
           aria-label={openPathLabel ?? t("Open current file")}
           onClick={() => { onInteract?.(); onOpenPath(); }}>
@@ -65,8 +66,8 @@ export function FileChangeView({ file, children, onInteract, onSelect, onOpenPat
         <span className="dvx-change-pill" title={pillTitle ?? file.path}>
           {pillBody}
         </span>
-      )
-    ) : <>
+      )}
+    </> : <>
       <span className="dvx-change-path" title={file.path}>{compact ? shortName : file.path}</span>
       <ChangeLineStats additions={compact ? file.additions || null : file.additions} deletions={compact ? file.deletions || null : file.deletions} />
     </>}

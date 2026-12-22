@@ -189,6 +189,22 @@ export function isPlanLive(
 
 const EMPTY_PLAN_ANCHORS: ReadonlyMap<string, PlanAnchorState> = new Map();
 
+export function latestPlanFromAnchors(
+  anchors: ReadonlyMap<string, PlanAnchorState>,
+): PlanAnchorState | null {
+  let latest: PlanAnchorState | null = null;
+  for (const anchor of anchors.values()) {
+    latest = anchor;
+  }
+  return latest;
+}
+
+export function selectLatestPlanAnchor(
+  transcript: readonly SessionTranscriptItem[],
+): PlanAnchorState | null {
+  return latestPlanFromAnchors(selectPlanAnchors(transcript));
+}
+
 /** Memoizes plan anchor projection across non-plan transcript updates. */
 export function createPlanAnchorSelector() {
   let previousSignature = '';
