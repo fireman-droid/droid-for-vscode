@@ -1,12 +1,13 @@
 @layer utilities {
   .v2-code-block {
-    border-color: var(--chat-edge, var(--panel-edge));
+    border-color: var(--edge, var(--panel-edge));
     border-radius: 12px;
     background: var(--chat-code-surface, var(--code-surface));
+    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 65%), rgb(255 255 255 / 4%));
   }
   .v2-code-toolbar, .v2-code-preview-head {
-    border-color: color-mix(in srgb, var(--ink) 7%, transparent);
-    background: color-mix(in srgb, var(--soft-surface) 44%, var(--chat-code-surface, var(--code-surface)));
+    border-color: var(--hairline, var(--panel-edge));
+    background: var(--fill-1, color-mix(in srgb, var(--soft-surface) 44%, var(--chat-code-surface, var(--code-surface))));
   }
   :is(.v2-code-block, .v2-activity-result) pre[data-code-wrap='true'],
   :is(.v2-code-block, .v2-activity-result) pre[data-code-wrap='true'] code {
@@ -33,7 +34,7 @@
     .v2-diagram-trigger:hover:not(:focus-visible) { border-color: var(--control-border-hover); }
   }
   .v2-inline-code {
-    background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+    background: var(--fill-2, color-mix(in srgb, var(--ink) 7%, var(--surface)));
     box-shadow: none;
   }
   .v2-markdown-link {
@@ -45,9 +46,9 @@
     transition-duration: 0ms;
   }
   .v2-markdown-table {
-    border: 1px solid var(--chat-edge, var(--panel-edge));
+    border: 1px solid var(--hairline, var(--panel-edge));
     border-radius: 10px;
-    background: color-mix(in srgb, var(--soft-surface) 18%, var(--surface));
+    background: var(--fill-1, color-mix(in srgb, var(--soft-surface) 18%, var(--surface)));
   }
   .v2-markdown-table table {
     width: 100%;
@@ -58,8 +59,8 @@
   }
   .v2-markdown-table th {
     padding: 7px 12px;
-    border-bottom: 1px solid var(--chat-edge, var(--panel-edge));
-    background: color-mix(in srgb, var(--soft-surface) 48%, var(--surface));
+    border-bottom: 1px solid var(--edge, var(--panel-edge));
+    background: var(--fill-1, color-mix(in srgb, var(--soft-surface) 48%, var(--surface)));
     color: var(--secondary-ink);
     font-size: 12px;
     font-weight: 560;
@@ -67,7 +68,7 @@
   }
   .v2-markdown-table td {
     padding: 7px 12px;
-    border-top: 1px solid color-mix(in srgb, var(--panel-edge) 68%, transparent);
+    border-top: 1px solid var(--hairline, color-mix(in srgb, var(--panel-edge) 68%, transparent));
     vertical-align: top;
   }
   .v2-markdown-table td .v2-inline-code { font-size: 0.92em; }

@@ -170,35 +170,43 @@ function ContextUsage({
       ? []
       : CONTEXT_CATEGORIES.filter((category) => breakdown[category.field] > 0);
   const credits = breakdown?.factoryCredits ?? 0;
+  const segmentFill =
+    usedPercent >= 90
+      ? 'var(--error-ink)'
+      : usedPercent >= 75
+        ? 'var(--warn-ink)'
+        : 'linear-gradient(90deg, var(--accent-soft, var(--accent)), var(--accent))';
 
   return (
     <div className="dvx-context-usage">
-      <div className="dvx-context-usage-summary">
-        <strong>{percentLabel} {t("to compaction")}</strong>
-        <span>
-          ~{formatCompactTokens(stats.used)} / {formatCompactTokens(stats.limit)} {t("Tokens")}</span>
+      <div className="dvx-context-well">
+        <div className="dvx-context-usage-summary">
+          <strong>{percentLabel} {t("to compaction")}</strong>
+          <span>
+            ~{formatCompactTokens(stats.used)} / {formatCompactTokens(stats.limit)} {t("Tokens")}</span>
+        </div>
+        <div
+          className="dvx-context-bar"
+          role="progressbar"
+          aria-label={t("Compaction progress")}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={roundedPercent}
+          aria-valuetext={`${percentLabel} of compaction threshold (${formatCount(
+            stats.used,
+          )} of ${formatCount(stats.limit)} adjusted tokens)`}
+        >
+          <span
+            className="dvx-context-bar-segment"
+            style={{
+              width: `${usedPercent}%`,
+              background: segmentFill,
+            }}
+          />
+        </div>
+        <p className="dvx-context-usage-note"
+          title={t("Based on the last model response, adjusted like the Droid CLI meter. Automatic compaction is controlled by Droid.")}>{t("Last response · Auto-compaction by Droid")}</p>
       </div>
-      <div
-        className="dvx-context-bar"
-        role="progressbar"
-        aria-label={t("Compaction progress")}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={roundedPercent}
-        aria-valuetext={`${percentLabel} of compaction threshold (${formatCount(
-          stats.used,
-        )} of ${formatCount(stats.limit)} adjusted tokens)`}
-      >
-        <span
-          className="dvx-context-bar-segment"
-          style={{
-            width: `${usedPercent}%`,
-            background: 'var(--dvx-accent)',
-          }}
-        />
-      </div>
-      <p className="dvx-context-usage-note"
-        title={t("Based on the last model response, adjusted like the Droid CLI meter. Automatic compaction is controlled by Droid.")}>{t("Last response · Auto-compaction by Droid")}</p>
       {estimateNote}
       {legend.length === 0 ? null : (
         <ul

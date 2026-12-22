@@ -229,6 +229,7 @@ export function ModelPopover({
                           );
                         }}
                       >
+                        <ModelProviderMark model={model} />
                         <span className="dvx-model-name">{modelLabel}</span>
                         {isSelected ? (
                           <span className="dvx-model-effort-suffix">
@@ -479,5 +480,25 @@ function ChevronLeftIcon(): React.JSX.Element {
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+function ModelProviderMark({ model }: { readonly model: ModelCatalogItem }): React.JSX.Element {
+  const haystack = `${model.id} ${model.displayName}`.toLocaleLowerCase();
+  const [tone, badge] = /\bclaude\b|anthropic/.test(haystack)
+    ? ['anthropic', 'C']
+    : /\bgemini\b|google/.test(haystack)
+      ? ['google', 'G']
+      : /\b(gpt|codex|o[134])\b|openai/.test(haystack)
+        ? ['openai', 'O']
+        : /\b(deepseek|glm|qwen|kimi)\b/.test(haystack)
+          ? ['open', 'D']
+          : model.isCustom
+            ? ['custom', 'BYOK']
+            : ['neutral', 'M'];
+  return (
+    <span className="dvx-model-mark" data-provider={tone} aria-hidden="true">
+      {badge.length > 1 ? '✦' : badge}
+    </span>
   );
 }

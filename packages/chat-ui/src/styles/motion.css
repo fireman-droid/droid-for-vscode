@@ -39,7 +39,7 @@
   .dvx-overlay-surface[data-motion='anchored'][data-side='left'] { --overlay-enter-x: 4px; }
   .dvx-overlay-surface[data-motion='anchored'][data-side='right'] { --overlay-enter-x: -4px; }
   .dvx-overlay-surface[data-motion='anchored'][data-state='open'] {
-    animation: dvx-anchored-in var(--motion-normal) var(--motion-ease) both;
+    animation: dvx-anchored-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .dvx-overlay-surface[data-motion='anchored'][data-state='closed'] {
     animation: dvx-anchored-out var(--motion-exit) ease-in both;

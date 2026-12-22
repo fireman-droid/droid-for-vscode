@@ -4,11 +4,11 @@
     overscroll-behavior-y: auto;
   }
   .v2-chat-surface {
-    --chat-code-surface: light-dark(#fcfcfc, #252527);
-    --chat-message-surface: light-dark(color-mix(in srgb, var(--ink) 7%, var(--surface)), color-mix(in srgb, #000 24%, var(--surface)));
-    --chat-composer-surface: light-dark(color-mix(in srgb, var(--ink) 4%, var(--surface)), color-mix(in srgb, #000 20%, var(--surface)));
-    --chat-review-surface: light-dark(color-mix(in srgb, var(--ink) 9%, var(--surface)), color-mix(in srgb, #000 12%, var(--surface)));
-    --chat-edge: color-mix(in srgb, var(--ink) 12%, transparent);
+    --chat-code-surface: var(--code-surface);
+    --chat-message-surface: light-dark(rgb(24 26 44 / 4.5%), rgb(255 255 255 / 5%));
+    --chat-composer-surface: var(--composer-surface, light-dark(rgb(255 255 255 / 86%), rgb(26 26 32 / 80%)));
+    --chat-review-surface: var(--soft-surface);
+    --chat-edge: var(--edge, color-mix(in srgb, var(--ink) 10%, transparent));
   }
   [data-theme-preference='auto'] .v2-chat-surface {
     --chat-code-surface: var(--code-surface);
@@ -61,8 +61,10 @@
   /* All three panels share one height budget; the editor stays outside their scroll area. */
   .v2-composer-panels {
     min-height: 0; max-height: min(240px, 30vh); overflow-y: auto; overscroll-behavior-y: contain;
-    margin-inline: 18px; border: 1px solid var(--chat-edge); border-bottom: 0; border-radius: 8px 8px 0 0;
-    background: light-dark(color-mix(in srgb, var(--ink) 2%, var(--surface)), color-mix(in srgb, var(--ink) 3%, var(--surface)));
+    margin-inline: 18px; border: 1px solid var(--glass-edge, var(--chat-edge)); border-bottom: 0; border-radius: 12px 12px 0 0;
+    background: var(--glass-surface, var(--overlay-surface));
+    backdrop-filter: var(--glass-filter, blur(24px) saturate(165%));
+    -webkit-backdrop-filter: var(--glass-filter, blur(24px) saturate(165%));
   }
   .v2-composer-panels:has(> .dvx-subagent-sheet) {
     display: flex; flex-direction: column; max-height: min(560px, 68vh); overflow: hidden;
@@ -97,14 +99,18 @@
     position: relative;
     container-type: inline-size;
     min-width: 0;
-    border: 1px solid var(--chat-edge, var(--field-edge));
-    border-radius: 18px;
-    background: var(--chat-composer-surface, var(--field-surface));
-    transition: border-color var(--motion-fast) var(--motion-ease);
+    border: 1px solid var(--glass-edge, var(--chat-edge));
+    border-radius: 16px;
+    background: var(--chat-composer-surface, var(--composer-surface));
+    backdrop-filter: var(--composer-filter, blur(24px) saturate(165%));
+    -webkit-backdrop-filter: var(--composer-filter, blur(24px) saturate(165%));
+    box-shadow: var(--composer-shadow);
+    transition: border-color var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease);
   }
   .v2-chat-composer:hover { border-color: var(--control-border-hover); }
   .v2-chat-composer:focus-within {
     border-color: var(--control-border-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--focus)) 14%, transparent), var(--composer-shadow);
   }
   .v2-composer-input-row {
     display: flex;
@@ -165,8 +171,9 @@
   }
   .v2-chat-composer > .v2-staged-attachments { padding: 8px 10px 0; }
   .v2-chat-surface .v2-user-message {
-    border-color: var(--chat-edge);
+    border-color: var(--hairline, var(--chat-edge));
     border-radius: 12px;
+    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 55%), rgb(255 255 255 / 4%));
   }
   .v2-chat-surface :is(.v2-user-message, .v2-user-edit-card) {
     background: var(--chat-message-surface);
@@ -276,7 +283,7 @@
     padding: 1.5px 5.5px;
     border: 0;
     border-radius: 5px;
-    background: color-mix(in srgb, var(--ink) 7.5%, var(--surface));
+    background: var(--fill-2, color-mix(in srgb, var(--ink) 7%, var(--surface)));
     color: var(--strong-ink);
     font-family: var(--font-mono);
     font-size: 12.5px;
@@ -306,9 +313,10 @@
   }
   .v2-chat-surface .v2-code-block {
     margin-block: 12px;
-    border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+    border-color: var(--edge, var(--chat-edge));
     border-radius: 12px;
     background: var(--chat-code-surface);
+    box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 65%), rgb(255 255 255 / 4%));
   }
   .v2-code-body { position: relative; min-width: 0; }
   .v2-chat-surface .v2-code-toolbar {
@@ -317,8 +325,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 6px 0 14px;
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
-    background: color-mix(in srgb, var(--ink) 2.5%, var(--chat-code-surface));
+    border-bottom: 1px solid var(--hairline, color-mix(in srgb, var(--ink) 7%, transparent));
+    background: var(--fill-1, color-mix(in srgb, var(--ink) 2.5%, var(--chat-code-surface)));
     user-select: none;
   }
   .v2-chat-surface .v2-code-language {
@@ -340,9 +348,9 @@
   .v2-chat-surface .v2-code-block pre code { font: inherit; }
   .v2-chat-surface .v2-markdown-table {
     margin-block: 12px;
-    border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+    border: 1px solid var(--hairline, var(--chat-edge));
     border-radius: 10px;
-    background: color-mix(in srgb, var(--soft-surface) 35%, var(--surface));
+    background: var(--fill-1, color-mix(in srgb, var(--soft-surface) 35%, var(--surface)));
   }
   .v2-chat-surface .v2-markdown-table table {
     font-size: 13px;
@@ -352,8 +360,8 @@
   .v2-chat-surface .v2-markdown-table th {
     padding: 8px 12px;
     border: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
-    background: color-mix(in srgb, var(--ink) 3%, transparent);
+    border-bottom: 1px solid var(--edge, var(--chat-edge));
+    background: var(--fill-1, color-mix(in srgb, var(--ink) 3%, transparent));
     color: var(--secondary-ink);
     font-size: 12px;
     font-weight: 560;
@@ -363,7 +371,7 @@
   .v2-chat-surface .v2-markdown-table td {
     padding: 8px 12px;
     border: 0;
-    border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+    border-top: 1px solid var(--hairline, color-mix(in srgb, var(--ink) 7%, transparent));
     background: transparent;
     font-size: 13px;
     line-height: 19px;

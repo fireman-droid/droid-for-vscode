@@ -140,62 +140,119 @@
     --motion-exit: 100ms;
     --motion-ease: cubic-bezier(.2, .8, .2, 1);
     --control-radius: 6px;
-    --control-border-hover: color-mix(in srgb, var(--ink) 18%, var(--surface));
-    --control-border-focus: color-mix(in srgb, var(--ink) 24%, var(--surface));
-    --control-surface-hover: color-mix(in srgb, var(--ink) 6%, var(--surface));
-    --control-surface-active: color-mix(in srgb, var(--ink) 9%, var(--surface));
-    --text-selection-background: color-mix(in srgb, var(--link-ink) 24%, transparent);
-    --panel-edge: color-mix(in srgb, var(--edge) 75%, var(--surface));
-    --overlay-shadow: 0 2px 5px rgb(0 0 0 / 4%), 0 8px 24px rgb(0 0 0 / 8%);
-    --surface: #fafafa;
-    --ink: #292929;
-    --muted-ink: #6b6b70;
-    --soft-surface: #f0f0f0;
-    --overlay-surface: #ffffff;
-    --hover-surface: var(--control-surface-hover);
-    --action: #292929;
-    --action-ink: #ffffff;
-    --edge: #dedee2;
-    --field-edge: #dedee2;
+    --overlay-radius: 14px;
+    --surface: #f5f5f3;
+    --soft-surface: #ecece9;
+    --well-surface: #e9e9e6;
+    --code-surface: #f0f0ed;
     --field-surface: #ffffff;
-    --strong-ink: #202024;
-    --secondary-ink: #57575c;
-    --edge-strong: #85858d;
-    --code-surface: #f4f4f5;
-    --well-surface: #f4f4f5;
-    --command-string: #4f7e3e;
-    --focus: #65656c;
-    --error-ink: #b52c40;
-    --link-ink: #006ab1;
-    --syntax-keyword: #7b2cbf;
-    --syntax-string: #a31515;
-    --syntax-number: #087f23;
+    --overlay-surface: #fafaf9;
+    --strong-ink: #141519;
+    --ink: #1b1c20;
+    --secondary-ink: #52545d;
+    --muted-ink: #6b6e78;
+    --fill-1: rgb(24 26 44 / 3%);
+    --fill-2: rgb(24 26 44 / 6%);
+    --fill-3: rgb(24 26 44 / 10%);
+    --fill-4: rgb(24 26 44 / 14%);
+    --hairline: rgb(24 26 44 / 7%);
+    --edge: rgb(24 26 44 / 10%);
+    --edge-strong: rgb(24 26 44 / 20%);
+    --panel-edge: var(--hairline);
+    --field-edge: var(--edge);
+    --control-surface-hover: var(--fill-2);
+    --control-surface-active: var(--fill-3);
+    --hover-surface: var(--control-surface-hover);
+    --control-border-hover: rgb(24 26 44 / 16%);
+    --control-border-focus: rgb(59 108 255 / 48%);
+    --glass-surface: rgb(252 252 253 / 82%);
+    --glass-filter: blur(24px) saturate(180%);
+    --glass-edge: rgb(24 26 44 / 9%);
+    --overlay-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 92%),
+      0 0 0 0.5px rgb(24 26 44 / 13%),
+      0 2px 6px rgb(24 26 44 / 5%),
+      0 12px 30px -8px rgb(24 26 44 / 14%);
+    --composer-surface: rgb(255 255 255 / 86%);
+    --composer-filter: blur(24px) saturate(175%);
+    --composer-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 95%),
+      0 0 0 0.5px rgb(24 26 44 / 10%),
+      0 2px 6px rgb(24 26 44 / 4%),
+      0 12px 30px -10px rgb(24 26 44 / 13%);
+    --accent: #3b6cff;
+    --accent-soft: #5ea3ff;
+    --accent-ink: #2448c4;
+    --focus: #3b6cff;
+    --action: #1b1c20;
+    --action-ink: #ffffff;
+    --ok-ink: #15784b;
+    --warn-ink: #9a5a00;
+    --error-ink: #c4262e;
+    --link-ink: #2557d6;
+    --text-selection-background: rgb(59 108 255 / 18%);
+    --syntax-keyword: #6e3bc7;
+    --syntax-string: #a63228;
+    --syntax-number: #157347;
+    --command-string: #2b7a4b;
   }
 
   :root[data-theme='dark'], .agent-chat-ui[data-theme='dark'] {
     color-scheme: dark;
-    --surface: #1e1e20;
-    --ink: #e4e4e7;
-    --muted-ink: #a1a1aa;
-    --soft-surface: #2a2a2d;
-    --overlay-surface: #2a2a2e;
-    --action: #3b4858;
-    --action-ink: #e1e5eb;
-    --edge: #3e3e44;
-    --field-edge: #3e3e44;
-    --field-surface: #242427;
-    --strong-ink: #f0f0f2;
-    --secondary-ink: #b6b6bd;
-    --edge-strong: #777780;
-    --code-surface: #262629;
-    --well-surface: #262629;
-    --command-string: #b3bd8f;
-    --focus: #66788a;
-    --error-ink: #f08088;
-    --link-ink: #4daafc;
-    --syntax-keyword: #b180d7;
-    --syntax-string: #ce9178;
-    --syntax-number: #b5cea8;
+    --surface: #0f0f12;
+    --soft-surface: #17171c;
+    --well-surface: #141419;
+    --code-surface: #15151a;
+    --field-surface: #18181e;
+    --overlay-surface: #1d1d23;
+    --strong-ink: #f3f3f6;
+    --ink: #e8e8ed;
+    --secondary-ink: #a2a3ad;
+    --muted-ink: #848692;
+    --fill-1: rgb(255 255 255 / 3.5%);
+    --fill-2: rgb(255 255 255 / 6.5%);
+    --fill-3: rgb(255 255 255 / 10.5%);
+    --fill-4: rgb(255 255 255 / 15%);
+    --hairline: rgb(255 255 255 / 7%);
+    --edge: rgb(255 255 255 / 10%);
+    --edge-strong: rgb(255 255 255 / 20%);
+    --panel-edge: var(--hairline);
+    --field-edge: var(--edge);
+    --control-surface-hover: var(--fill-2);
+    --control-surface-active: var(--fill-3);
+    --hover-surface: var(--control-surface-hover);
+    --control-border-hover: rgb(255 255 255 / 16%);
+    --control-border-focus: rgb(93 142 255 / 50%);
+    --glass-surface: rgb(25 25 31 / 82%);
+    --glass-filter: blur(24px) saturate(160%) brightness(0.92);
+    --glass-edge: rgb(255 255 255 / 10%);
+    --overlay-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 9%),
+      0 0 0 0.5px rgb(0 0 0 / 68%),
+      0 2px 6px rgb(0 0 0 / 38%),
+      0 14px 36px -8px rgb(0 0 0 / 64%);
+    --composer-surface: rgb(26 26 32 / 80%);
+    --composer-filter: blur(24px) saturate(160%) brightness(0.9);
+    --composer-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 8%),
+      0 0 0 0.5px rgb(0 0 0 / 62%),
+      0 4px 12px rgb(0 0 0 / 34%),
+      0 16px 40px -12px rgb(0 0 0 / 68%);
+    --accent: #5d8eff;
+    --accent-soft: #44cfff;
+    --accent-ink: #9dbcff;
+    --focus: #5d8eff;
+    --action: #ededf1;
+    --action-ink: #0f0f12;
+    --ok-ink: #3ecf8e;
+    --warn-ink: #f5a524;
+    --error-ink: #ff7b7f;
+    --link-ink: #7ea8ff;
+    --text-selection-background: rgb(93 142 255 / 26%);
+    --syntax-keyword: #c49bff;
+    --syntax-string: #f0a488;
+    --syntax-number: #7ed4a6;
+    --command-string: #8ad4a4;
   }
 
   .agent-chat-ui {
@@ -210,6 +267,8 @@
     color: var(--ink);
     font-family: var(--chat-font-sans, 'Segoe UI'), sans-serif;
     font-size: 13px;
+    letter-spacing: -0.003em;
+    -webkit-font-smoothing: antialiased;
   }
   * {
     scrollbar-width: thin;

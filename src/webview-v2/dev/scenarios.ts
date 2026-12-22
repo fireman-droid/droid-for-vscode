@@ -95,6 +95,24 @@ function baseSnapshot(
         limit: 200_000,
       },
     },
+    tokenUsage: {
+      cumulative: {
+        inputTokens: 11_400,
+        outputTokens: 3_200,
+        cacheReadTokens: 6_800,
+        cacheCreationTokens: 1_800,
+        thinkingTokens: 800,
+        factoryCredits: 0.42,
+      },
+      lastTurn: {
+        inputTokens: 4_200,
+        outputTokens: 1_450,
+        cacheReadTokens: 3_100,
+        cacheCreationTokens: 600,
+        thinkingTokens: 380,
+        factoryCredits: 0.16,
+      },
+    },
     modelCatalog: {
       status: 'ready',
       items: [
@@ -109,6 +127,18 @@ function baseSnapshot(
           displayName: 'Claude Opus 4.6',
           supportedReasoningEfforts: ['low', 'medium', 'high'],
           defaultReasoningEffort: 'low', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
+        },
+        {
+          id: 'factory/gemini-2.5-pro',
+          displayName: 'Gemini 2.5 Pro',
+          supportedReasoningEfforts: ['low', 'medium', 'high'],
+          defaultReasoningEffort: 'medium', isCustom: false, supportsImages: true, supportsImageGeneration: false, disabled: false,
+        },
+        {
+          id: 'custom:deepseek-r1',
+          displayName: 'DeepSeek R1',
+          supportedReasoningEfforts: ['low', 'medium', 'high'],
+          defaultReasoningEffort: 'high', isCustom: true, supportsImages: false, supportsImageGeneration: false, disabled: false,
         },
       ],
     },

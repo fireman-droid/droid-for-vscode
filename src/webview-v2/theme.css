@@ -25,26 +25,35 @@
   :root {
     --chat-font-sans: var(--vscode-font-family, 'Segoe UI');
     --chat-font-mono: var(--vscode-editor-font-family, Consolas);
-    --review-question-ink: #ff5a00;
-    --text-selection-background: light-dark(rgb(119 128 143 / 23%), rgb(174 181 194 / 28%));
+    --review-question-ink: var(--accent-ink);
+    --text-selection-background: light-dark(rgb(59 108 255 / 18%), rgb(93 142 255 / 26%));
   }
   :root[data-theme-preference='auto'] {
     /* Editor text and its background are a pair. Workbench descriptions and
        button fills are not suitable text/surface tokens for a transcript. */
-    --surface: var(--vscode-editor-background, light-dark(#fafafa, #1e1e20));
-    --ink: var(--vscode-editor-foreground, light-dark(#292929, #ececf1));
+    --surface: var(--vscode-editor-background, light-dark(#f5f5f3, #0f0f12));
+    --ink: var(--vscode-editor-foreground, light-dark(#1b1c20, #e8e8ed));
     --strong-ink: var(--ink);
-    --secondary-ink: color-mix(in srgb, var(--ink) 94%, var(--surface));
-    --muted-ink: color-mix(in srgb, var(--ink) 85%, var(--surface));
-    --soft-surface: color-mix(in srgb, var(--ink) 7%, var(--surface));
-    --overlay-surface: color-mix(in srgb, var(--ink) 6%, var(--surface));
+    --secondary-ink: color-mix(in oklab, var(--ink) 72%, var(--surface));
+    --muted-ink: color-mix(in oklab, var(--ink) 56%, var(--surface));
+    --fill-1: color-mix(in srgb, var(--ink) 3.5%, transparent);
+    --fill-2: color-mix(in srgb, var(--ink) 6.5%, transparent);
+    --fill-3: color-mix(in srgb, var(--ink) 10.5%, transparent);
+    --fill-4: color-mix(in srgb, var(--ink) 14%, transparent);
+    --soft-surface: color-mix(in oklab, var(--ink) 4.5%, var(--surface));
+    --overlay-surface: color-mix(in oklab, var(--ink) 7%, var(--surface));
+    --glass-surface: color-mix(in srgb, var(--overlay-surface) 84%, transparent);
+    --glass-edge: color-mix(in srgb, var(--ink) 11%, transparent);
+    --composer-surface: color-mix(in srgb, var(--overlay-surface) 82%, transparent);
     --hover-surface: var(--control-surface-hover);
-    --field-surface: color-mix(in srgb, var(--ink) 4%, var(--surface));
-    --code-surface: color-mix(in srgb, var(--ink) 3%, var(--surface));
+    --field-surface: color-mix(in oklab, var(--ink) 3.5%, var(--surface));
+    --code-surface: color-mix(in oklab, var(--ink) 3.5%, var(--surface));
     --well-surface: var(--code-surface);
-    --edge: color-mix(in srgb, var(--ink) 14%, var(--surface));
+    --hairline: color-mix(in srgb, var(--ink) 7.5%, transparent);
+    --edge: color-mix(in srgb, var(--ink) 11%, transparent);
+    --panel-edge: var(--hairline);
     --field-edge: var(--edge);
-    --edge-strong: color-mix(in srgb, var(--ink) 45%, var(--surface));
+    --edge-strong: color-mix(in srgb, var(--ink) 28%, transparent);
     --action: var(--vscode-button-background, light-dark(#006ab1, #315b85));
     --action-ink: var(--vscode-button-foreground, #ffffff);
     --focus: var(--vscode-focusBorder, light-dark(#006ab1, #91caff));

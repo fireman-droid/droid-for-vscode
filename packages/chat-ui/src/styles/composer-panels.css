@@ -1,19 +1,19 @@
 @layer components {
   .v2-composer-panel {
-    --dvx-accent: var(--muted-ink);
-    --dvx-ctx-1: #262626;
-    --dvx-ctx-2: #525252;
-    --dvx-ctx-3: #737373;
-    --dvx-ctx-4: #a3a3a3;
-    --dvx-ctx-5: #d4d4d4;
+    --dvx-accent: var(--accent, #5d8eff);
+    --dvx-ctx-1: oklch(56% 0.14 255);
+    --dvx-ctx-2: oklch(56% 0.13 155);
+    --dvx-ctx-3: oklch(56% 0.13 300);
+    --dvx-ctx-4: oklch(58% 0.13 70);
+    --dvx-ctx-5: oklch(56% 0.13 355);
     @apply text-[13px] leading-normal;
   }
   [data-theme='dark'] .v2-composer-panel {
-    --dvx-ctx-1: #d4d4d4;
-    --dvx-ctx-2: #a3a3a3;
-    --dvx-ctx-3: #737373;
-    --dvx-ctx-4: #525252;
-    --dvx-ctx-5: #262626;
+    --dvx-ctx-1: oklch(70% 0.12 255);
+    --dvx-ctx-2: oklch(70% 0.12 155);
+    --dvx-ctx-3: oklch(70% 0.11 300);
+    --dvx-ctx-4: oklch(74% 0.12 75);
+    --dvx-ctx-5: oklch(70% 0.12 355);
   }
   .v2-composer-panel .dvx-visually-hidden { @apply sr-only; }
   .v2-composer-panel .dvx-composer-popover { @apply min-w-0; }
@@ -23,18 +23,18 @@
   .v2-composer-panel button { @apply outline-none; }
   .v2-composer-panel button:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
   .v2-composer-panel button:disabled { @apply cursor-default; }
-  .v2-composer-panel button:hover:where(:not(:disabled, [role='radio'], [role='switch'], [role='checkbox'], .dvx-model-popover button, .dvx-context-icon-button, .dvx-limits-tab)) { background: var(--control-surface-hover); }
-  .v2-composer-panel button:active:where(:not(:disabled, [role='radio'], [role='switch'], [role='checkbox'], .dvx-model-popover button, .dvx-context-icon-button, .dvx-limits-tab)) { background: var(--control-surface-active); }
+  .v2-composer-panel button:hover:where(:not(:disabled, [role='radio'], [role='switch'], [role='checkbox'], .dvx-model-popover button, .dvx-context-icon-button, .dvx-limits-tab, .dvx-context-compact-button)) { background: var(--control-surface-hover); }
+  .v2-composer-panel button:active:where(:not(:disabled, [role='radio'], [role='switch'], [role='checkbox'], .dvx-model-popover button, .dvx-context-icon-button, .dvx-limits-tab, .dvx-context-compact-button)) { background: var(--control-surface-active); }
   .v2-composer-panel .dvx-popover-message { @apply m-[5px] break-words text-xs text-muted-foreground; }
   .v2-composer-panel .dvx-error-text { @apply text-destructive; }
-  .v2-composer-panel .dvx-settings-divider { @apply mx-0.5 my-[5px] h-px; background: var(--panel-edge); }
+  .v2-composer-panel .dvx-settings-divider { @apply mx-0.5 my-[5px] h-px; background: var(--hairline, var(--panel-edge)); }
   .v2-composer-panel .dvx-settings-search-shell,
   .v2-composer-panel .dvx-model-search-shell {
-    @apply grid min-w-0 shrink-0 grid-cols-[16px_minmax(0,1fr)] items-center gap-2 border-b border-[var(--panel-edge)] px-2 text-muted-foreground;
+    @apply grid min-w-0 shrink-0 grid-cols-[16px_minmax(0,1fr)] items-center gap-2 border-b border-[var(--hairline,var(--panel-edge))] px-2 text-muted-foreground;
     transition: border-color var(--motion-fast) var(--motion-ease);
   }
   .v2-composer-panel .dvx-settings-search-shell { @apply -mx-1.5 -mt-1.5 mb-0.5 px-3.5; }
-  .v2-composer-panel .dvx-model-search-shell { @apply px-2.5; }
+  .v2-composer-panel .dvx-model-search-shell { @apply h-10 px-3; }
   .v2-composer-panel .dvx-settings-search-shell .dvx-search-icon,
   .v2-composer-panel .dvx-model-search-shell > svg { @apply pointer-events-none size-3.5 justify-self-center; }
   .v2-composer-panel .dvx-settings-search,
@@ -85,28 +85,34 @@
   }
   .v2-composer-panel .dvx-model-panel { @apply flex min-h-0 flex-col; }
   .v2-composer-panel .dvx-model-scroll { @apply min-h-0; }
-  .v2-composer-panel .dvx-model-viewport { @apply h-auto max-h-[240px] pr-1.5; }
-  .v2-composer-panel .dvx-model-list { @apply grid px-1 py-1; }
-  .v2-composer-panel .dvx-model-row { @apply flex h-7 min-w-0 items-center gap-0.5 rounded pr-1; transition: background-color var(--motion-fast) var(--motion-ease); }
-  .v2-composer-panel .dvx-model-row[aria-current='true'] { background: var(--control-surface-active); }
+  .v2-composer-panel .dvx-model-viewport { @apply h-auto max-h-[280px] pr-1.5; }
+  .v2-composer-panel .dvx-model-list { @apply grid gap-0.5 p-1.5; }
+  .v2-composer-panel .dvx-model-row { @apply flex min-h-8 min-w-0 items-center gap-0.5 rounded-[8px] px-1; transition: background-color var(--motion-fast) var(--motion-ease); }
+  .v2-composer-panel .dvx-model-row[aria-current='true'] { background: var(--fill-3, var(--control-surface-active)); }
   .v2-composer-panel .dvx-model-row:hover:has(.dvx-model-choice:enabled),
-  .v2-composer-panel .dvx-model-row:focus-within { background: var(--control-surface-hover); }
+  .v2-composer-panel .dvx-model-row:focus-within { background: var(--fill-2, var(--control-surface-hover)); transition-duration: 0ms; }
   .v2-composer-panel .dvx-model-row[aria-current='true']:hover,
-  .v2-composer-panel .dvx-model-row[aria-current='true']:focus-within { background: var(--control-surface-active); }
-  .v2-composer-panel .dvx-model-choice { @apply flex h-7 min-w-0 flex-1 items-center gap-1 pl-1.5 pr-0.5 text-left; }
-  .v2-composer-panel .dvx-model-name { @apply min-w-0 truncate text-xs font-normal leading-5; }
-  .v2-composer-panel .dvx-model-source { @apply ml-auto shrink-0 text-[10px] text-muted-foreground; }
-  .v2-composer-panel .dvx-model-effort-suffix { @apply shrink-0 whitespace-nowrap text-[11px] text-muted-foreground; }
-  .v2-composer-panel .dvx-model-edit { @apply ml-auto grid size-6 shrink-0 place-items-center rounded text-muted-foreground; }
+  .v2-composer-panel .dvx-model-row[aria-current='true']:focus-within { background: var(--fill-3, var(--control-surface-active)); }
+  .v2-composer-panel .dvx-model-choice { @apply flex h-8 min-w-0 flex-1 items-center gap-2 pl-1.5 pr-1 text-left; }
+  .v2-composer-panel .dvx-model-mark { @apply inline-grid size-[18px] shrink-0 place-items-center rounded-[5px] text-[10px] font-semibold leading-none; background: var(--fill-2); color: var(--secondary-ink); }
+  .v2-composer-panel .dvx-model-mark[data-provider='google'] { background: rgb(66 133 244 / 14%); color: light-dark(#2457d6, #8cb4ff); }
+  .v2-composer-panel .dvx-model-mark[data-provider='openai'] { background: rgb(16 163 127 / 14%); color: light-dark(#0e7c61, #56d4ae); }
+  .v2-composer-panel .dvx-model-mark[data-provider='anthropic'] { background: rgb(217 119 87 / 15%); color: light-dark(#b24c2b, #f09e82); }
+  .v2-composer-panel .dvx-model-mark[data-provider='open'] { background: rgb(139 92 246 / 14%); color: light-dark(#6d3fd6, #b79cff); }
+  .v2-composer-panel .dvx-model-name { @apply min-w-0 truncate text-[12.5px] font-normal leading-5; }
+  .v2-composer-panel .dvx-model-row[aria-current='true'] .dvx-model-name { @apply font-medium text-foreground; }
+  .v2-composer-panel .dvx-model-source { @apply ml-auto shrink-0 rounded-[5px] px-1.5 py-0.5 text-[10px] font-medium leading-4 text-muted-foreground; background: var(--fill-2); }
+  .v2-composer-panel .dvx-model-effort-suffix { @apply shrink-0 whitespace-nowrap rounded-[5px] px-1.5 py-0.5 text-[10.5px] leading-4 text-muted-foreground; background: var(--fill-2); }
+  .v2-composer-panel .dvx-model-edit { @apply ml-auto grid size-6 shrink-0 place-items-center rounded-[6px] text-muted-foreground; }
   .v2-composer-panel .dvx-model-row:hover .dvx-model-edit,
   .v2-composer-panel .dvx-model-row:focus-within .dvx-model-edit { @apply opacity-100; }
   .v2-composer-panel .dvx-pencil-icon,
   .v2-composer-panel .dvx-model-check { @apply size-3.5 shrink-0 text-muted-foreground; }
-  .v2-composer-panel .dvx-model-check { @apply ml-auto mr-1; }
+  .v2-composer-panel .dvx-model-check { @apply ml-auto mr-1; color: var(--ok-ink, var(--ink)); }
   .v2-composer-panel .dvx-model-row .dvx-model-check { @apply ml-0; }
-  .v2-composer-panel .dvx-model-footer { @apply flex min-w-0 items-center gap-1 border-t border-[var(--panel-edge)] p-1; }
+  .v2-composer-panel .dvx-model-footer { @apply flex min-w-0 items-center gap-1 border-t border-[var(--hairline,var(--panel-edge))] p-1.5; }
   .v2-composer-panel .dvx-model-footer:empty { display: none; }
-  .v2-composer-panel .dvx-model-spec-row { @apply flex h-7 min-w-0 flex-1 items-center gap-2 rounded px-1.5 text-left text-xs; }
+  .v2-composer-panel .dvx-model-spec-row { @apply flex h-7 min-w-0 flex-1 items-center gap-2 rounded-[8px] px-2 text-left text-xs; }
   .v2-composer-panel .dvx-model-spec-row-label { @apply shrink-0 whitespace-nowrap; }
   .v2-composer-panel .dvx-model-spec-row-right { @apply flex min-w-0 items-center gap-1 overflow-hidden; }
   .v2-composer-panel .dvx-model-spec-row-value { @apply truncate text-xs text-muted-foreground; }
@@ -133,39 +139,42 @@
   .v2-composer-panel .dvx-current-model > div { @apply min-w-0 px-2 py-1; }
   .v2-composer-panel .dvx-current-model dt { @apply text-muted-foreground; }
   .v2-composer-panel .dvx-current-model dd { @apply truncate; }
-  .v2-composer-panel .dvx-context-head { @apply flex min-h-9 items-center justify-between gap-2 px-3 pt-2 pb-1; }
-  .v2-composer-panel .dvx-context-head-title { @apply text-[13px] font-medium leading-5; }
+  .v2-composer-panel .dvx-context-head { @apply flex min-h-10 items-center justify-between gap-2 px-3.5 pt-2.5 pb-1.5; }
+  .v2-composer-panel .dvx-context-head-title { @apply text-[13px] font-medium leading-5 text-foreground; }
   .v2-composer-panel .dvx-context-head-actions { @apply inline-flex items-center gap-0.5; }
-  .v2-composer-panel .dvx-context-icon-button { @apply grid size-6 place-items-center rounded border-0 bg-transparent text-muted-foreground outline-none transition-colors disabled:opacity-50; }
-  .v2-composer-panel .dvx-context-icon-button:hover:not(:disabled) { @apply bg-transparent text-foreground; }
+  .v2-composer-panel .dvx-context-icon-button { @apply grid size-6 place-items-center rounded-[6px] border-0 bg-transparent text-muted-foreground outline-none transition-colors disabled:opacity-50; }
+  .v2-composer-panel .dvx-context-icon-button:hover:not(:disabled) { background: var(--fill-2); color: var(--ink); transition-duration: 0ms; }
   .v2-composer-panel .dvx-context-icon-button:focus-visible { outline: none; }
   .v2-composer-panel .dvx-context-icon-button svg { @apply size-3.5; }
   .v2-composer-panel .dvx-context-refresh-spinning,
   .v2-composer-panel .dvx-compact-spinner { @apply animate-spin motion-reduce:animate-none; }
-  .v2-composer-panel .dvx-context-usage { @apply px-3 pt-1; }
+  .v2-composer-panel .dvx-context-usage { @apply px-3.5 pb-2 pt-1; }
+  .v2-composer-panel .dvx-context-well { @apply mb-2.5 rounded-[10px] p-3; background: var(--fill-1); box-shadow: inset 0 0 0 1px var(--hairline, var(--panel-edge)); }
+  .v2-composer-panel .dvx-context-well > .dvx-context-usage-note { @apply mb-0 mt-1; }
   .v2-composer-panel .dvx-context-usage-summary { @apply flex items-baseline justify-between gap-2.5; }
-  .v2-composer-panel .dvx-context-usage-summary strong { @apply text-[13px] font-medium leading-5; }
+  .v2-composer-panel .dvx-context-usage-summary strong { @apply text-[13px] font-medium leading-5 text-foreground; }
   .v2-composer-panel .dvx-context-usage-summary > span { @apply text-xs tabular-nums text-muted-foreground; }
-  .v2-composer-panel .dvx-context-bar { @apply my-2 flex h-1 gap-0.5 overflow-hidden rounded-sm bg-border; }
-  .v2-composer-panel .dvx-context-bar-segment { @apply block h-full min-w-0 shrink-0 rounded-sm; }
+  .v2-composer-panel .dvx-context-bar { @apply my-2.5 flex h-1.5 gap-0.5 overflow-hidden rounded-full; background: var(--fill-2); }
+  .v2-composer-panel .dvx-context-bar-segment { @apply block h-full min-w-0 shrink-0 rounded-full; }
   .v2-composer-panel .dvx-context-usage-note { @apply mb-2 mt-1 text-[11px] leading-[15px] text-muted-foreground; }
-  .v2-composer-panel .dvx-context-legend { @apply mb-1 grid list-none p-0; }
-  .v2-composer-panel .dvx-context-legend-row { @apply flex min-h-[26px] items-center gap-2; }
-  .v2-composer-panel .dvx-context-legend-swatch { @apply block size-2.5 shrink-0 rounded-sm; }
+  .v2-composer-panel .dvx-context-legend { @apply mb-1 grid list-none gap-0.5 p-0; }
+  .v2-composer-panel .dvx-context-legend-row { @apply flex min-h-6 items-center gap-2; }
+  .v2-composer-panel .dvx-context-legend-swatch { @apply block size-2 shrink-0 rounded-full; }
   .v2-composer-panel .dvx-context-legend-credits .dvx-context-legend-swatch { @apply bg-muted-foreground; }
-  .v2-composer-panel .dvx-context-legend-label { @apply min-w-0 flex-1 truncate text-[13px] text-muted-foreground; }
-  .v2-composer-panel .dvx-context-legend-value { @apply shrink-0 text-xs tabular-nums text-muted-foreground; }
-  .v2-composer-panel .dvx-context-compact { @apply border-t border-[var(--panel-edge)] p-1; }
-  .v2-composer-panel .dvx-context-compact-button { @apply flex min-h-7 w-full items-center justify-center gap-1.5 rounded px-2 py-1 text-xs disabled:opacity-50; }
+  .v2-composer-panel .dvx-context-legend-label { @apply min-w-0 flex-1 truncate text-[12.5px] text-muted-foreground; }
+  .v2-composer-panel .dvx-context-legend-value { @apply shrink-0 text-xs tabular-nums text-foreground/85; }
+  .v2-composer-panel .dvx-context-compact { @apply border-t border-[var(--hairline,var(--panel-edge))] p-1.5; }
+  .v2-composer-panel .dvx-context-compact-button { @apply flex min-h-[30px] w-full items-center justify-center gap-1.5 rounded-[8px] px-2.5 py-1 text-xs font-medium text-foreground disabled:opacity-50; background: var(--fill-2); }
+  .v2-composer-panel .dvx-context-compact-button:hover:not(:disabled) { background: var(--fill-3); transition-duration: 0ms; }
   .v2-composer-panel .dvx-limits-popover { @apply pb-3; }
-  .v2-composer-panel .dvx-limits-tabs { @apply mr-1 inline-flex items-center overflow-hidden rounded-[5px] border border-[var(--panel-edge)] p-0.5; background: color-mix(in srgb, var(--ink) 3%, transparent); }
-  .v2-composer-panel .dvx-limits-tab { @apply rounded-[3.5px] border-0 bg-transparent px-2 py-[3px] text-[11px] font-medium leading-4 text-muted-foreground outline-none transition-colors; }
+  .v2-composer-panel .dvx-limits-tabs { @apply mr-1 inline-flex items-center overflow-hidden rounded-[8px] border border-[var(--hairline,var(--panel-edge))] p-0.5; background: var(--fill-1); }
+  .v2-composer-panel .dvx-limits-tab { @apply rounded-[6px] border-0 bg-transparent px-2.5 py-[3px] text-[11px] font-medium leading-4 text-muted-foreground outline-none transition-colors; }
   .v2-composer-panel .dvx-limits-tab:hover:not(:disabled):not([data-active='true']) { @apply bg-transparent text-foreground; }
   .v2-composer-panel .dvx-limits-tab:focus-visible { outline: none; }
   .v2-composer-panel .dvx-limits-tab[data-active='true'],
   .v2-composer-panel .dvx-limits-tab[data-active='true']:hover:not(:disabled),
-  .v2-composer-panel .dvx-limits-tab[data-active='true']:active:not(:disabled) { background: var(--ink); color: var(--surface); }
-  .v2-composer-panel .dvx-limits-body { @apply px-3 pt-1.5; }
+  .v2-composer-panel .dvx-limits-tab[data-active='true']:active:not(:disabled) { background: var(--fill-3); color: var(--ink); }
+  .v2-composer-panel .dvx-limits-body { @apply px-3.5 pt-1.5; }
   .v2-composer-panel .dvx-limits-list { @apply m-0 grid list-none gap-3.5 p-0; }
   .v2-composer-panel .dvx-limits-item { @apply grid gap-1.5; }
   .v2-composer-panel .dvx-limits-row { @apply flex items-baseline justify-between gap-2; }
@@ -173,9 +182,9 @@
   .v2-composer-panel .dvx-limits-percent { @apply text-[11.5px] font-normal tabular-nums text-muted-foreground; }
   .v2-composer-panel .dvx-limits-meta { @apply inline-flex shrink-0 items-center gap-1 text-[11.5px] tabular-nums text-muted-foreground; }
   .v2-composer-panel .dvx-limits-reset-icon { @apply size-3 shrink-0; }
-  .v2-composer-panel .dvx-limits-track { @apply h-[5px] w-full overflow-hidden rounded-full; background: color-mix(in srgb, var(--ink) 11%, transparent); }
-  .v2-composer-panel .dvx-limits-fill { @apply block h-full rounded-full; background: #ff5719; transition: width 240ms var(--motion-ease); }
-  .v2-composer-panel .dvx-limits-extra { @apply mt-3 flex items-center justify-between border-t border-[var(--panel-edge)] pt-2 text-xs text-muted-foreground; }
+  .v2-composer-panel .dvx-limits-track { @apply h-1.5 w-full overflow-hidden rounded-full; background: var(--fill-2); }
+  .v2-composer-panel .dvx-limits-fill { @apply block h-full rounded-full; background: linear-gradient(90deg, var(--accent-soft, var(--accent)), var(--accent)); transition: width 240ms var(--motion-ease); }
+  .v2-composer-panel .dvx-limits-extra { @apply mt-3 flex items-center justify-between border-t border-[var(--hairline,var(--panel-edge))] pt-2 text-xs text-muted-foreground; }
   .v2-composer-panel .dvx-panel-head { @apply flex min-h-9 items-center justify-between gap-2 border-b border-[var(--panel-edge)] px-3 py-1.5; }
   .v2-composer-panel .dvx-panel-title { @apply min-w-0 truncate text-xs font-medium; }
   .v2-composer-panel .dvx-panel-back { @apply -ml-1.5 inline-flex min-w-0 items-center gap-[5px] rounded-md py-[3px] pl-1 pr-2; }

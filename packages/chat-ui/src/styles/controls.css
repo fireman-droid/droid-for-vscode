@@ -51,8 +51,15 @@
       background-color var(--motion-normal) var(--motion-ease);
   }
   .dvx-tab { border-radius: var(--control-radius) var(--control-radius) 0 0; }
+  .dvx-overlay-surface {
+    background: var(--glass-surface, var(--overlay-surface));
+    backdrop-filter: var(--glass-filter, blur(24px) saturate(170%));
+    -webkit-backdrop-filter: var(--glass-filter, blur(24px) saturate(170%));
+    border-color: var(--glass-edge, var(--panel-edge));
+    box-shadow: var(--overlay-shadow);
+  }
   .dvx-menu-item {
-    --menu-highlight-surface: color-mix(in srgb, var(--ink) 9%, var(--overlay-surface));
+    --menu-highlight-surface: var(--fill-2, color-mix(in srgb, var(--ink) 7%, var(--overlay-surface)));
     outline: none;
     transition: background-color 150ms var(--motion-ease),
       color 150ms var(--motion-ease);
@@ -60,6 +67,7 @@
   .dvx-menu-item:where([data-highlighted], :focus-visible):not(:disabled, [data-disabled], [aria-disabled='true']) {
     background: var(--menu-highlight-surface);
     color: var(--ink);
+    transition-duration: 0ms;
   }
   .dvx-resize-handle { position: absolute; inset: 0 0 0 auto; z-index: 1; width: 8px; cursor: col-resize; touch-action: none; user-select: none; outline: none; }
   .dvx-resize-handle::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 2px; background: transparent; }
