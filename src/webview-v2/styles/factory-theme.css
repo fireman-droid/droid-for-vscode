@@ -3,7 +3,7 @@
 @layer utilities {
   @media (prefers-reduced-motion: no-preference) {
     :root:is([data-theme-preference='light'], [data-theme-preference='dark']) :is(.v2-chat-composer, .v2-btw-composer) {
-      transition: border-color 200ms ease, box-shadow 200ms ease;
+      transition: border-color 380ms cubic-bezier(.22, 1, .36, 1), box-shadow 380ms cubic-bezier(.22, 1, .36, 1), background-color 380ms cubic-bezier(.22, 1, .36, 1);
     }
   }
 

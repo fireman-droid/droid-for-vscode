@@ -200,7 +200,7 @@ export function WorkspaceHubPopover({
         align="end"
         side="bottom"
         sideOffset={8}
-        className="v2-composer-panel dvx-workspace-hub w-[min(264px,calc(100vw-24px))] p-0"
+        className="v2-composer-panel dvx-workspace-hub w-[min(224px,calc(100vw-24px))] p-0"
       >
         <section className="dvx-hub-section" aria-label={t('Overview')}>
           <div data-ui-notice="" className="dvx-hub-label">

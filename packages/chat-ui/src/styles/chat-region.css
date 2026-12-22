@@ -173,22 +173,31 @@
     background-image: var(--glass-sheen, none);
     -webkit-backdrop-filter: var(--composer-filter, blur(26px) saturate(185%));
     backdrop-filter: var(--composer-filter, blur(26px) saturate(185%));
-    box-shadow: var(--composer-shadow);
-    transition: box-shadow 280ms cubic-bezier(.22, 1, .36, 1), background-color 280ms cubic-bezier(.22, 1, .36, 1);
+    box-shadow:
+      0 0 0 1px transparent,
+      0 0 0 3px transparent,
+      0 10px 26px -10px transparent,
+      inset 0 1px 0 transparent,
+      inset 0 0 0 1px transparent,
+      var(--composer-shadow);
+    transition: box-shadow 380ms cubic-bezier(.22, 1, .36, 1), background-color 380ms cubic-bezier(.22, 1, .36, 1);
   }
   .v2-chat-composer:hover {
     box-shadow:
       0 0 0 1px var(--control-border-hover),
-      inset 0 1px 0 light-dark(rgb(255 255 255 / 96%), rgb(255 255 255 / 14%)),
+      0 0 0 3px transparent,
+      0 10px 26px -10px transparent,
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 92%), rgb(255 255 255 / 12%)),
+      inset 0 0 0 1px transparent,
       var(--composer-shadow);
   }
   .v2-chat-composer:focus-within {
     box-shadow:
       0 0 0 1px var(--control-border-focus),
+      0 0 0 3px color-mix(in srgb, var(--accent, var(--focus)) 8%, transparent),
+      0 10px 26px -10px color-mix(in srgb, var(--accent, var(--focus)) 22%, transparent),
       inset 0 1px 0 light-dark(rgb(255 255 255 / 96%), rgb(255 255 255 / 16%)),
       inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--focus)) 14%, transparent),
-      0 0 0 3px color-mix(in srgb, var(--accent, var(--focus)) 7%, transparent),
-      0 10px 26px -10px color-mix(in srgb, var(--accent, var(--focus)) 24%, transparent),
       var(--composer-shadow);
   }
   .v2-composer-input-row {
